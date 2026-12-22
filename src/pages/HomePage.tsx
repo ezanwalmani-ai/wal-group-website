@@ -146,7 +146,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
         <div className="relative z-10 max-w-7xl mx-auto w-full">
           <div className="max-w-3xl space-y-6 text-left">
             <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
-              24×7×365 Backend Operations &amp; Outsourcing
+              Backend Operations &amp; Outsourcing
             </p>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
