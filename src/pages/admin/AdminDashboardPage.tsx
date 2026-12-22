@@ -21,6 +21,7 @@ import {
   DashboardMetricsResult,
   WebsiteProjectRequestRecord
 } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
 
 interface Props {
   currentPath: string;
@@ -28,7 +29,7 @@ interface Props {
 }
 
 export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, session, loading: authLoading } = useAuth();
   
   // Extract active tab from URL path
   const getTabFromPath = (path: string): AdminTab => {
@@ -70,17 +71,17 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
   const [loadingData, setLoadingData] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Helper to safely read local server fallback records
-  const fetchLocalList = async (url: string, key: string): Promise<any[]> => {
+  // Helper to safely read local server fallback records with admin auth token
+  const fetchLocalList = useCallback(async (url: string, key: string): Promise<any[]> => {
     try {
-      const res = await fetch(url);
+      const res = await adminFetch(url, {}, session?.access_token);
       if (!res.ok) return [];
       const json = await res.json();
       return Array.isArray(json?.[key]) ? json[key] : Array.isArray(json?.data) ? json.data : [];
     } catch {
       return [];
     }
-  };
+  }, [session?.access_token]);
 
   // Helper to deduplicate Supabase rows and normalized local fallback rows
   const mergeUniqueById = <T extends Record<string, any>>(

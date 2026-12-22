@@ -989,7 +989,11 @@ export async function fetchDashboardMetrics(): Promise<DashboardMetricsResult> {
       if (websiteProjectsRes.value.error.message?.includes('schema cache') || websiteProjectsRes.value.error.message?.includes('Could not find the table')) {
         // Table website_project_requests pending in Supabase; fallback count to backend API or 0 without raising error
         try {
-          const res = await fetch('/api/website-project-requests');
+          const { data: sessionData } = await supabase.auth.getSession();
+          const token = sessionData.session?.access_token;
+          const res = await fetch('/api/website-project-requests', {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+          });
           if (res.ok) {
             const apiData = await res.json();
             result.websiteProjects.count = Array.isArray(apiData.data) ? apiData.data.length : 0;
@@ -1204,7 +1208,11 @@ export async function fetchWebsiteProjectRequestsFromSupabase(): Promise<{
 
     // If table query fails, try through backend proxy route /api/website-project-requests
     try {
-      const res = await fetch('/api/website-project-requests');
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      const res = await fetch('/api/website-project-requests', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       if (res.ok) {
         const apiData = await res.json();
         if (apiData.success && Array.isArray(apiData.data) && apiData.data.length > 0) {
@@ -1282,9 +1290,14 @@ export async function updateWebsiteProjectRequestStatusInSupabase(
 
     // Also update server backend
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
       await fetch(`/api/website-project-requests/${encodeURIComponent(id)}/status`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
         body: JSON.stringify({ status })
       });
     } catch {
@@ -1319,8 +1332,11 @@ export async function deleteWebsiteProjectRequestFromSupabase(
       .eq('id', id);
 
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
       await fetch(`/api/website-project-requests/${encodeURIComponent(id)}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
     } catch {
       // ignore

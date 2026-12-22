@@ -23,7 +23,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
       url: origin,
       logo: `${origin}/logo.png`,
       email: 'thewalgroupinfo@gmail.com',
-      telephone: '+91-80-4567-8900',
+      telephone: '+91 9481078663',
       description: 'Wal Group is a premier business operations and outsourcing company providing 24/7 dispatching, Amazon DSP & AFP support, BPO virtual assistants, and web development services globally.',
       address: {
         '@type': 'PostalAddress',
@@ -61,7 +61,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
       name: 'Wal Group - Logistics & BPO Services',
       url: origin,
       image: `${origin}/og-image.jpg`,
-      telephone: '+91-80-4567-8900',
+      telephone: '+91 9481078663',
       email: 'thewalgroupinfo@gmail.com',
       priceRange: '$$',
       address: {

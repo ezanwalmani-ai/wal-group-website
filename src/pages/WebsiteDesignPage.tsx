@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Logo } from '../components/Logo';
 import { 
   Monitor, 
   Laptop, 
@@ -39,9 +40,15 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
-import { PdfViewerModal } from '../components/PdfViewerModal';
-import { WebsiteProjectModal, WebsitePackageInfo } from '../components/WebsiteProjectModal';
+import type { WebsitePackageInfo } from '../components/WebsiteProjectModal';
 import { getOptimizedImageUrl, getResponsiveSrcSet } from '../lib/imageOptimizer';
+
+const PdfViewerModal = lazy(() =>
+  import('../components/PdfViewerModal').then((m) => ({ default: m.PdfViewerModal }))
+);
+const WebsiteProjectModal = lazy(() =>
+  import('../components/WebsiteProjectModal').then((m) => ({ default: m.WebsiteProjectModal }))
+);
 
 interface Props {
   navigate: (path: string) => void;
@@ -487,15 +494,15 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
   };
 
   return (
-    <div className="font-sans text-[#163a63] bg-white selection:bg-[#ff7700] selection:text-white">
+    <div className="font-sans text-slate-100 bg-[#000000] selection:bg-[#ff7700] selection:text-white">
       {/* =========================================================================
           4. HERO SECTION (Editorial, Commercial, High Credibility)
           ========================================================================= */}
-      <section className="relative bg-[#041e42] text-white pt-24 pb-20 md:pt-32 md:pb-28 overflow-hidden">
+      <section className="relative bg-[#000000] text-white pt-24 pb-20 md:pt-32 md:pb-28 overflow-hidden border-b border-white/10">
         {/* Subtle background ambient glow */}
         <div className="absolute inset-0 pointer-events-none opacity-40">
-          <div className="absolute top-1/4 -left-20 w-96 h-96 bg-[#ff6600]/15 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-[#0073a8]/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/4 -left-20 w-96 h-96 bg-[#ff7700]/15 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-[#ff7700]/10 rounded-full blur-3xl" />
         </div>
 
         {/* Subtle Grid pattern representing structured layout craftsmanship */}
@@ -513,7 +520,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {/* Left Column: Editorial Copy */}
             <div className="lg:col-span-7 space-y-6">
               {/* Eyebrow */}
-              <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#ff8533] uppercase">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#ff944d] uppercase">
                 <span className="w-2 h-2 rounded-full bg-[#ff7700] animate-pulse" />
                 <span>WEBSITE DESIGN &amp; DEVELOPMENT</span>
               </div>
@@ -538,7 +545,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               <div className="flex flex-wrap items-center gap-4 pt-4">
                 <button
                   onClick={() => scrollToSection('packages')}
-                  className="bg-[#ff6600] hover:bg-[#e65c00] text-black font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(255,102,0,0.35)] hover:shadow-[0_6px_25px_rgba(255,102,0,0.5)] cursor-pointer flex items-center gap-2"
+                  className="bg-[#ff7700] hover:bg-[#e86c00] text-black font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(255,102,0,0.35)] hover:shadow-[0_6px_25px_rgba(255,102,0,0.5)] cursor-pointer flex items-center gap-2"
                 >
                   <span>Explore Website Packages</span>
                   <ArrowRight className="w-4 h-4 text-black" />
@@ -548,7 +555,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                   onClick={() => scrollToSection('portfolio')}
                   className="bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition-all cursor-pointer flex items-center gap-2"
                 >
-                  <Eye className="w-4 h-4 text-[#ff8533]" />
+                  <Eye className="w-4 h-4 text-[#ff944d]" />
                   <span>View Our Work</span>
                 </button>
               </div>
@@ -573,11 +580,11 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {/* Right Column: Clean Editorial Device Presentation */}
             <div className="lg:col-span-5 relative">
               {/* Browser Mockup Wrapper */}
-              <div className="relative rounded-2xl bg-[#091524] border border-white/15 p-3 shadow-2xl backdrop-blur-xl">
+              <div className="relative rounded-2xl bg-[#0a0a0a] border border-white/15 p-3 shadow-2xl backdrop-blur-xl">
                 {/* Browser bar */}
                 <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 mb-2.5">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-500/100/80" />
                     <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
                     <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
                   </div>
@@ -609,7 +616,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] text-[#ff8533] hover:underline font-bold uppercase tracking-wider flex items-center gap-1"
+                    className="text-[10px] text-[#ff944d] hover:underline font-bold uppercase tracking-wider flex items-center gap-1"
                   >
                     <span>Live Demo</span>
                     <ExternalLink className="w-3 h-3" />
@@ -617,7 +624,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 </div>
 
                 {/* Website Preview Graphic — Strictly Preserves 16:9 Aspect Ratio with Production-Safe Static WebP & Fallbacks */}
-                <div className="relative rounded-xl overflow-hidden aspect-[16/9] bg-[#0c1829] border border-white/10 shadow-inner">
+                <div className="relative rounded-xl overflow-hidden aspect-[16/9] bg-[#0d0d0d] border border-white/10 shadow-inner">
                   {(() => {
                     const sectorKey = heroActiveSector || 'ml-worldwide';
                     const webpSrcSet = `/images/portfolio/${sectorKey}-400.webp 400w, /images/portfolio/${sectorKey}-800.webp 800w, /images/portfolio/${sectorKey}-1200.webp 1200w, /images/portfolio/${sectorKey}.webp 1200w`;
@@ -671,7 +678,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                         onClick={() => setHeroActiveSector(tab.id)}
                         className={`px-2 py-1 rounded text-[11px] font-semibold transition-all ${
                           heroActiveSector === tab.id 
-                            ? 'bg-[#ff6600] text-black font-extrabold shadow-sm' 
+                            ? 'bg-[#ff7700] text-black font-extrabold shadow-sm' 
                             : 'bg-white/5 hover:bg-white/15 text-slate-300'
                         }`}
                       >
@@ -684,7 +691,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 {/* Subtitle tag */}
                 <div className="mt-2.5 px-1 flex items-center justify-between text-[11px] text-slate-400">
                   <span className="font-semibold text-slate-200">Custom Built · Tailored to Your Sector</span>
-                  <span className="text-[#ff8533] font-semibold">100% Mobile Ready</span>
+                  <span className="text-[#ff944d] font-semibold">100% Mobile Ready</span>
                 </div>
               </div>
             </div>
@@ -696,17 +703,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           9. WHY YOUR BUSINESS NEEDS A PROFESSIONAL WEBSITE
           ========================================================================= */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-100">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] border-b border-white/10">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               FIRST IMPRESSIONS
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight leading-snug">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-snug">
               Your website is often the first impression of your business. Make it count.
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
+            <p className="text-slate-400 text-base sm:text-lg">
               Before a customer calls, requests a quote or sends an email, they look you up. What they find determines whether they reach out or move on to a competitor.
             </p>
           </div>
@@ -714,45 +721,45 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             {/* Card 1 */}
-            <div className="bg-[#f8fafc] hover:bg-white p-7 rounded-2xl border border-slate-200/80 hover:border-[#ff6600]/40 transition-all hover:shadow-xl group space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff6600] group-hover:text-black transition-colors">
+            <div className="bg-[#0a0a0a] hover:bg-white/[0.06] p-7 rounded-2xl border border-white/10 hover:border-[#ff7700]/40 transition-all hover:shadow-xl group space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff7700] group-hover:text-black transition-colors">
                 <ShieldCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Build Credibility</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Build Credibility</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
                 Present your business professionally and give potential customers a clear place to understand who you are and what you offer.
               </p>
             </div>
 
             {/* Card 2 */}
-            <div className="bg-[#f8fafc] hover:bg-white p-7 rounded-2xl border border-slate-200/80 hover:border-[#ff6600]/40 transition-all hover:shadow-xl group space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff6600] group-hover:text-black transition-colors">
+            <div className="bg-[#0a0a0a] hover:bg-white/[0.06] p-7 rounded-2xl border border-white/10 hover:border-[#ff7700]/40 transition-all hover:shadow-xl group space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff7700] group-hover:text-black transition-colors">
                 <Layers className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Explain Your Services</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Explain Your Services</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
                 Organize your services, capabilities, locations and business information clearly so prospects quickly understand your scope.
               </p>
             </div>
 
             {/* Card 3 */}
-            <div className="bg-[#f8fafc] hover:bg-white p-7 rounded-2xl border border-slate-200/80 hover:border-[#ff6600]/40 transition-all hover:shadow-xl group space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff6600] group-hover:text-black transition-colors">
+            <div className="bg-[#0a0a0a] hover:bg-white/[0.06] p-7 rounded-2xl border border-white/10 hover:border-[#ff7700]/40 transition-all hover:shadow-xl group space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff7700] group-hover:text-black transition-colors">
                 <Phone className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Make Contact Easy</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Make Contact Easy</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
                 Use contact forms, click-to-call, WhatsApp, enquiry and quote options where appropriate on every page and device.
               </p>
             </div>
 
             {/* Card 4 */}
-            <div className="bg-[#f8fafc] hover:bg-white p-7 rounded-2xl border border-slate-200/80 hover:border-[#ff6600]/40 transition-all hover:shadow-xl group space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff6600] group-hover:text-black transition-colors">
+            <div className="bg-[#0a0a0a] hover:bg-white/[0.06] p-7 rounded-2xl border border-white/10 hover:border-[#ff7700]/40 transition-all hover:shadow-xl group space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-white flex items-center justify-center font-bold text-lg group-hover:bg-[#ff7700] group-hover:text-black transition-colors">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Stand Out Online</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Stand Out Online</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
                 Create a website that reflects your business instead of relying on a generic template or outdated social media page.
               </p>
             </div>
@@ -765,25 +772,25 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           10–17. CUSTOM BUILT · TAILORED TO YOUR SECTOR (Premium Editorial Presentation)
           ========================================================================= */}
-      <section id="portfolio" className="py-24 px-4 sm:px-6 lg:px-8 bg-[#f4f7fb] scroll-mt-20 border-b border-slate-200/60">
+      <section id="portfolio" className="py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] scroll-mt-20 border-b border-white/10">
         <div className="max-w-7xl mx-auto space-y-16">
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 max-w-4xl">
             <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
                 CUSTOM BUILT · TAILORED TO YOUR SECTOR
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#041e42] tracking-tight leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
                 Websites Engineered for Specific Business Requirements
               </h2>
-              <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+              <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
                 We don't force generic templates onto unique industries. Every sector has distinct workflows, compliance requirements, and customer conversion paths. Here is how WAL GROUPS builds websites around the operational reality of each sector.
               </p>
             </div>
 
             <div className="shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#041e42] shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-[#ff6600]" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs font-bold text-white shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-[#ff7700]" />
                 <span>5 Verified Sector Architecture Demos</span>
               </span>
             </div>
@@ -797,18 +804,18 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               return (
                 <div 
                   key={item.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow overflow-hidden p-6 sm:p-8 lg:p-10"
+                  className="bg-[#0a0a0a] rounded-2xl border border-white/10 shadow-sm hover:shadow-md transition-shadow overflow-hidden p-6 sm:p-8 lg:p-10"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     
                     {/* Visual Column: Preserves Natural 16:9 Proportions with Crisp Device Chrome */}
                     <div className={`lg:col-span-7 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
-                      <div className="rounded-xl overflow-hidden border border-slate-300 shadow-md bg-[#0a1424]">
+                      <div className="rounded-xl overflow-hidden border border-white/15 shadow-md bg-[#0a0a0a]">
                         {/* Browser Chrome Header */}
-                        <div className="bg-[#0b1626] px-4 py-3 border-b border-slate-800 flex items-center justify-between select-none">
+                        <div className="bg-[#0f0f0f] px-4 py-3 border-b border-white/10 flex items-center justify-between select-none">
                           <div className="flex items-center gap-2">
                             <div className="flex items-center gap-1.5">
-                              <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+                              <div className="w-2.5 h-2.5 rounded-full bg-red-500/100/80" />
                               <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
                               <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
                             </div>
@@ -820,7 +827,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                             </div>
                           </div>
 
-                          <span className="text-[10px] font-bold text-[#ff8533] uppercase tracking-wider hidden sm:inline">
+                          <span className="text-[10px] font-bold text-[#ff944d] uppercase tracking-wider hidden sm:inline">
                             {item.label}
                           </span>
                         </div>
@@ -868,7 +875,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                               href={item.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="absolute bottom-3 right-3 bg-[#041e42]/90 hover:bg-[#ff6600] text-white hover:text-black text-xs font-bold px-3.5 py-2 rounded-lg backdrop-blur-md transition-all flex items-center gap-1.5 shadow-lg"
+                              className="absolute bottom-3 right-3 bg-black/80 hover:bg-[#ff7700] text-white hover:text-black text-xs font-bold px-3.5 py-2 rounded-lg backdrop-blur-md transition-all flex items-center gap-1.5 shadow-lg"
                             >
                               <span>View Live Website</span>
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -882,7 +889,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     <div className={`lg:col-span-5 space-y-5 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold tracking-wider text-[#ff6600] uppercase">
+                          <span className="text-xs font-bold tracking-wider text-[#ff7700] uppercase">
                             {item.sectorTag}
                           </span>
                           <span className="text-slate-300">·</span>
@@ -891,29 +898,29 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                           </span>
                         </div>
 
-                        <h3 className="text-2xl sm:text-3xl font-extrabold text-[#041e42] tracking-tight">
+                        <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                           {item.title}
                         </h3>
 
-                        <h4 className="text-sm sm:text-base font-bold text-slate-700">
+                        <h4 className="text-sm sm:text-base font-bold text-slate-300">
                           {item.headline}
                         </h4>
                       </div>
 
                       {/* Deliberate Sector Relationship Copy */}
-                      <p className="text-sm text-slate-600 leading-relaxed">
+                      <p className="text-sm text-slate-400 leading-relaxed">
                         {item.deliberateRelationship}
                       </p>
 
                       {/* Built-In Architecture Highlights */}
-                      <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#041e42] block">
+                      <div className="space-y-2.5 pt-2 border-t border-white/10">
+                        <span className="text-xs font-bold uppercase tracking-wider text-white block">
                           Tailored Capabilities Built In:
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
                           {item.tags.map((tag, i) => (
                             <div key={i} className="flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#ff6600] shrink-0" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#ff7700] shrink-0" />
                               <span>{tag}</span>
                             </div>
                           ))}
@@ -927,7 +934,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-sm font-bold text-[#ff6600] hover:text-[#e65c00] transition-colors"
+                            className="inline-flex items-center gap-2 text-sm font-bold text-[#ff7700] hover:text-[#e65c00] transition-colors"
                           >
                             <span>Open Live Website Demo</span>
                             <ArrowUpRight className="w-4 h-4" />
@@ -943,11 +950,11 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
           {/* DEMO / CONCEPT DISCLAIMER */}
-          <div className="bg-white p-5 rounded-xl border border-slate-200 text-center max-w-4xl mx-auto shadow-sm">
-            <span className="text-[11px] font-bold text-[#ff6600] uppercase tracking-wider block mb-1">
+          <div className="bg-[#0a0a0a] p-5 rounded-xl border border-white/10 text-center max-w-4xl mx-auto shadow-sm">
+            <span className="text-[11px] font-bold text-[#ff7700] uppercase tracking-wider block mb-1">
               DEMO / CONCEPT DISCLAIMER
             </span>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
               These websites are custom design and development examples created to demonstrate website architecture across distinct sectors. They are not presented as paid client projects unless explicitly identified as such.
             </p>
           </div>
@@ -958,17 +965,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           18–22. WEBSITE PACKAGES (Pricing, Inclusions, and Direct PDF Downloads)
           ========================================================================= */}
-      <section id="packages" className="py-24 px-4 sm:px-6 lg:px-8 bg-white scroll-mt-20">
+      <section id="packages" className="py-24 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] scroll-mt-20">
         <div className="max-w-7xl mx-auto space-y-16">
           
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               TRANSPARENT PRICING
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
               Choose the Website Built for Your Business
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+            <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
               Straightforward pricing with zero hidden fees. From essential business sites to custom enterprise platforms, choose the level of functionality that fits your operations.
             </p>
           </div>
@@ -980,24 +987,24 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 key={pkg.id}
                 className={`rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 relative ${
                   pkg.badge 
-                    ? 'bg-[#041e42] text-white shadow-2xl ring-2 ring-[#ff6600] md:-translate-y-2' 
-                    : 'bg-[#f8fafc] text-[#041e42] border border-slate-200/90 hover:border-slate-300 hover:shadow-lg'
+                    ? 'bg-[#0a0a0a] text-white shadow-2xl ring-2 ring-[#ff7700] md:-translate-y-2' 
+                    : 'bg-[#0a0a0a] text-white border border-white/10 hover:border-white/15 hover:shadow-lg'
                 }`}
               >
                 {/* Popular Badge */}
                 {pkg.badge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#ff6600] text-black text-[11px] font-black uppercase tracking-wider px-4 py-1 rounded-full shadow-md">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#ff7700] text-black text-[11px] font-black uppercase tracking-wider px-4 py-1 rounded-full shadow-md">
                     {pkg.badge}
                   </div>
                 )}
 
                 <div className="space-y-6">
                   <div>
-                    <h3 className={`text-xl font-extrabold tracking-tight ${pkg.badge ? 'text-white' : 'text-[#041e42]'}`}>
+                    <h3 className={`text-xl font-extrabold tracking-tight ${pkg.badge ? 'text-white' : 'text-white'}`}>
                       {pkg.name}
                     </h3>
                     <div className="mt-3 flex items-baseline gap-2">
-                      <span className={`text-4xl font-black tracking-tight ${pkg.badge ? 'text-[#ff8533]' : 'text-[#ff6600]'}`}>
+                      <span className={`text-4xl font-black tracking-tight ${pkg.badge ? 'text-[#ff944d]' : 'text-[#ff7700]'}`}>
                         {pkg.price}
                       </span>
                       {pkg.period && (
@@ -1006,13 +1013,13 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                         </span>
                       )}
                     </div>
-                    <p className={`mt-3 text-xs leading-relaxed font-normal ${pkg.badge ? 'text-slate-300' : 'text-slate-600'}`}>
+                    <p className={`mt-3 text-xs leading-relaxed font-normal ${pkg.badge ? 'text-slate-300' : 'text-slate-400'}`}>
                       {pkg.description}
                     </p>
                   </div>
 
                   {/* Delivery & Revisions metadata */}
-                  <div className={`p-3.5 rounded-xl space-y-2 text-xs ${pkg.badge ? 'bg-white/10' : 'bg-white border border-slate-200/80 shadow-xs'}`}>
+                  <div className={`p-3.5 rounded-xl space-y-2 text-xs ${pkg.badge ? 'bg-white/10' : 'bg-[#0a0a0a] border border-white/10 shadow-xs'}`}>
                     <div className="flex justify-between items-center">
                       <span className={pkg.badge ? 'text-slate-300 font-medium' : 'text-slate-500 font-medium'}>Pages:</span>
                       <span className="font-bold">{pkg.pages}</span>
@@ -1029,14 +1036,14 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
 
                   {/* Feature Highlights */}
                   <div className="space-y-2.5">
-                    <span className={`text-xs font-bold uppercase tracking-wider block ${pkg.badge ? 'text-[#ff8533]' : 'text-[#041e42]'}`}>
+                    <span className={`text-xs font-bold uppercase tracking-wider block ${pkg.badge ? 'text-[#ff944d]' : 'text-white'}`}>
                       Key Inclusions
                     </span>
                     <ul className="space-y-2 text-xs">
                       {pkg.highlights.slice(0, 7).map((hl, i) => (
                         <li key={i} className="flex items-start gap-2 leading-snug">
-                          <Check className={`w-4 h-4 shrink-0 mt-0.5 ${pkg.badge ? 'text-[#ff8533]' : 'text-[#ff6600]'}`} />
-                          <span className={pkg.badge ? 'text-slate-200' : 'text-slate-700'}>{hl}</span>
+                          <Check className={`w-4 h-4 shrink-0 mt-0.5 ${pkg.badge ? 'text-[#ff944d]' : 'text-[#ff7700]'}`} />
+                          <span className={pkg.badge ? 'text-slate-200' : 'text-slate-300'}>{hl}</span>
                         </li>
                       ))}
                     </ul>
@@ -1044,13 +1051,13 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 </div>
 
                 {/* Actions: Primary Select Plan & Secondary Brochure Links */}
-                <div className="pt-6 mt-6 border-t border-slate-200/50 space-y-2.5">
+                <div className="pt-6 mt-6 border-t border-white/10/50 space-y-2.5">
                   <button
                     onClick={() => openProjectForm(pkg)}
                     className={`w-full py-3.5 px-5 rounded-xl text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md ${
                       pkg.badge 
-                        ? 'bg-[#ff6600] hover:bg-[#e65c00] text-black shadow-[0_4px_20px_rgba(255,102,0,0.35)] hover:shadow-[0_6px_25px_rgba(255,102,0,0.45)]' 
-                        : 'bg-[#041e42] hover:bg-[#062c60] text-white hover:shadow-lg'
+                        ? 'bg-[#ff7700] hover:bg-[#e86c00] text-black shadow-[0_4px_20px_rgba(255,102,0,0.35)] hover:shadow-[0_6px_25px_rgba(255,102,0,0.45)]' 
+                        : 'bg-[#0a0a0a] hover:bg-white/15 text-white hover:shadow-lg'
                     }`}
                   >
                     <span>Select Plan</span>
@@ -1064,11 +1071,11 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       className={`py-2 px-2.5 rounded-xl text-[11px] font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                         pkg.badge 
                           ? 'border-white/20 text-slate-200 hover:bg-white/10' 
-                          : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                          : 'border-white/15 text-slate-300 hover:bg-white/10'
                       }`}
                       title={`View ${pkg.name} Brochure PDF`}
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#ff8533]" />
+                      <Eye className="w-3.5 h-3.5 text-[#ff944d]" />
                       <span>View Brochure</span>
                     </button>
 
@@ -1078,7 +1085,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       className={`py-2 px-2.5 rounded-xl text-[11px] font-semibold border transition-all flex items-center justify-center gap-1 cursor-pointer ${
                         pkg.badge 
                           ? 'border-white/20 text-slate-200 hover:bg-white/10' 
-                          : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                          : 'border-white/15 text-slate-300 hover:bg-white/10'
                       }`}
                       title="Download PDF directly"
                     >
@@ -1097,9 +1104,9 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
           {/* Transparent Deposit & Ownership Policy Banner */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 sm:p-8 rounded-2xl bg-[#041e42] text-white">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 sm:p-8 rounded-2xl bg-[#0a0a0a] text-white">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[#ff8533] font-bold text-sm">
+              <div className="flex items-center gap-2 text-[#ff944d] font-bold text-sm">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>50% Deposit / 50% On Approval</span>
               </div>
@@ -1109,7 +1116,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[#ff8533] font-bold text-sm">
+              <div className="flex items-center gap-2 text-[#ff944d] font-bold text-sm">
                 <ShieldCheck className="w-4 h-4" />
                 <span>100% Client Ownership</span>
               </div>
@@ -1119,7 +1126,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[#ff8533] font-bold text-sm">
+              <div className="flex items-center gap-2 text-[#ff944d] font-bold text-sm">
                 <Clock className="w-4 h-4" />
                 <span>30 Days Free Post-Launch Support</span>
               </div>
@@ -1132,116 +1139,116 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           {/* Side-by-Side Detailed Features Comparison Table */}
           <div className="space-y-6 pt-4">
             <div className="text-center space-y-2 max-w-2xl mx-auto">
-              <h3 className="text-2xl font-bold text-[#041e42]">
+              <h3 className="text-2xl font-bold text-white">
                 Detailed Package Comparison
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600">
+              <p className="text-xs sm:text-sm text-slate-400">
                 Compare scope, deliverables, and technical inclusions side by side to choose the perfect package.
               </p>
             </div>
 
-            <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs bg-white overflow-x-auto">
+            <div className="border border-white/10 rounded-2xl overflow-hidden shadow-xs bg-[#0a0a0a] overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-[#0b1626] text-white border-b border-slate-800">
+                  <tr className="bg-[#0f0f0f] text-white border-b border-white/10">
                     <th className="py-4 px-4 sm:px-6 font-bold text-slate-200">Specification</th>
                     <th className="py-4 px-3 sm:px-4 font-bold text-center">Starter ($399)</th>
-                    <th className="py-4 px-3 sm:px-4 font-bold text-center text-[#ff8533] bg-[#041e42]">Business ($699)</th>
+                    <th className="py-4 px-3 sm:px-4 font-bold text-center text-[#ff944d] bg-[#0a0a0a]">Business ($699)</th>
                     <th className="py-4 px-3 sm:px-4 font-bold text-center">Growth ($999)</th>
                     <th className="py-4 px-3 sm:px-4 font-bold text-center">Custom ($1,499+)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Page Scope</td>
+                <tbody className="divide-y divide-white/5 text-slate-300">
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Page Scope</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Up to 5 Pages</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">Up to 8 Pages</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">Up to 8 Pages</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Up to 12 Pages</td>
                     <td className="py-3 px-3 sm:px-4 text-center font-bold">Custom Scope</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Turnaround Timeline</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Turnaround Timeline</td>
                     <td className="py-3 px-3 sm:px-4 text-center">3–5 Days</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">5–7 Days</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">5–7 Days</td>
                     <td className="py-3 px-3 sm:px-4 text-center">7–10 Days</td>
                     <td className="py-3 px-3 sm:px-4 text-center">10–15+ Days</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Revision Rounds</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Revision Rounds</td>
                     <td className="py-3 px-3 sm:px-4 text-center">1 Round</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">3 Rounds</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Unlimited</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Unlimited</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">3 Rounds</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Unlimited</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Unlimited</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">1-Year Domain Registration</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold bg-[#041e42]/5">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">1-Year Domain Registration</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold bg-[#ff7700]/10">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">1-Year Fast SSD Cloud Hosting</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold bg-[#041e42]/5">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">1-Year Fast SSD Cloud Hosting</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold bg-[#ff7700]/10">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Annual Hosting Renewal (Yr 2+)</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Annual Hosting Renewal (Yr 2+)</td>
                     <td className="py-3 px-3 sm:px-4 text-center">$79/year</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">$99/year</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">$99/year</td>
                     <td className="py-3 px-3 sm:px-4 text-center">$129/year</td>
                     <td className="py-3 px-3 sm:px-4 text-center">$149+/year</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Mobile &amp; Tablet Optimization</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">100% Responsive</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold bg-[#041e42]/5">100% Responsive</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">100% Responsive</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">100% Responsive</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Mobile &amp; Tablet Optimization</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">100% Responsive</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold bg-[#ff7700]/10">100% Responsive</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">100% Responsive</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">100% Responsive</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Inquiry &amp; Quote Forms</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Inquiry &amp; Quote Forms</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Standard Contact</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">Dynamic Service Forms</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">Dynamic Service Forms</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Multi-Step Inquiries</td>
                     <td className="py-3 px-3 sm:px-4 text-center font-bold">Custom Client Portal</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Google Maps &amp; WhatsApp</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold bg-[#041e42]/5">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">Included</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Google Maps &amp; WhatsApp</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold bg-[#ff7700]/10">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">Included</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">On-Page SEO Optimization</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">On-Page SEO Optimization</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Basic Google Setup</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">On-Page Keyword SEO</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">On-Page Keyword SEO</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Multi-Page Deep SEO</td>
                     <td className="py-3 px-3 sm:px-4 text-center font-bold">Full Enterprise SEO</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Analytics &amp; Search Console</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Analytics &amp; Search Console</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Setup Included</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">Setup &amp; Verified</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">Setup &amp; Verified</td>
                     <td className="py-3 px-3 sm:px-4 text-center">Goals &amp; Conversion Tracking</td>
                     <td className="py-3 px-3 sm:px-4 text-center font-bold">Custom Funnel Metrics</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Free Post-Launch Support</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Free Post-Launch Support</td>
                     <td className="py-3 px-3 sm:px-4 text-center">30 Days</td>
-                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#041e42]/5 text-[#041e42]">30 Days</td>
+                    <td className="py-3 px-3 sm:px-4 text-center font-bold bg-[#ff7700]/10 text-white">30 Days</td>
                     <td className="py-3 px-3 sm:px-4 text-center">30 Days</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">60 Days Extended</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">60 Days Extended</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 sm:px-6 font-semibold text-[#041e42]">Domain &amp; Code Ownership</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">100% Yours</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold bg-[#041e42]/5">100% Yours</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">100% Yours</td>
-                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-600 font-bold">100% Yours</td>
+                  <tr className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 sm:px-6 font-semibold text-white">Domain &amp; Code Ownership</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">100% Yours</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold bg-[#ff7700]/10">100% Yours</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">100% Yours</td>
+                    <td className="py-3 px-3 sm:px-4 text-center text-emerald-400 font-bold">100% Yours</td>
                   </tr>
                 </tbody>
               </table>
@@ -1254,7 +1261,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           23–24. FEATURED WEBSITE SERVICES BROCHURE (Master PDF Presentation)
           ========================================================================= */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#041e42] text-white relative overflow-hidden">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] text-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
@@ -1262,22 +1269,20 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative group max-w-sm w-full">
                 {/* Background glow */}
-                <div className="absolute -inset-1 bg-gradient-to-r from-[#ff6600] to-[#0073a8] rounded-2xl blur-lg opacity-40 group-hover:opacity-70 transition duration-500" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-[#ff6600] to-[#ff7700]/40 rounded-2xl blur-lg opacity-40 group-hover:opacity-70 transition duration-500" />
                 
                 {/* Document Card */}
-                <div className="relative bg-[#0c1829] rounded-2xl border border-white/20 p-6 shadow-2xl space-y-4">
+                <div className="relative bg-[#0d0d0d] rounded-2xl border border-white/20 p-6 shadow-2xl space-y-4">
                   <div className="flex justify-between items-center pb-3 border-b border-white/10">
-                    <span className="text-xs font-bold text-[#ff8533]">OFFICIAL MASTER PDF</span>
+                    <span className="text-xs font-bold text-[#ff944d]">OFFICIAL MASTER PDF</span>
                     <span className="text-[11px] font-mono text-slate-400">18 PAGES · 2026 EDITION</span>
                   </div>
 
-                  <div className="aspect-[3/4] bg-[#07101c] rounded-xl p-6 border border-white/10 flex flex-col justify-between relative overflow-hidden">
+                  <div className="aspect-[3/4] bg-[#050505] rounded-xl p-6 border border-white/10 flex flex-col justify-between relative overflow-hidden">
                     <div className="space-y-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#ff6600] flex items-center justify-center font-bold text-black text-sm">
-                        W
-                      </div>
-                      <div className="text-[11px] uppercase tracking-widest text-[#ff8533] font-bold">
-                        WAL GROUPS BUSINESS SERVICES
+                      <Logo size="md" />
+                      <div className="text-[11px] uppercase tracking-widest text-[#FF6A00] font-bold pt-1">
+                        WAL GROUP BUSINESS SERVICES
                       </div>
                       <div className="text-2xl font-black text-white leading-tight">
                         Website Services Brochure
@@ -1299,14 +1304,14 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       onClick={() => openPdfViewer('/brochures/wal-groups-website-services-brochure-2026.pdf', 'Website Services Brochure', 'Official Master PDF — 2026 Edition', 'wal-groups-website-services-brochure-2026.pdf')}
                       className="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Eye className="w-4 h-4 text-[#ff8533]" />
+                      <Eye className="w-4 h-4 text-[#ff944d]" />
                       <span>View Brochure</span>
                     </button>
 
                     <a
                       href="/brochures/wal-groups-website-services-brochure-2026.pdf?download=1"
                       download="wal-groups-website-services-brochure-2026.pdf"
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#ff6600] hover:bg-[#e65c00] text-black text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#ff7700] hover:bg-[#e86c00] text-black text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       <span>Download PDF</span>
@@ -1318,7 +1323,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
 
             {/* Right: Brochure Information */}
             <div className="lg:col-span-7 space-y-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#ff8533]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#ff944d]">
                 DOCUMENTATION &amp; SPECIFICATIONS
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -1330,35 +1335,35 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 pt-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>Website packages &amp; pricing</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>Features &amp; functionality</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>8-step website process</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>Domain &amp; hosting transparency</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>SEO &amp; analytics setup</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>Ownership &amp; support terms</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>Annual maintenance options</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>Comprehensive FAQs</span>
                 </div>
               </div>
@@ -1366,7 +1371,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               <div className="pt-4 flex flex-wrap gap-4">
                 <button
                   onClick={() => openPdfViewer('/brochures/wal-groups-website-services-brochure-2026.pdf', 'Website Services Brochure', 'Official Master PDF — 2026 Edition', 'wal-groups-website-services-brochure-2026.pdf')}
-                  className="bg-[#ff6600] hover:bg-[#e65c00] text-black font-extrabold text-sm px-6 py-3 rounded-xl transition-all shadow-lg flex items-center gap-2 cursor-pointer"
+                  className="bg-[#ff7700] hover:bg-[#e86c00] text-black font-extrabold text-sm px-6 py-3 rounded-xl transition-all shadow-lg flex items-center gap-2 cursor-pointer"
                 >
                   <Eye className="w-4 h-4" />
                   <span>View Brochure (Interactive)</span>
@@ -1377,7 +1382,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                   download="wal-groups-website-services-brochure-2026.pdf"
                   className="bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-sm px-6 py-3 rounded-xl transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <Download className="w-4 h-4 text-[#ff8533]" />
+                  <Download className="w-4 h-4 text-[#ff944d]" />
                   <span>Download Master PDF</span>
                 </a>
               </div>
@@ -1390,17 +1395,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           25. WHAT YOUR WEBSITE CAN INCLUDE (Capabilities Grid)
           ========================================================================= */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-100">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] border-b border-white/10">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               FUNCTIONALITY &amp; MODULES
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               More Than Just a Website
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
+            <p className="text-slate-400 text-base sm:text-lg">
               Your website can be structured around the way your business actually operates.
             </p>
           </div>
@@ -1409,18 +1414,18 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {capabilities.map((cap, i) => (
               <div 
                 key={i}
-                className="p-5 rounded-xl bg-[#f8fafc] border border-slate-200/80 hover:border-[#ff6600]/30 hover:bg-white transition-all space-y-2 hover:shadow-md"
+                className="p-5 rounded-xl bg-[#0a0a0a] border border-white/10 hover:border-[#ff7700]/30 hover:bg-white/[0.06] transition-all space-y-2 hover:shadow-md"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#041e42]/10 text-[#041e42] flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-[#ff7700]/15 text-white flex items-center justify-center font-bold text-xs">
                   {i + 1}
                 </div>
-                <h3 className="text-sm font-bold text-[#041e42]">{cap.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{cap.desc}</p>
+                <h3 className="text-sm font-bold text-white">{cap.title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{cap.desc}</p>
               </div>
             ))}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-medium">
+          <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs text-slate-500 font-medium">
             Available functionality depends on the selected package and project requirements.
           </div>
 
@@ -1430,17 +1435,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           26. INDUSTRIES WE SERVE
           ========================================================================= */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#f4f7fb]">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#050505]">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               EXPERIENCE
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Built for Different Businesses
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
+            <p className="text-slate-400 text-base sm:text-lg">
               We understand the specific requirements, service presentation, and buyer behaviors of diverse industries.
             </p>
           </div>
@@ -1448,74 +1453,74 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
             {/* Industry 1: Transportation */}
-            <div className="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4 hover:border-[#ff6600]/40 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center">
+            <div className="bg-[#0a0a0a] p-7 rounded-2xl border border-white/10 shadow-sm space-y-4 hover:border-[#ff7700]/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center">
                 <Truck className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Transportation &amp; Logistics</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Transportation &amp; Logistics</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Trucking, freight, logistics, towing, delivery, Amazon DSPs/AFPs and related businesses with lane and fleet requirements.
               </p>
             </div>
 
             {/* Industry 2: Construction */}
-            <div className="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4 hover:border-[#ff6600]/40 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center">
+            <div className="bg-[#0a0a0a] p-7 rounded-2xl border border-white/10 shadow-sm space-y-4 hover:border-[#ff7700]/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center">
                 <Building2 className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Construction &amp; Property</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Construction &amp; Property</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Commercial contractors, residential builders, real estate firms, civil engineering, and specialized property maintenance.
               </p>
             </div>
 
             {/* Industry 3: Automotive */}
-            <div className="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4 hover:border-[#ff6600]/40 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center">
+            <div className="bg-[#0a0a0a] p-7 rounded-2xl border border-white/10 shadow-sm space-y-4 hover:border-[#ff7700]/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center">
                 <Wrench className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Automotive Services</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Automotive Services</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Auto repair shops, commercial fleet maintenance facilities, collision centers, parts distributors, and detailing operations.
               </p>
             </div>
 
             {/* Industry 4: Food & Hospitality */}
-            <div className="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4 hover:border-[#ff6600]/40 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center">
+            <div className="bg-[#0a0a0a] p-7 rounded-2xl border border-white/10 shadow-sm space-y-4 hover:border-[#ff7700]/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center">
                 <Utensils className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Food &amp; Hospitality</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Food &amp; Hospitality</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Restaurants, cafes, bakeries, commercial catering businesses, and food distribution suppliers needing menu and contact clarity.
               </p>
             </div>
 
             {/* Industry 5: Home & Local */}
-            <div className="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4 hover:border-[#ff6600]/40 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center">
+            <div className="bg-[#0a0a0a] p-7 rounded-2xl border border-white/10 shadow-sm space-y-4 hover:border-[#ff7700]/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center">
                 <HomeIcon className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Home &amp; Local Services</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Home &amp; Local Services</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Plumbing, electrical, HVAC contractors, landscaping operations, cleaning companies, and localized residential trades.
               </p>
             </div>
 
             {/* Industry 6: Professional */}
-            <div className="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4 hover:border-[#ff6600]/40 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center">
+            <div className="bg-[#0a0a0a] p-7 rounded-2xl border border-white/10 shadow-sm space-y-4 hover:border-[#ff7700]/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center">
                 <Briefcase className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-[#041e42]">Professional &amp; Business Services</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-white">Professional &amp; Business Services</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Consulting, healthcare &amp; medical services, accounting, recruitment agencies, legal practices, and corporate business solutions.
               </p>
             </div>
 
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#041e42] text-white text-center">
+          <div className="p-6 rounded-2xl bg-[#0a0a0a] text-white text-center">
             <p className="text-sm sm:text-base font-semibold">
               Don't see your industry? If your business serves customers, we can build a website around it.
             </p>
@@ -1527,17 +1532,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           27. TRANSPORTATION & LOGISTICS SPECIALIZATION (Deep Domain Architecture)
           ========================================================================= */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-100">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] border-b border-white/10">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               CORE COMPETENCY
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Built With Transportation Businesses in Mind
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
+            <p className="text-slate-400 text-base sm:text-lg">
               We structure transportation websites around the reality of how trucking companies, fleets, and freight operations actually win business and recruit drivers.
             </p>
           </div>
@@ -1545,79 +1550,79 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Group 1 */}
-            <div className="p-7 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-4">
-              <h3 className="text-lg font-bold text-[#041e42] pb-2 border-b border-slate-200">
+            <div className="p-7 rounded-2xl bg-[#0a0a0a] border border-white/10 space-y-4">
+              <h3 className="text-lg font-bold text-white pb-2 border-b border-white/10">
                 Trucking &amp; Fleet Businesses
               </h3>
-              <ul className="space-y-2 text-xs text-slate-600">
+              <ul className="space-y-2 text-xs text-slate-400">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Owner-Operators</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Small &amp; Mid-Size Fleets</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Trucking &amp; Hauling Companies</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Freight Companies</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Dedicated Lane Carriers</span>
                 </li>
               </ul>
             </div>
 
             {/* Group 2 */}
-            <div className="p-7 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-4">
-              <h3 className="text-lg font-bold text-[#041e42] pb-2 border-b border-slate-200">
+            <div className="p-7 rounded-2xl bg-[#0a0a0a] border border-white/10 space-y-4">
+              <h3 className="text-lg font-bold text-white pb-2 border-b border-white/10">
                 Amazon Transportation
               </h3>
-              <ul className="space-y-2 text-xs text-slate-600">
+              <ul className="space-y-2 text-xs text-slate-400">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Amazon Delivery Service Partners (DSPs)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Amazon Freight Partners (AFPs)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Last-Mile &amp; Parcel Delivery Fleets</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Local Van Fleets &amp; Couriers</span>
                 </li>
               </ul>
             </div>
 
             {/* Group 3 */}
-            <div className="p-7 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-4">
-              <h3 className="text-lg font-bold text-[#041e42] pb-2 border-b border-slate-200">
+            <div className="p-7 rounded-2xl bg-[#0a0a0a] border border-white/10 space-y-4">
+              <h3 className="text-lg font-bold text-white pb-2 border-b border-white/10">
                 Logistics &amp; Operations
               </h3>
-              <ul className="space-y-2 text-xs text-slate-600">
+              <ul className="space-y-2 text-xs text-slate-400">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Third-Party Logistics (3PLs)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Logistics &amp; Forwarding Companies</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Freight Brokers</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#ff6600]" />
+                  <Check className="w-3.5 h-3.5 text-[#ff7700]" />
                   <span>Independent Dispatch Operations</span>
                 </li>
               </ul>
@@ -1626,8 +1631,8 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
           {/* Section capabilities bar */}
-          <div className="p-6 rounded-2xl bg-[#041e42]/5 border border-[#041e42]/10 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#041e42] block">
+          <div className="p-6 rounded-2xl bg-[#ff7700]/10 border border-[#ff7700]/25 space-y-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-white block">
               SECTIONS A TRANSPORTATION WEBSITE CAN INCLUDE:
             </span>
             <div className="flex flex-wrap gap-2 text-xs">
@@ -1640,7 +1645,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 'Safety & compliance info',
                 '24/7 click-to-call dispatch'
               ].map((item, idx) => (
-                <span key={idx} className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold text-[#041e42]">
+                <span key={idx} className="px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-white/10 font-semibold text-white">
                   {item}
                 </span>
               ))}
@@ -1656,17 +1661,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           28. WEBSITE DEVELOPMENT PROCESS (8 Clear Steps)
           ========================================================================= */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a]">
         <div className="max-w-7xl mx-auto space-y-14">
           
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               STRUCTURED EXECUTION
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Eight Clear Steps. One Point of Contact.
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
+            <p className="text-slate-400 text-base sm:text-lg">
               A transparent, streamlined process that gets you online without delays or guesswork.
             </p>
           </div>
@@ -1676,39 +1681,39 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {processSteps.map((step) => (
               <div 
                 key={step.step}
-                className="p-6 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-3 hover:bg-white hover:shadow-lg transition-all"
+                className="p-6 rounded-2xl bg-[#0a0a0a] border border-white/10 space-y-3 hover:bg-white/[0.06] hover:shadow-lg transition-all"
               >
-                <div className="text-2xl font-black text-[#ff6600] font-mono">
+                <div className="text-2xl font-black text-[#ff7700] font-mono">
                   {step.step}
                 </div>
-                <h3 className="text-base font-bold text-[#041e42]">{step.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{step.desc}</p>
+                <h3 className="text-base font-bold text-white">{step.title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
 
           {/* What We Need From You Box */}
-          <div className="bg-[#f8fafc] p-8 rounded-2xl border border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-[#0a0a0a] p-8 rounded-2xl border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#ff6600]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#ff7700]">
                 WHAT WE NEED FROM YOU
               </span>
-              <h3 className="text-xl font-bold text-[#041e42]">A few essentials to get started.</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-xl font-bold text-white">A few essentials to get started.</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Don't have everything professionally prepared? That's okay. Send us your existing information, brochures, documents, photos or rough notes — we'll help organize it into a professional website structure.
               </p>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-slate-700">
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Business name</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Company logo</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Services list</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Contact details</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Address / areas</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Team or fleet photos</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Existing website (if redesign)</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Social media links</div>
-              <div className="p-3 bg-white rounded-lg border border-slate-200 font-medium">✓ Other relevant notes</div>
+            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-slate-300">
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Business name</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Company logo</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Services list</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Contact details</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Address / areas</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Team or fleet photos</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Existing website (if redesign)</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Social media links</div>
+              <div className="p-3 bg-[#0a0a0a] rounded-lg border border-white/10 font-medium">✓ Other relevant notes</div>
             </div>
           </div>
 
@@ -1718,17 +1723,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           29. ALREADY HAVE A WEBSITE? LET'S REVIEW IT. (Conversion Section)
           ========================================================================= */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#f4f7fb] border-y border-slate-200">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-y border-white/10">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               WEBSITE REVIEW &amp; REDESIGN
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Already Have a Website? Let's Review It.
             </h2>
-            <p className="text-slate-700 text-base sm:text-lg leading-relaxed">
+            <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
               Not every business needs a complete rebuild. We can review your existing website and identify practical opportunities to improve its design, mobile experience, navigation, contact visibility, calls-to-action and overall presentation.
             </p>
           </div>
@@ -1738,20 +1743,20 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {reviewChecklist.map((item) => (
               <div 
                 key={item.number}
-                className="p-5 rounded-xl bg-white border border-slate-200 space-y-1.5 shadow-sm hover:border-[#ff6600]/30 transition-all"
+                className="p-5 rounded-xl bg-[#0a0a0a] border border-white/10 space-y-1.5 shadow-sm hover:border-[#ff7700]/30 transition-all"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#ff6600] font-mono">{item.number}</span>
+                  <span className="text-xs font-bold text-[#ff7700] font-mono">{item.number}</span>
                   <FileCheck className="w-3.5 h-3.5 text-slate-400" />
                 </div>
-                <h3 className="text-sm font-bold text-[#041e42]">{item.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                <h3 className="text-sm font-bold text-white">{item.title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
 
           {/* Call to action panel */}
-          <div className="bg-[#ff6600] p-8 sm:p-10 rounded-2xl text-black flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="bg-[#ff7700] p-8 sm:p-10 rounded-2xl text-black flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
             <div className="space-y-1 text-center md:text-left">
               <h3 className="text-2xl font-black tracking-tight">
                 Send us your current website and we'll identify practical areas that could be improved.
@@ -1763,7 +1768,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
 
             <button
               onClick={() => setIsReviewModalOpen(true)}
-              className="shrink-0 bg-[#041e42] hover:bg-[#062c60] text-white font-extrabold text-sm px-7 py-3.5 rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2"
+              className="shrink-0 bg-black hover:bg-neutral-900 text-white font-extrabold text-sm px-7 py-3.5 rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2"
             >
               <span>Request a Website Review</span>
               <ArrowRight className="w-4 h-4" />
@@ -1776,17 +1781,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           30. PACKAGE BROCHURES RESOURCE SECTION (Download the 4 Specific PDFs)
           ========================================================================= */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-100">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] border-b border-white/10">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               DOWNLOADABLE ASSETS
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Want the Details?
             </h2>
-            <p className="text-slate-600 text-base sm:text-lg">
+            <p className="text-slate-400 text-base sm:text-lg">
               Download the individual package brochure to explore the features and inclusions of each website option.
             </p>
           </div>
@@ -1795,30 +1800,30 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {packages.map((pkg) => (
               <div 
                 key={pkg.id}
-                className="bg-[#f8fafc] p-6 rounded-2xl border border-slate-200 hover:border-[#ff6600]/40 transition-all flex flex-col justify-between space-y-4 hover:shadow-md"
+                className="bg-[#0a0a0a] p-6 rounded-2xl border border-white/10 hover:border-[#ff7700]/40 transition-all flex flex-col justify-between space-y-4 hover:shadow-md"
               >
                 <div className="space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#041e42] text-[#ff8533] flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] text-[#ff944d] flex items-center justify-center font-bold">
                     <FileText className="w-5 h-5" />
                   </div>
-                  <h3 className="text-base font-bold text-[#041e42]">{pkg.name}</h3>
-                  <div className="text-2xl font-extrabold text-[#ff6600]">{pkg.price}</div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{pkg.description}</p>
+                  <h3 className="text-base font-bold text-white">{pkg.name}</h3>
+                  <div className="text-2xl font-extrabold text-[#ff7700]">{pkg.price}</div>
+                  <p className="text-xs text-slate-400 leading-relaxed">{pkg.description}</p>
                 </div>
 
                 <div className="flex gap-2">
                   <button
                     onClick={() => openPdfModal(pkg.pdfUrl, `${pkg.name} Brochure`, 'Package Specifications & Inclusions', pkg.pdfFilename)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-[#041e42] hover:bg-[#062c60] text-white text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#0a0a0a] hover:bg-white/15 text-white text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <Eye className="w-3.5 h-3.5 text-[#ff8533]" />
+                    <Eye className="w-3.5 h-3.5 text-[#ff944d]" />
                     <span>View Brochure</span>
                   </button>
 
                   <a
                     href={`${pkg.pdfUrl}?download=1`}
                     download={pkg.pdfFilename}
-                    className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-[#041e42] border border-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#0a0a0a] hover:bg-white/10 text-white border border-white/15 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                     title="Download original PDF"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -1835,17 +1840,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           31. ACCESSIBLE FAQ (Answers directly from Master Brochure)
           ========================================================================= */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#f4f7fb]">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#050505]">
         <div className="max-w-4xl mx-auto space-y-12">
           
           <div className="text-center space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#ff6600]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               CLEAR ANSWERS
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041e42] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Common questions, straight answers.
             </h2>
-            <p className="text-slate-600 text-base">
+            <p className="text-slate-400 text-base">
               Everything you need to know about pricing, process, ownership and deliverables.
             </p>
           </div>
@@ -1856,15 +1861,15 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               return (
                 <div 
                   key={index}
-                  className="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm transition-all"
+                  className="rounded-xl bg-[#0a0a0a] border border-white/10 overflow-hidden shadow-sm transition-all"
                 >
                   <button
                     onClick={() => setActiveFaq(isOpen ? null : index)}
-                    className="w-full p-5 text-left font-bold text-sm sm:text-base text-[#041e42] flex items-center justify-between gap-4 hover:text-[#ff6600] transition-colors cursor-pointer"
+                    className="w-full p-5 text-left font-bold text-sm sm:text-base text-white flex items-center justify-between gap-4 hover:text-[#ff7700] transition-colors cursor-pointer"
                     aria-expanded={isOpen}
                   >
                     <span>{faq.q}</span>
-                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#ff6600]' : 'text-slate-400'}`} />
+                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#ff7700]' : 'text-slate-400'}`} />
                   </button>
 
                   <AnimatePresence>
@@ -1875,7 +1880,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.2 }}
                       >
-                        <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                        <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-white/10">
                           {faq.a}
                         </div>
                       </motion.div>
@@ -1892,13 +1897,13 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           32. FINAL CTA SECTION (Commercial Closer with Complete Contact Details)
           ========================================================================= */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#041e42] text-white relative overflow-hidden">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a] text-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10 space-y-12">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
             <div className="lg:col-span-8 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#ff8533]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#ff944d]">
                 LET'S GET STARTED
               </span>
               <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
@@ -1911,7 +1916,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               <div className="flex flex-wrap gap-4 pt-4">
                 <button
                   onClick={() => openProjectForm(packages[1])}
-                  className="bg-[#ff6600] hover:bg-[#e65c00] text-black font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(255,102,0,0.35)] cursor-pointer flex items-center gap-2"
+                  className="bg-[#ff7700] hover:bg-[#e86c00] text-black font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(255,102,0,0.35)] cursor-pointer flex items-center gap-2"
                 >
                   <span>Start Your Project</span>
                   <ArrowRight className="w-4 h-4 text-black" />
@@ -1939,7 +1944,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             {/* Direct Contact Details Card */}
             <div className="lg:col-span-4 bg-white/5 rounded-2xl border border-white/10 p-6 sm:p-8 space-y-4 backdrop-blur-md">
               <div className="text-lg font-bold text-white">WAL GROUPS</div>
-              <div className="text-xs text-[#ff8533] font-semibold">
+              <div className="text-xs text-[#ff944d] font-semibold">
                 Professional websites built for businesses that move.
               </div>
               <div className="text-xs text-slate-300">
@@ -1948,21 +1953,21 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
 
               <div className="space-y-3 pt-3 border-t border-white/10 text-xs text-slate-200">
                 <div className="flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <Phone className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <a href="tel:+919481078663" className="hover:text-white transition-colors">
                     +91 9481078663
                   </a>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <a href="mailto:thewalgroups@gmail.com" className="hover:text-white transition-colors">
                     thewalgroups@gmail.com
                   </a>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <Globe className="w-4 h-4 text-[#ff8533] shrink-0" />
+                  <Globe className="w-4 h-4 text-[#ff944d] shrink-0" />
                   <span>thewalgroup.in</span>
                 </div>
               </div>
@@ -1983,30 +1988,30 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative text-[#041e42]"
+              className="bg-[#0a0a0a] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-white/10 relative text-white"
             >
               <button
                 onClick={() => setIsReviewModalOpen(false)}
-                className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-lg"
+                className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-400 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
 
               <div className="space-y-2 mb-6">
-                <span className="text-[11px] font-bold text-[#ff6600] uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-[#ff7700] uppercase tracking-wider">
                   EXISTING WEBSITE AUDIT
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold">Request a Website Review</h3>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-400">
                   Send us your current website URL. We will review mobile responsiveness, navigation, conversion visibility, and content clarity.
                 </p>
               </div>
 
               {reviewFormState.status === 'success' ? (
-                <div className="p-6 bg-emerald-50 rounded-xl border border-emerald-200 text-center space-y-3">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                  <h4 className="font-bold text-emerald-900">Review Request Received</h4>
-                  <p className="text-xs text-emerald-800 leading-relaxed">
+                <div className="p-6 bg-emerald-500/10 rounded-xl border border-emerald-500/30 text-center space-y-3">
+                  <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
+                  <h4 className="font-bold text-emerald-300">Review Request Received</h4>
+                  <p className="text-xs text-emerald-200 leading-relaxed">
                     {reviewFormState.message}
                   </p>
                   <button
@@ -2014,7 +2019,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       setIsReviewModalOpen(false);
                       setReviewFormState(prev => ({ ...prev, status: 'idle' }));
                     }}
-                    className="mt-3 px-5 py-2 bg-[#041e42] text-white font-bold text-xs rounded-xl"
+                    className="mt-3 px-5 py-2 bg-[#ff7700] hover:bg-[#e86c00] text-black font-bold text-xs rounded-xl cursor-pointer"
                   >
                     Close Window
                   </button>
@@ -2022,13 +2027,13 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               ) : (
                 <form onSubmit={handleReviewSubmit} className="space-y-4">
                   {reviewFormState.status === 'error' && (
-                    <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-xs text-red-300">
                       {reviewFormState.message}
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
                       Current Website URL *
                     </label>
                     <input
@@ -2037,13 +2042,13 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       value={reviewFormState.url}
                       onChange={(e) => setReviewFormState(prev => ({ ...prev, url: e.target.value }))}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff6600]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7700]"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-300 mb-1">
                         Full Name
                       </label>
                       <input
@@ -2051,11 +2056,11 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                         placeholder="John Doe"
                         value={reviewFormState.fullName}
                         onChange={(e) => setReviewFormState(prev => ({ ...prev, fullName: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff6600]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7700]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-300 mb-1">
                         Email Address *
                       </label>
                       <input
@@ -2064,13 +2069,13 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                         value={reviewFormState.email}
                         onChange={(e) => setReviewFormState(prev => ({ ...prev, email: e.target.value }))}
                         required
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff6600]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7700]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
                       Phone / WhatsApp Number
                     </label>
                     <input
@@ -2078,12 +2083,12 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       placeholder="+1 (555) 000-0000"
                       value={reviewFormState.phone}
                       onChange={(e) => setReviewFormState(prev => ({ ...prev, phone: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff6600]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7700]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
                       Specific Concerns or Goals
                     </label>
                     <textarea
@@ -2091,14 +2096,14 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       placeholder="e.g. Website looks outdated on mobile, not getting quote requests, need driver recruitment section..."
                       value={reviewFormState.notes}
                       onChange={(e) => setReviewFormState(prev => ({ ...prev, notes: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff6600]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7700]"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={reviewFormState.status === 'submitting'}
-                    className="w-full py-3 bg-[#ff6600] hover:bg-[#e65c00] text-black font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 bg-[#ff7700] hover:bg-[#e86c00] text-black font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {reviewFormState.status === 'submitting' ? (
                       <span>Analyzing &amp; Submitting...</span>
@@ -2123,31 +2128,39 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       {/* =========================================================================
           MODAL: IN-PAGE PDF VIEWER (Renders the Exact Original PDF Document)
           ========================================================================= */}
-      <PdfViewerModal
-        isOpen={isPdfModalOpen}
-        onClose={closePdfModal}
-        pdfUrl={activePdfUrl}
-        title={activePdfTitle}
-        subtitle={activePdfSubtitle}
-        downloadFilename={activePdfFilename}
-      />
+      {isPdfModalOpen && (
+        <Suspense fallback={null}>
+          <PdfViewerModal
+            isOpen={isPdfModalOpen}
+            onClose={closePdfModal}
+            pdfUrl={activePdfUrl}
+            title={activePdfTitle}
+            subtitle={activePdfSubtitle}
+            downloadFilename={activePdfFilename}
+          />
+        </Suspense>
+      )}
 
       {/* =========================================================================
           MODAL: UNIVERSAL WEBSITE PROJECT FORM
           ========================================================================= */}
-      <WebsiteProjectModal
-        isOpen={isProjectModalOpen}
-        onClose={() => {
-          setIsProjectModalOpen(false);
-          scrollToSection('packages');
-        }}
-        selectedPackage={projectModalPackage}
-        onPackageChange={(pkg) => setProjectModalPackage(pkg)}
-        onChangePackageClick={() => {
-          setIsProjectModalOpen(false);
-          scrollToSection('packages');
-        }}
-      />
+      {isProjectModalOpen && (
+        <Suspense fallback={null}>
+          <WebsiteProjectModal
+            isOpen={isProjectModalOpen}
+            onClose={() => {
+              setIsProjectModalOpen(false);
+              scrollToSection('packages');
+            }}
+            selectedPackage={projectModalPackage}
+            onPackageChange={(pkg) => setProjectModalPackage(pkg)}
+            onChangePackageClick={() => {
+              setIsProjectModalOpen(false);
+              scrollToSection('packages');
+            }}
+          />
+        </Suspense>
+      )}
 
     </div>
   );

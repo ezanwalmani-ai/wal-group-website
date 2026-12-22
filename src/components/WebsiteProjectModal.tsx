@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Logo } from './Logo';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -483,16 +484,15 @@ export const WebsiteProjectModal: React.FC<WebsiteProjectModalProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Sticky Header Bar */}
-          <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-5 py-4 border-b border-slate-200/90 flex items-center justify-between shrink-0 shadow-xs">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#041e42] text-[#ff8533] flex items-center justify-center font-bold text-sm shadow-xs">
-                W
-              </div>
-              <div>
-                <span className="text-[11px] font-bold text-[#ff6600] uppercase tracking-wider block leading-none">
-                  WAL GROUPS · WEB SERVICES
+          <div className="sticky top-0 z-20 bg-[#050404] px-5 py-3.5 border-b border-white/10 flex items-center justify-between shrink-0 shadow-xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <Logo size="sm" />
+              <span className="hidden sm:inline text-white/25">|</span>
+              <div className="hidden sm:block">
+                <span className="text-[10px] font-bold text-[#FF6A00] uppercase tracking-wider block leading-none">
+                  Web Services
                 </span>
-                <span className="text-sm font-extrabold text-[#041e42]">
+                <span className="text-sm font-extrabold text-white">
                   Website Project Enquiry
                 </span>
               </div>
@@ -501,7 +501,7 @@ export const WebsiteProjectModal: React.FC<WebsiteProjectModalProps> = ({
             <button
               type="button"
               onClick={handleResetAndClose}
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-black flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Close project form"
             >
               <X className="w-4 h-4" />

@@ -1,114 +1,111 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion } from 'motion/react';
 
-interface LogoProps {
+export type LogoSize = 'sm' | 'md' | 'lg' | 'xl';
+
+export interface LogoProps {
   className?: string;
   onClick?: () => void;
-  size?: 'sm' | 'md' | 'lg';
+  size?: LogoSize;
 }
 
-export const Logo: React.FC<LogoProps> = ({ 
-  className = '', 
+const SIZE_CLASSES: Record<LogoSize, string> = {
+  sm: 'h-9 sm:h-10 w-auto',
+  md: 'h-11 sm:h-12 w-auto',
+  lg: 'h-14 sm:h-16 w-auto',
+  xl: 'h-18 sm:h-20 w-auto',
+};
+
+const W_GLYPH_PATH =
+  'M0 100H46L61 158L81 100H119L139 158L154 100H200L164 200H122L100 138L78 200H36Z';
+const A_STAR_CUTOUT_PATH =
+  'M264 114Q270 144 302 150Q270 156 264 186Q258 156 226 150Q258 144 264 114Z';
+const A_STEM_PATH = 'M280 100H320V200H280Z';
+const L_GLYPH_PATH = 'M332 68L374 46V200H332Z';
+
+// Evenly spaced optical centers across the exact 0..420 width of "wal." (center = 210)
+const GROUP_LETTERS: Array<{ char: string; x: number }> = [
+  { char: 'G', x: 76 },
+  { char: 'R', x: 143 },
+  { char: 'O', x: 210 },
+  { char: 'U', x: 277 },
+  { char: 'P', x: 344 },
+];
+
+/**
+ * Official Wal Group vector logo ("wal." + orange dot + bold balanced "GROUP").
+ * Pure vector SVG with per-letter centering so GROUP stays razor-sharp and
+ * optically centered at every screen resolution and navbar size.
+ */
+export const Logo: React.FC<LogoProps> = ({
+  className = '',
   onClick,
-  size = 'md'
+  size = 'md',
 }) => {
-  // Size configurations
-  const iconSizes = {
-    sm: 'w-8 h-8 p-1',
-    md: 'w-10 h-10 sm:w-11 sm:h-11 p-1.5',
-    lg: 'w-14 h-14 sm:w-16 sm:h-16 p-2'
-  };
-
-  const textWalSizes = {
-    sm: 'text-base font-black leading-none tracking-wider',
-    md: 'text-xl sm:text-2xl font-black leading-none tracking-wider',
-    lg: 'text-2xl sm:text-3xl font-black leading-none tracking-wider'
-  };
-
-  const textGroupsSizes = {
-    sm: 'text-[11px] font-extrabold leading-none tracking-[0.2em]',
-    md: 'text-[13px] sm:text-[15px] font-extrabold leading-none tracking-[0.22em]',
-    lg: 'text-[16px] sm:text-[18px] font-extrabold leading-none tracking-[0.25em]'
-  };
+  const rawId = useId();
+  const maskId = `wal-cut-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
-    <div
+    <motion.div
       onClick={onClick}
-      className={`group inline-flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none ${className}`}
-      title="WAL GROUP"
+      whileHover={onClick ? { scale: 1.02 } : undefined}
+      whileTap={onClick ? { scale: 0.98 } : undefined}
+      transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+      className={`inline-flex items-center select-none shrink-0 ${
+        onClick ? 'cursor-pointer' : ''
+      } ${className}`}
+      title="Wal Group"
     >
-      {/* Precision Hexagonal Logo Icon */}
-      <motion.div 
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-        className={`relative flex items-center justify-center ${iconSizes[size]} transition-all duration-300`}
+      <svg
+        viewBox="0 44 422 214"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="wal. GROUP"
+        className={`${SIZE_CLASSES[size]} shrink-0 block`}
       >
-        <svg
-          viewBox="0 0 100 100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-[0_2px_12px_rgba(255,102,0,0.4)] group-hover:drop-shadow-[0_0_20px_rgba(255,102,0,0.75)] transition-all duration-300"
+        <defs>
+          <mask
+            id={maskId}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="44"
+            width="422"
+            height="170"
+          >
+            <rect x="0" y="44" width="422" height="170" fill="#FFFFFF" />
+            <path d={A_STAR_CUTOUT_PATH} fill="#000000" />
+          </mask>
+        </defs>
+
+        {/* Bold geometric "wal" wordmark with 4-point star negative space cutout */}
+        <g fill="#FFFFFF">
+          <g mask={`url(#${maskId})`}>
+            <path d={W_GLYPH_PATH} />
+            <circle cx="264" cy="150" r="52" />
+            <path d={A_STEM_PATH} />
+          </g>
+          <path d={L_GLYPH_PATH} />
+        </g>
+
+        {/* Signature orange period dot */}
+        <circle cx="401" cy="181" r="19" fill="#FF6A00" />
+
+        {/* Crisp, optically balanced "GROUP" submark */}
+        <g
+          fill="#FF6A00"
+          fontFamily="Montserrat, system-ui, -apple-system, sans-serif"
+          fontWeight="700"
+          fontSize="40"
+          textAnchor="middle"
         >
-          <defs>
-            {/* Bright Orange Gradient for W monogram */}
-            <linearGradient id="walWMonoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ff8800" />
-              <stop offset="50%" stopColor="#ff5500" />
-              <stop offset="100%" stopColor="#e64400" />
-            </linearGradient>
-
-            {/* Hexagon Border Stroke Gradient */}
-            <linearGradient id="walHexBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ff8800" stopOpacity="0.9" />
-              <stop offset="50%" stopColor="#802b00" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#331100" stopOpacity="0.4" />
-            </linearGradient>
-          </defs>
-
-          {/* Hexagon Outer Frame */}
-          <polygon
-            points="50,4 92,26 92,74 50,96 8,74 8,26"
-            stroke="url(#walHexBorder)"
-            strokeWidth="4.5"
-            strokeLinejoin="round"
-            className="group-hover:stroke-[#ff6600] transition-colors duration-300"
-            fill="#0d0d12"
-          />
-
-          {/* Glowing Inner 'W' Monogram - Bold Geometry directly styled after Wal Group brand */}
-          {/* Left Stem */}
-          <path
-            d="M22 30 L35 74 L46 44 L38 32 Z"
-            fill="url(#walWMonoGrad)"
-          />
-
-          {/* Right Stem */}
-          <path
-            d="M78 30 L65 74 L54 44 L62 32 Z"
-            fill="url(#walWMonoGrad)"
-          />
-
-          {/* Center Interlocking V Chevron */}
-          <path
-            d="M36 68 L50 32 L64 68 L56 68 L50 48 L44 68 Z"
-            fill="#ff7700"
-          />
-        </svg>
-      </motion.div>
-
-      {/* Brand Name Typography */}
-      <div className="flex flex-col justify-center">
-        {/* WAL in bold white */}
-        <span className={`text-white font-black uppercase tracking-wider group-hover:text-[#ff7700] transition-colors duration-300 ${textWalSizes[size]}`}>
-          WAL
-        </span>
-
-        {/* GROUPS in bold orange right below */}
-        <span className={`text-[#ff6600] font-black uppercase tracking-[0.22em] mt-0.5 group-hover:text-white transition-colors duration-300 ${textGroupsSizes[size]}`}>
-          GROUPS
-        </span>
-      </div>
-    </div>
+          {GROUP_LETTERS.map(({ char, x }) => (
+            <text key={char} x={x} y="252">
+              {char}
+            </text>
+          ))}
+        </g>
+      </svg>
+    </motion.div>
   );
 };

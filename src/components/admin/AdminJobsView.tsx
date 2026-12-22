@@ -18,6 +18,8 @@ import {
   Clock
 } from 'lucide-react';
 import { updateJobAppInSupabase, deleteJobAppFromSupabase } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
+import { InlineDeleteButton } from './InlineDeleteButton';
 
 export interface JobAppRecord {
   id: string;
@@ -75,7 +77,7 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       updateJobAppInSupabase(id, { status: newStatus }),
-      fetch(`/api/careers/${encodeURIComponent(id)}`, {
+      adminFetch(`/api/careers/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -89,11 +91,10 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this job application?')) return;
     setActionLoading(true);
     await Promise.allSettled([
       deleteJobAppFromSupabase(id),
-      fetch(`/api/careers/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/careers/${encodeURIComponent(id)}`, { method: 'DELETE' })
     ]);
     setActionLoading(false);
     if (selectedJob?.id === id) setSelectedJob(null);
@@ -293,13 +294,11 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(item.id)}
+                          <InlineDeleteButton
+                            onConfirm={() => handleDelete(item.id)}
+                            disabled={actionLoading}
                             title="Delete Application"
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          />
                         </div>
                       </td>
                     </tr>

@@ -16,6 +16,8 @@ import {
   Briefcase
 } from 'lucide-react';
 import { updateLeadInSupabase, deleteLeadFromSupabase } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
+import { InlineDeleteButton } from './InlineDeleteButton';
 
 export interface LeadRecord {
   id: string;
@@ -63,7 +65,7 @@ export const AdminLeadsView: React.FC<LeadsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       updateLeadInSupabase(id, { status: newStatus }),
-      fetch(`/api/leads/${encodeURIComponent(id)}`, {
+      adminFetch(`/api/leads/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -77,11 +79,10 @@ export const AdminLeadsView: React.FC<LeadsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this lead?')) return;
     setActionLoading(true);
     await Promise.allSettled([
       deleteLeadFromSupabase(id),
-      fetch(`/api/leads/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/leads/${encodeURIComponent(id)}`, { method: 'DELETE' })
     ]);
     setActionLoading(false);
     if (selectedLead?.id === id) setSelectedLead(null);
@@ -169,7 +170,7 @@ export const AdminLeadsView: React.FC<LeadsViewProps> = ({
             <UserCheck className="w-8 h-8 text-slate-600 mx-auto mb-2 opacity-50" />
             <p className="font-semibold text-slate-400">No leads found in database.</p>
             <p className="text-[11px] text-slate-500 mt-1">
-              {searchTerm ? 'Try adjusting your search criteria.' : 'Leads captured through the AI assistant and forms will appear here.'}
+              {searchTerm ? 'Try adjusting your search criteria.' : 'Leads captured through website forms will appear here.'}
             </p>
           </div>
         ) : (
@@ -246,13 +247,11 @@ export const AdminLeadsView: React.FC<LeadsViewProps> = ({
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(item.id)}
+                          <InlineDeleteButton
+                            onConfirm={() => handleDelete(item.id)}
+                            disabled={actionLoading}
                             title="Delete Lead"
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          />
                         </div>
                       </td>
                     </tr>

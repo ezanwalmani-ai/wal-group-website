@@ -97,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <div className="cursor-pointer shrink-0">
-            <Logo onClick={() => handleNavClick('/')} />
+            <Logo size="md" onClick={() => handleNavClick('/')} />
           </div>
 
           {/* Simplified Desktop Navigation (5 focused items) */}

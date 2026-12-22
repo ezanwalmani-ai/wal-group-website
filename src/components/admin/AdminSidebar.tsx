@@ -16,6 +16,7 @@ import {
   Globe
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { Logo } from '../Logo';
 
 export type AdminTab = 
   | 'dashboard'
@@ -105,21 +106,12 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
         <div className="p-5 border-b border-white/5 flex items-center justify-between">
           <div 
             onClick={() => { onSelectTab('dashboard'); navigate('/admin/dashboard'); }}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex flex-col gap-1.5 cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#ff7700] to-amber-500 p-0.5 shadow-md shadow-orange-500/20">
-              <div className="w-full h-full bg-[#070b14] rounded-[10px] flex items-center justify-center text-white font-black text-lg">
-                W
-              </div>
-            </div>
-            <div>
-              <div className="text-sm font-black text-white tracking-tight group-hover:text-[#ff7700] transition-colors">
-                WAL GROUP
-              </div>
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <Shield className="w-2.5 h-2.5 text-[#ff7700]" />
-                <span>Admin Panel</span>
-              </div>
+            <Logo size="sm" />
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 pl-0.5">
+              <Shield className="w-2.5 h-2.5 text-[#FF6A00]" />
+              <span>Admin Panel</span>
             </div>
           </div>
 

@@ -17,6 +17,7 @@ import {
   FileText,
   Check
 } from 'lucide-react';
+import { Logo } from './Logo';
 
 // Polyfill Promise.try before pdfjs initializes
 if (typeof (Promise as any).try !== 'function') {
@@ -394,12 +395,9 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
             ========================================================================= */}
         <div className="bg-[#041e42] border-b border-white/15 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="w-6 h-6 rounded bg-[#ff6600] flex items-center justify-center font-black text-black text-xs">
-                W
-              </div>
-              <span className="font-extrabold text-xs sm:text-sm tracking-wider text-white">WAL GROUPS</span>
-              <span className="text-white/40">|</span>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Logo size="sm" />
+              <span className="text-white/30">|</span>
             </div>
             <div className="min-w-0">
               <h2 className="text-xs sm:text-sm font-bold text-slate-100 truncate">

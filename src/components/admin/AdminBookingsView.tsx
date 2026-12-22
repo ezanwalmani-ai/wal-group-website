@@ -18,6 +18,8 @@ import {
   Sparkles
 } from 'lucide-react';
 import { updateBookingInSupabase, deleteBookingFromSupabase } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
+import { InlineDeleteButton } from './InlineDeleteButton';
 
 export interface BookingRecord {
   id: string;
@@ -79,7 +81,7 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       updateBookingInSupabase(id, { status: newStatus }),
-      fetch(`/api/bookings/${encodeURIComponent(id)}`, {
+      adminFetch(`/api/bookings/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -93,11 +95,10 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this booking?')) return;
     setActionLoading(true);
     await Promise.allSettled([
       deleteBookingFromSupabase(id),
-      fetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' })
     ]);
     setActionLoading(false);
     if (selectedBooking?.id === id) setSelectedBooking(null);
@@ -271,13 +272,11 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(item.id)}
+                          <InlineDeleteButton
+                            onConfirm={() => handleDelete(item.id)}
+                            disabled={actionLoading}
                             title="Delete Booking"
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          />
                         </div>
                       </td>
                     </tr>

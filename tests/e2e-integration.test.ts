@@ -1,8 +1,35 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
+import crypto from 'crypto';
 import request from 'supertest';
 import { app } from '../server';
 
+const TEST_ADMIN_TOKEN = crypto.randomBytes(24).toString('hex');
+const AUTH_HEADER = `Bearer ${TEST_ADMIN_TOKEN}`;
+
 describe('End-to-End Integration Tests: Wal Group Critical User Flows', () => {
+  beforeAll(() => {
+    process.env.ADMIN_API_TOKEN = TEST_ADMIN_TOKEN;
+  });
+
+  describe('0. Admin API Authentication', () => {
+    it('should reject unauthenticated requests to protected admin endpoints with 401', async () => {
+      const endpoints = [
+        '/api/bookings',
+        '/api/leads',
+        '/api/contacts',
+        '/api/careers',
+        '/api/tickets',
+        '/api/website-project-requests',
+        '/api/bookings/export-csv',
+        '/api/leads/export-csv',
+        '/api/leads/export-json'
+      ];
+      for (const endpoint of endpoints) {
+        const res = await request(app).get(endpoint);
+        expect(res.status).toBe(401);
+      }
+    });
+  });
 
   describe('1. Discovery Call Booking Flow (/api/bookings)', () => {
     it('should successfully book a discovery call with valid details', async () => {
@@ -123,18 +150,23 @@ describe('End-to-End Integration Tests: Wal Group Critical User Flows', () => {
       expect(bookingId).toBeDefined();
 
       // 2. Fetch all bookings
-      const getRes = await request(app).get('/api/bookings');
+      const getRes = await request(app)
+        .get('/api/bookings')
+        .set('Authorization', AUTH_HEADER);
       expect(getRes.status).toBe(200);
       expect(getRes.body.success).toBe(true);
       expect(getRes.body.bookings.some((b: any) => b.id === bookingId)).toBe(true);
 
       // 3. Search for booking
-      const searchRes = await request(app).get(`/api/bookings?search=Omni`);
+      const searchRes = await request(app)
+        .get(`/api/bookings?search=Omni`)
+        .set('Authorization', AUTH_HEADER);
       expect(searchRes.body.bookings.some((b: any) => b.companyName === 'Omni Freight Partners')).toBe(true);
 
       // 4. Update booking status
       const patchRes = await request(app)
         .patch(`/api/bookings/${bookingId}`)
+        .set('Authorization', AUTH_HEADER)
         .send({ status: 'Completed', notes: 'Discovery call held, proposal sent.' });
 
       expect(patchRes.status).toBe(200);
@@ -147,7 +179,9 @@ describe('End-to-End Integration Tests: Wal Group Critical User Flows', () => {
       expect(icsRes.headers['content-type']).toContain('text/calendar');
 
       // 6. Export CSV
-      const csvRes = await request(app).get('/api/bookings/export-csv');
+      const csvRes = await request(app)
+        .get('/api/bookings/export-csv')
+        .set('Authorization', AUTH_HEADER);
       expect(csvRes.status).toBe(200);
       expect(csvRes.headers['content-type']).toContain('text/csv');
       expect(csvRes.text).toContain('Booking ID,Company Name');
@@ -181,7 +215,9 @@ describe('End-to-End Integration Tests: Wal Group Critical User Flows', () => {
       expect(res.body.routedTo).toBe('thewalgroupinfo@gmail.com');
 
       // Verify persistence and lead scoring
-      const leadsRes = await request(app).get('/api/leads');
+      const leadsRes = await request(app)
+        .get('/api/leads')
+        .set('Authorization', AUTH_HEADER);
       const savedLead = leadsRes.body.leads.find((l: any) => l.id === res.body.leadId);
       expect(savedLead).toBeDefined();
       expect(savedLead.name).toBe('Carlos Rodriguez');

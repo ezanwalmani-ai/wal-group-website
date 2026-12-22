@@ -29,7 +29,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
           {/* Column 1 - About Wal Group (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
             <div className="inline-block cursor-pointer">
-              <Logo onClick={() => handleNavClick('/')} />
+              <Logo size="lg" onClick={() => handleNavClick('/')} />
             </div>
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mt-4">
               Backend operations &amp; outsourcing for Amazon DSPs, Amazon Freight Partners, and trucking businesses. We combine operational expertise with technology to help logistics companies scale — with lower cost and full compliance.

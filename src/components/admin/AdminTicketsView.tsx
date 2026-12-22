@@ -18,6 +18,8 @@ import {
   Tag
 } from 'lucide-react';
 import { updateTicketInSupabase, deleteTicketFromSupabase } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
+import { InlineDeleteButton } from './InlineDeleteButton';
 
 export interface TicketRecord {
   id: string;
@@ -69,7 +71,7 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       updateTicketInSupabase(id, { status: newStatus }),
-      fetch(`/api/tickets/${encodeURIComponent(id)}`, {
+      adminFetch(`/api/tickets/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -104,7 +106,7 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
         messages: existingMessages,
         status: 'In Progress'
       }),
-      fetch(`/api/tickets/${encodeURIComponent(selectedTicket.id)}`, {
+      adminFetch(`/api/tickets/${encodeURIComponent(selectedTicket.id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: existingMessages, status: 'In Progress' })
@@ -118,11 +120,10 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this ticket?')) return;
     setActionLoading(true);
     await Promise.allSettled([
       deleteTicketFromSupabase(id),
-      fetch(`/api/tickets/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/tickets/${encodeURIComponent(id)}`, { method: 'DELETE' })
     ]);
     setActionLoading(false);
     if (selectedTicket?.id === id) setSelectedTicket(null);
@@ -303,13 +304,11 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(item.id)}
+                          <InlineDeleteButton
+                            onConfirm={() => handleDelete(item.id)}
+                            disabled={actionLoading}
                             title="Delete Ticket"
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          />
                         </div>
                       </td>
                     </tr>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="wal. GROUP"><rect width="512" height="512" fill="#050404"/><g transform="translate(45 104) scale(1.0)">
+  <defs>
+    <mask id="wal-cut" maskUnits="userSpaceOnUse" x="0" y="44" width="422" height="170">
+      <rect x="0" y="44" width="422" height="170" fill="#FFFFFF" />
+      <path d="M264 114Q270 144 302 150Q270 156 264 186Q258 156 226 150Q258 144 264 114Z" fill="#000000" />
+    </mask>
+  </defs>
+  <g fill="#FFFFFF">
+    <g mask="url(#wal-cut)">
+      <path d="M0 100H46L61 158L81 100H119L139 158L154 100H200L164 200H122L100 138L78 200H36Z" />
+      <circle cx="264" cy="150" r="52" />
+      <path d="M280 100H320V200H280Z" />
+    </g>
+    <path d="M332 68L374 46V200H332Z" />
+  </g>
+  <circle cx="401" cy="181" r="19" fill="#FF6A00" />
+  <g fill="#FF6A00" font-family="Montserrat, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="40" text-anchor="middle">
+    <text x="76" y="252">G</text>
+    <text x="143" y="252">R</text>
+    <text x="210" y="252">O</text>
+    <text x="277" y="252">U</text>
+    <text x="344" y="252">P</text>
+  </g>
+</g></svg>

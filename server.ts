@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import zlib from 'zlib';
 import { createServer as createViteServer } from 'vite';
 import { handleImageOptimization } from './src/server/imageService';
@@ -8,6 +9,78 @@ import { saveBookingToSupabase, saveLeadToSupabase, saveContactSubmissionToSupab
 
 const app = express();
 const PORT = 3000;
+
+const ADMIN_EMAIL_ALLOWLIST = new Set([
+  'thewalgroupinfo@gmail.com',
+  'thewalgroups@gmail.com',
+]);
+
+function timingSafeTokenMatch(provided: string, expected: string): boolean {
+  const providedBuf = Buffer.from(provided);
+  const expectedBuf = Buffer.from(expected);
+  if (providedBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+}
+
+async function requireAdminAuth(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      success: false,
+      message: 'Authentication required to access admin endpoints.',
+    });
+  }
+
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: 'Authentication token is missing.',
+    });
+  }
+
+  // Optional server-to-server / CI admin token from environment
+  const envAdminToken = process.env.ADMIN_API_TOKEN;
+  if (envAdminToken && envAdminToken.trim().length > 0 && timingSafeTokenMatch(token, envAdminToken.trim())) {
+    return next();
+  }
+
+  // Verify Supabase JWT server-side
+  try {
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error || !data?.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired authentication token.',
+      });
+    }
+
+    const email = (data.user.email || '').toLowerCase();
+    const isAdminUser =
+      data.user.app_metadata?.role === 'admin' ||
+      data.user.app_metadata?.is_admin === true ||
+      ADMIN_EMAIL_ALLOWLIST.has(email) ||
+      email.endsWith('@walgroup.com');
+
+    if (!isAdminUser) {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator privileges are required.',
+      });
+    }
+
+    return next();
+  } catch {
+    return res.status(401).json({
+      success: false,
+      message: 'Unable to verify authentication token.',
+    });
+  }
+}
 
 const COMPRESSIBLE_CONTENT_TYPE =
   /^(?:text\/|application\/(?:javascript|x-javascript|json|xml|manifest\+json|ld\+json)|image\/svg\+xml)/i;
@@ -618,13 +691,13 @@ app.post('/api/contact', async (req, res) => {
 });
 
 // GET Contact Submissions (Admin fallback records)
-app.get('/api/contacts', (_req, res) => {
+app.get('/api/contacts', requireAdminAuth, (_req, res) => {
   const contacts = loadData<any[]>(CONTACTS_FILE, []);
   return res.json({ success: true, total: contacts.length, contacts });
 });
 
 // PATCH Contact Submission (Admin fallback sync)
-app.patch('/api/contacts/:id', (req, res) => {
+app.patch('/api/contacts/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const { status, notes } = req.body;
   const contacts = loadData<any[]>(CONTACTS_FILE, []);
@@ -639,7 +712,7 @@ app.patch('/api/contacts/:id', (req, res) => {
 });
 
 // DELETE Contact Submission (Admin fallback sync)
-app.delete('/api/contacts/:id', (req, res) => {
+app.delete('/api/contacts/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   let contacts = loadData<any[]>(CONTACTS_FILE, []);
   const initialLength = contacts.length;
@@ -720,13 +793,13 @@ app.post('/api/careers', async (req, res) => {
 });
 
 // GET Job Applications (Admin fallback records)
-app.get('/api/careers', (_req, res) => {
+app.get('/api/careers', requireAdminAuth, (_req, res) => {
   const applications = loadData<any[]>(CAREERS_FILE, []);
   return res.json({ success: true, total: applications.length, applications });
 });
 
 // PATCH Job Application (Admin fallback sync)
-app.patch('/api/careers/:id', (req, res) => {
+app.patch('/api/careers/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const { status, notes } = req.body;
   const applications = loadData<any[]>(CAREERS_FILE, []);
@@ -741,7 +814,7 @@ app.patch('/api/careers/:id', (req, res) => {
 });
 
 // DELETE Job Application (Admin fallback sync)
-app.delete('/api/careers/:id', (req, res) => {
+app.delete('/api/careers/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   let applications = loadData<any[]>(CAREERS_FILE, []);
   const initialLength = applications.length;
@@ -825,13 +898,13 @@ app.post('/api/tickets', async (req, res) => {
 });
 
 // GET Support Tickets (Admin fallback records)
-app.get('/api/tickets', (_req, res) => {
+app.get('/api/tickets', requireAdminAuth, (_req, res) => {
   const tickets = loadData<any[]>(TICKETS_FILE, []);
   return res.json({ success: true, total: tickets.length, tickets });
 });
 
 // PATCH Support Ticket (Admin fallback sync)
-app.patch('/api/tickets/:id', (req, res) => {
+app.patch('/api/tickets/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const { status, messages } = req.body;
   const tickets = loadData<any[]>(TICKETS_FILE, []);
@@ -846,7 +919,7 @@ app.patch('/api/tickets/:id', (req, res) => {
 });
 
 // DELETE Support Ticket (Admin fallback sync)
-app.delete('/api/tickets/:id', (req, res) => {
+app.delete('/api/tickets/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   let tickets = loadData<any[]>(TICKETS_FILE, []);
   const initialLength = tickets.length;
@@ -1115,7 +1188,7 @@ app.post('/api/supabase-webhook', async (req, res) => {
 });
 
 // Get Bookings
-app.get('/api/bookings', (req, res) => {
+app.get('/api/bookings', requireAdminAuth, (req, res) => {
   const { status, search, limit } = req.query;
   let bookings = loadData<BookingRecord[]>(BOOKINGS_FILE, []);
 
@@ -1141,7 +1214,7 @@ app.get('/api/bookings', (req, res) => {
 });
 
 // Update booking
-app.patch('/api/bookings/:id', (req, res) => {
+app.patch('/api/bookings/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const { status, notes } = req.body;
 
@@ -1160,7 +1233,7 @@ app.patch('/api/bookings/:id', (req, res) => {
 });
 
 // Delete booking
-app.delete('/api/bookings/:id', (req, res) => {
+app.delete('/api/bookings/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   let bookings = loadData<BookingRecord[]>(BOOKINGS_FILE, []);
   const initialLength = bookings.length;
@@ -1189,7 +1262,7 @@ app.get('/api/bookings/ics/:id', (req, res) => {
 });
 
 // Export CSV
-app.get('/api/bookings/export-csv', (_req, res) => {
+app.get('/api/bookings/export-csv', requireAdminAuth, (_req, res) => {
   const bookings = loadData<BookingRecord[]>(BOOKINGS_FILE, []);
   
   const headers = [
@@ -1468,7 +1541,7 @@ app.post('/api/website-projects', async (req, res) => {
 });
 
 // GET Website Project Requests (Admin API)
-app.get('/api/website-project-requests', async (req, res) => {
+app.get('/api/website-project-requests', requireAdminAuth, async (req, res) => {
   try {
     // Attempt query from Supabase table
     const { data: supaData, error } = await supabase
@@ -1490,7 +1563,7 @@ app.get('/api/website-project-requests', async (req, res) => {
 });
 
 // PATCH Website Project Request Status (Admin API)
-app.patch('/api/website-project-requests/:id/status', async (req, res) => {
+app.patch('/api/website-project-requests/:id/status', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -1527,7 +1600,7 @@ app.patch('/api/website-project-requests/:id/status', async (req, res) => {
 });
 
 // DELETE Website Project Request (Admin API)
-app.delete('/api/website-project-requests/:id', async (req, res) => {
+app.delete('/api/website-project-requests/:id', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -1554,7 +1627,7 @@ app.delete('/api/website-project-requests/:id', async (req, res) => {
 });
 
 // GET Leads (Admin with search and filter)
-app.get('/api/leads', (req, res) => {
+app.get('/api/leads', requireAdminAuth, (req, res) => {
   let leads = loadData<LeadRecord[]>(LEADS_FILE, []);
   const { search, status } = req.query;
 
@@ -1577,7 +1650,7 @@ app.get('/api/leads', (req, res) => {
 });
 
 // PATCH Lead Status / Notes (Admin)
-app.patch('/api/leads/:id', (req, res) => {
+app.patch('/api/leads/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const { status, notes, score } = req.body;
 
@@ -1597,7 +1670,7 @@ app.patch('/api/leads/:id', (req, res) => {
 });
 
 // DELETE Lead Record (Admin)
-app.delete('/api/leads/:id', (req, res) => {
+app.delete('/api/leads/:id', requireAdminAuth, (req, res) => {
   const { id } = req.params;
   let leads = loadData<LeadRecord[]>(LEADS_FILE, []);
   const initialLength = leads.length;
@@ -1612,7 +1685,7 @@ app.delete('/api/leads/:id', (req, res) => {
 });
 
 // GET Export Leads CSV
-app.get('/api/leads/export-csv', (_req, res) => {
+app.get('/api/leads/export-csv', requireAdminAuth, (_req, res) => {
   const leads = loadData<LeadRecord[]>(LEADS_FILE, []);
   const headers = ['Lead ID', 'Name', 'Company', 'Email', 'Phone', 'Country', 'Industry', 'Fleet Size', 'Score', 'Status', 'Created At'];
   const rows = leads.map(l => [
@@ -1636,7 +1709,7 @@ app.get('/api/leads/export-csv', (_req, res) => {
 });
 
 // GET Export Leads JSON
-app.get('/api/leads/export-json', (_req, res) => {
+app.get('/api/leads/export-json', requireAdminAuth, (_req, res) => {
   const leads = loadData<LeadRecord[]>(LEADS_FILE, []);
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Content-Disposition', 'attachment; filename="wal-group-leads.json"');

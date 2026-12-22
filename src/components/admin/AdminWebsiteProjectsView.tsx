@@ -24,6 +24,8 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { WebsiteProjectRequestRecord, updateWebsiteProjectRequestStatusInSupabase, deleteWebsiteProjectRequestFromSupabase } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
+import { InlineDeleteButton } from './InlineDeleteButton';
 
 interface WebsiteProjectsViewProps {
   requests: WebsiteProjectRequestRecord[];
@@ -74,7 +76,7 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
 
     const [supaOutcome, apiOutcome] = await Promise.allSettled([
       updateWebsiteProjectRequestStatusInSupabase(id, newStatus),
-      fetch(`/api/website-project-requests/${encodeURIComponent(id)}/status`, {
+      adminFetch(`/api/website-project-requests/${encodeURIComponent(id)}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -100,11 +102,10 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this website project request? This action cannot be undone.')) return;
     setActionLoading(true);
     await Promise.allSettled([
       deleteWebsiteProjectRequestFromSupabase(id),
-      fetch(`/api/website-project-requests/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/website-project-requests/${encodeURIComponent(id)}`, { method: 'DELETE' })
     ]);
     setActionLoading(false);
     if (selectedRequest?.id === id) setSelectedRequest(null);
@@ -379,13 +380,11 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
-                        <button
-                          onClick={() => handleDelete(r.id)}
-                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                        <InlineDeleteButton
+                          onConfirm={() => handleDelete(r.id)}
+                          disabled={actionLoading}
                           title="Delete Request"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        />
                       </div>
                     </td>
                   </tr>
@@ -679,13 +678,13 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
 
             {/* Modal Footer Actions */}
             <div className="pt-4 mt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <button
-                onClick={() => handleDelete(selectedRequest.id)}
-                className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>Delete Request</span>
-              </button>
+              <InlineDeleteButton
+                onConfirm={() => handleDelete(selectedRequest.id)}
+                disabled={actionLoading}
+                label="Delete Request"
+                title="Delete Request"
+                size="full"
+              />
 
               <div className="flex items-center gap-2">
                 <a

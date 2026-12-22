@@ -16,6 +16,8 @@ import {
   X
 } from 'lucide-react';
 import { updateContactInSupabase, deleteContactFromSupabase } from '../../lib/supabase';
+import { adminFetch } from '../../lib/adminApi';
+import { InlineDeleteButton } from './InlineDeleteButton';
 
 export interface ContactRecord {
   id?: string;
@@ -62,7 +64,7 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       updateContactInSupabase(id, { status: newStatus }),
-      fetch(`/api/contacts/${encodeURIComponent(id)}`, {
+      adminFetch(`/api/contacts/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -76,11 +78,10 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this contact submission?')) return;
     setActionLoading(true);
     await Promise.allSettled([
       deleteContactFromSupabase(id),
-      fetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' })
     ]);
     setActionLoading(false);
     if (selectedContact?.id === id) setSelectedContact(null);
@@ -232,13 +233,11 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
                             <Eye className="w-3.5 h-3.5" />
                           </button>
                           {item.id && (
-                            <button
-                              onClick={() => handleDelete(item.id!)}
+                            <InlineDeleteButton
+                              onConfirm={() => handleDelete(item.id!)}
+                              disabled={actionLoading}
                               title="Delete Submission"
-                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            />
                           )}
                         </div>
                       </td>
