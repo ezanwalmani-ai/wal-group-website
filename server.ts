@@ -1863,6 +1863,10 @@ async function startServer() {
           } else if (normalized.includes('/assets/')) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           } else if (
+            /(?:favicon|apple-touch-icon|icon-(?:192|512)|site\.webmanifest)/i.test(normalized)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+          } else if (
             /\.(png|jpe?g|webp|avif|svg|ico|woff2?|mjs|webmanifest)$/i.test(normalized)
           ) {
             res.setHeader('Cache-Control', 'public, max-age=86400');
