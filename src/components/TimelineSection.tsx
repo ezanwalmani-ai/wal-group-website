@@ -83,10 +83,7 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
   ];
 
   return (
-    <section ref={containerRef} className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10 relative overflow-hidden">
-      {/* Background Radial Light Glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,102,0,0.12),transparent_70%)] pointer-events-none" />
-
+    <section ref={containerRef} className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10 relative overflow-hidden">
       <div className="max-w-7xl mx-auto space-y-8 relative z-10">
         
         {/* Section Header */}
@@ -114,10 +111,9 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
           
           {/* Horizontal Desktop Connecting Line */}
           <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-[2px] bg-white/10 -translate-y-4 z-0">
-            {/* Drawing Line Progress */}
             <motion.div
               style={{ scaleX: pathLength }}
-              className="h-full bg-gradient-to-r from-[#ff8800] via-[#ff5500] to-[#e63e00] origin-left shadow-[0_0_12px_#ff6600]"
+              className="h-full bg-[#ff7700] origin-left"
             />
           </div>
 
@@ -133,31 +129,22 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '200px 0px 50px 0px' }}
                   transition={{ duration: 0.3, delay: index * 0.06 }}
-                  whileHover={{ y: -4 }}
-                  className={`glass-panel p-4 sm:p-5 rounded-xl border transition-all duration-300 relative flex flex-col justify-between cursor-default group shadow-lg ${
+                  className={`glass-panel p-4 sm:p-5 rounded-xl border transition-colors duration-200 relative flex flex-col justify-between cursor-default group ${
                     isReached 
-                      ? 'border-[#ff6600]/50 shadow-[0_0_20px_rgba(255,102,0,0.2)] bg-[#121217]' 
+                      ? 'border-[#ff7700]/50 bg-[#121217]' 
                       : 'border-white/10 bg-[#0d0d10]'
                   }`}
                 >
-                  {/* Active Soft Orange Spotlight */}
-                  {isReached && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="absolute inset-0 bg-gradient-to-br from-[#ff6600]/12 via-transparent to-transparent pointer-events-none rounded-xl"
-                    />
-                  )}
-
                   <div className="relative z-10">
                     {/* Step Top Bar */}
                     <div className="flex items-center justify-between mb-2.5 border-b border-white/10 pb-2">
-                      <motion.span 
-                        animate={{ color: isReached ? '#ff6600' : '#475569' }}
-                        className="text-xl font-black font-mono tracking-tighter"
+                      <span
+                        className={`text-xl font-black font-mono tracking-tighter transition-colors ${
+                          isReached ? 'text-[#ff7700]' : 'text-slate-500'
+                        }`}
                       >
                         {step.number}
-                      </motion.span>
+                      </span>
                       
                       <AnimatedIcon animation="rotate" className={`p-2 rounded-lg border ${step.iconBg} ${step.iconColor}`}>
                         <Icon className="w-4 h-4" />

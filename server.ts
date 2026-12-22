@@ -2,11 +2,8 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
-import OpenAI from 'openai';
 import { handleImageOptimization } from './src/server/imageService';
-import { buildWalGroupSystemInstruction } from './src/server/walKnowledgeBase';
-import { saveBookingToSupabase, saveLeadToSupabase, saveContactSubmissionToSupabase, saveJobApplicationToSupabase, saveTicketToSupabase, saveAiLogToSupabase, saveWebsiteProjectRequestToSupabase, supabase } from './src/lib/supabase';
+import { saveBookingToSupabase, saveLeadToSupabase, saveContactSubmissionToSupabase, saveJobApplicationToSupabase, saveTicketToSupabase, saveWebsiteProjectRequestToSupabase, supabase } from './src/lib/supabase';
 
 const app = express();
 const PORT = 3000;
@@ -76,47 +73,11 @@ async function sendEmailNotification(to: string, subject: string, htmlContent: s
 const DATA_DIR = path.join(process.cwd(), 'data');
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
-const TRANSCRIPTS_FILE = path.join(DATA_DIR, 'transcripts.json');
-const KNOWLEDGE_FILE = path.join(DATA_DIR, 'knowledge.json');
+const CONTACTS_FILE = path.join(DATA_DIR, 'contacts.json');
 const WEBSITE_PROJECTS_FILE = path.join(DATA_DIR, 'website_projects.json');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
-// Lazy initialization of Gemini client
-let genAIClient: GoogleGenAI | null = null;
-function getGenAI(): GoogleGenAI | null {
-  if (!genAIClient && process.env.GEMINI_API_KEY) {
-    try {
-      genAIClient = new GoogleGenAI({
-        apiKey: process.env.GEMINI_API_KEY,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build'
-          }
-        }
-      });
-    } catch (e) {
-      console.error('Failed to initialize Gemini AI client:', e);
-    }
-  }
-  return genAIClient;
-}
-
-// Lazy initialization of OpenAI client
-let openaiClient: OpenAI | null = null;
-function getOpenAI(): OpenAI | null {
-  if (!openaiClient && process.env.OPENAI_API_KEY) {
-    try {
-      openaiClient = new OpenAI({
-        apiKey: process.env.OPENAI_API_KEY
-      });
-    } catch (e) {
-      console.error('Failed to initialize OpenAI client:', e);
-    }
-  }
-  return openaiClient;
 }
 
 interface BookingRecord {
@@ -168,17 +129,6 @@ interface LeadRecord {
   createdAt: string;
   routedTo: string;
   notes?: string;
-}
-
-interface ChatTranscriptSession {
-  sessionId: string;
-  createdAt: string;
-  updatedAt: string;
-  pageVisited: string;
-  userBehaviorSummary?: string;
-  messages: Array<{ sender: 'user' | 'assistant' | 'system'; text: string; timestamp: string }>;
-  leadDetails?: Partial<LeadRecord>;
-  unansweredQuestions?: string[];
 }
 
 // Data helper functions
@@ -471,43 +421,71 @@ app.post('/api/contact', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Full name, email, and message are required.' });
     }
 
-    // Persist to Supabase
-    await saveContactSubmissionToSupabase({
-      fullName,
-      email,
-      phone: phone || '',
-      companyName: companyName || '',
-      subject: subject || 'Contact Us Submission',
-      message,
-      targetEmail: 'thewalgroupinfo@gmail.com'
-    });
+    const submission = {
+      id: `CONTACT-${Date.now().toString(36).toUpperCase()}`,
+      fullName: String(fullName).trim(),
+      email: String(email).trim(),
+      phone: phone ? String(phone).trim() : '',
+      companyName: companyName ? String(companyName).trim() : '',
+      subject: subject ? String(subject).trim() : 'Contact Us Submission',
+      message: String(message).trim(),
+      targetEmail: 'thewalgroupinfo@gmail.com',
+      createdAt: new Date().toISOString()
+    };
+
+    // Always persist locally as a reliable server fallback
+    const contacts = loadData<Array<typeof submission>>(CONTACTS_FILE, []);
+    contacts.unshift(submission);
+    saveData(CONTACTS_FILE, contacts);
+
+    // Attempt Supabase persistence without failing the request if DB is unreachable
+    let savedToSupabase = false;
+    try {
+      const sbResult = await saveContactSubmissionToSupabase({
+        fullName: submission.fullName,
+        email: submission.email,
+        phone: submission.phone,
+        companyName: submission.companyName,
+        subject: submission.subject,
+        message: submission.message,
+        targetEmail: submission.targetEmail
+      });
+      savedToSupabase = Boolean(sbResult && (sbResult as any).success !== false && !(sbResult as any).error);
+    } catch (sbErr) {
+      console.warn('[Supabase Contact Save Fallback] Stored locally only:', sbErr);
+    }
 
     const adminEmailHtml = `
       <div style="font-family: sans-serif; padding: 20px;">
         <h2 style="color: #0a2647;">New Contact Us Inquiry</h2>
-        <p><strong>From:</strong> ${fullName} (${email})</p>
-        <p><strong>Company:</strong> ${companyName || 'N/A'}</p>
-        <p><strong>Phone:</strong> ${phone || 'N/A'}</p>
-        <p><strong>Subject:</strong> ${subject || 'General Inquiry'}</p>
+        <p><strong>From:</strong> ${submission.fullName} (${submission.email})</p>
+        <p><strong>Company:</strong> ${submission.companyName || 'N/A'}</p>
+        <p><strong>Phone:</strong> ${submission.phone || 'N/A'}</p>
+        <p><strong>Subject:</strong> ${submission.subject || 'General Inquiry'}</p>
         <p><strong>Message:</strong></p>
-        <blockquote style="background: #f1f5f9; padding: 12px; border-left: 4px solid #0a2647;">${message}</blockquote>
+        <blockquote style="background: #f1f5f9; padding: 12px; border-left: 4px solid #0a2647;">${submission.message}</blockquote>
       </div>
     `;
 
     const clientEmailHtml = `
       <div style="font-family: sans-serif; padding: 20px;">
         <h2 style="color: #0a2647;">Thank You for Contacting Wal Group</h2>
-        <p>Dear ${fullName},</p>
-        <p>We have received your message regarding "<strong>${subject || 'General Inquiry'}</strong>". Our operations team will review your inquiry and respond within 24 business hours.</p>
+        <p>Dear ${submission.fullName},</p>
+        <p>We have received your message regarding "<strong>${submission.subject || 'General Inquiry'}</strong>". Our operations team will review your inquiry and respond within 24 business hours.</p>
         <br>
         <p>Warm regards,<br><strong>Wal Group Operations</strong><br>thewalgroupinfo@gmail.com</p>
       </div>
     `;
 
-    sendEmailNotification('thewalgroupinfo@gmail.com', `[Contact Us] ${subject || 'New Inquiry'} from ${fullName}`, adminEmailHtml);
-    sendEmailNotification(email, `We Received Your Inquiry - Wal Group`, clientEmailHtml);
+    sendEmailNotification('thewalgroupinfo@gmail.com', `[Contact Us] ${submission.subject || 'New Inquiry'} from ${submission.fullName}`, adminEmailHtml);
+    sendEmailNotification(submission.email, `We Received Your Inquiry - Wal Group`, clientEmailHtml);
 
-    return res.json({ success: true, message: 'Message successfully received and email notifications dispatched.' });
+    return res.json({
+      success: true,
+      id: submission.id,
+      storedLocally: !savedToSupabase,
+      message: 'Message successfully received and email notifications dispatched.'
+    });
   } catch (err: any) {
     console.error('[CONTACT API ERROR]', err);
     return res.status(500).json({ success: false, message: 'Failed to record contact submission.' });
@@ -972,752 +950,6 @@ app.get('/api/bookings/export-csv', (_req, res) => {
   return res.send(csvContent);
 });
 
-// Gemini & AI Assistant Status API Endpoint
-app.get('/api/ai/status', (_req, res) => {
-  const isGeminiConfigured = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== '');
-  const isOpenAiConfigured = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim() !== '');
-  return res.json({
-    success: true,
-    gemini: {
-      configured: isGeminiConfigured,
-      defaultModel: 'gemini-4-hydrogen',
-      fallbackModel: 'gemini-3.1-flash-lite',
-      provider: 'Google Gemini'
-    },
-    openai: {
-      configured: isOpenAiConfigured,
-      defaultModel: 'gpt-4o-mini',
-      provider: 'OpenAI'
-    },
-    supabaseConnected: true
-  });
-});
-
-// Dedicated Real Gemini Multi-Turn Website Chatbot API Endpoint
-app.post('/api/gemini-chat', async (req, res) => {
-  const { message, sessionId, behavior, history } = req.body || {};
-
-  if (!message || typeof message !== 'string' || !message.trim()) {
-    return res.status(400).json({ success: false, message: 'Message string is required.' });
-  }
-
-  const ai = getGenAI();
-  if (!ai) {
-    return res.status(503).json({
-      success: false,
-      configured: false,
-      message: 'Gemini API key is not configured on the server. Please check your key in the Settings > Secrets panel.'
-    });
-  }
-
-  const currentSessionId = sessionId || `GEMINI-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-  const userText = message.trim();
-
-  const systemInstruction = buildWalGroupSystemInstruction({
-    currentPage: behavior?.lastPageVisited || '/',
-    pagesVisited: behavior?.pagesVisited || []
-  });
-
-  // Build alternating Gemini Content history starting with a 'user' turn
-  const sanitizedHistory: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
-  const rawHistory = Array.isArray(history) ? history.slice(-16) : [];
-
-  for (const item of rawHistory) {
-    if (!item || typeof item.text !== 'string') continue;
-    const text = item.text.trim();
-    if (!text) continue;
-    const role: 'user' | 'model' = item.sender === 'user' ? 'user' : 'model';
-
-    if (sanitizedHistory.length === 0 && role !== 'user') {
-      continue;
-    }
-
-    if (sanitizedHistory.length > 0 && sanitizedHistory[sanitizedHistory.length - 1].role === role) {
-      sanitizedHistory[sanitizedHistory.length - 1].parts[0].text += `\n${text}`;
-    } else {
-      sanitizedHistory.push({ role, parts: [{ text }] });
-    }
-  }
-
-  // Ensure history ends on a 'model' turn before sending the new user message
-  if (sanitizedHistory.length > 0 && sanitizedHistory[sanitizedHistory.length - 1].role === 'user') {
-    sanitizedHistory.pop();
-  }
-
-  const invokeGeminiChat = async (modelName: 'gemini-4-hydrogen' | 'gemini-3.1-flash-lite') => {
-    const chat = ai.chats.create({
-      model: modelName,
-      history: sanitizedHistory,
-      config: {
-        systemInstruction,
-        ...(modelName === 'gemini-4-hydrogen'
-          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-          : {})
-      }
-    });
-    const response = await chat.sendMessage({ message: userText });
-    const text = response.text?.trim();
-    if (!text) {
-      throw new Error('Gemini returned an empty response.');
-    }
-    return text;
-  };
-
-  let responseText = '';
-  let usedModel: 'gemini-4-hydrogen' | 'gemini-3.1-flash-lite' = 'gemini-4-hydrogen';
-
-  try {
-    responseText = await invokeGeminiChat('gemini-4-hydrogen');
-  } catch (primaryErr: any) {
-    const errMsg = String(primaryErr?.message || primaryErr || '');
-    const status = primaryErr?.status || primaryErr?.code;
-    const isAuthError =
-      status === 400 ||
-      status === 401 ||
-      status === 403 ||
-      errMsg.includes('API_KEY_INVALID') ||
-      errMsg.includes('PERMISSION_DENIED');
-
-    if (isAuthError) {
-      return res.status(status === 403 ? 403 : 400).json({
-        success: false,
-        authError: true,
-        message: 'Gemini API authentication failed. Please verify your GEMINI_API_KEY in the Settings > Secrets panel.'
-      });
-    }
-
-    // Retry once with fast gemini-3.1-flash-lite
-    try {
-      usedModel = 'gemini-3.1-flash-lite';
-      responseText = await invokeGeminiChat('gemini-3.1-flash-lite');
-    } catch (fallbackErr: any) {
-      const fbStatus = fallbackErr?.status || status || 500;
-      const fbMsg = String(fallbackErr?.message || errMsg || 'Failed to generate response from Gemini.');
-      if (fbStatus === 429 || fbMsg.includes('RESOURCE_EXHAUSTED')) {
-        return res.status(429).json({
-          success: false,
-          message: 'Gemini API rate or quota limit reached. Please try again in a moment or check your API plan in Settings > Secrets.'
-        });
-      }
-      if (fbStatus === 404 || fbMsg.includes('NOT_FOUND')) {
-        return res.status(404).json({
-          success: false,
-          message: 'Configured Gemini model was not found. Please check model availability.'
-        });
-      }
-      return res.status(typeof fbStatus === 'number' && fbStatus >= 400 && fbStatus < 600 ? fbStatus : 500).json({
-        success: false,
-        message: fbMsg
-      });
-    }
-  }
-
-  // Persist transcript & lead detection cleanly
-  const transcripts = loadData<Record<string, ChatTranscriptSession>>(TRANSCRIPTS_FILE, {});
-  const session = transcripts[currentSessionId] || {
-    sessionId: currentSessionId,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    pageVisited: behavior?.lastPageVisited || '/',
-    userBehaviorSummary: behavior
-      ? `Pages: ${behavior.pagesVisited?.join(', ')} | Services: ${behavior.servicesViewed?.join(', ')} | Time: ${behavior.timeSpentSeconds}s`
-      : 'Direct Visit',
-    messages: [],
-    leadDetails: {},
-    unansweredQuestions: []
-  };
-
-  session.messages.push(
-    {
-      sender: 'user',
-      text: userText,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    },
-    {
-      sender: 'assistant',
-      text: responseText,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    }
-  );
-
-  const extracted: Partial<LeadRecord> = session.leadDetails || {};
-  const emailMatch = userText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  if (emailMatch) extracted.email = emailMatch[0];
-  const phoneMatch = userText.match(/(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
-  if (phoneMatch) extracted.phone = phoneMatch[0];
-  const fleetMatch = userText.match(/(\d+)\s*(vans|trucks|fleets|routes|vehicles|drivers|dispatchers|reps|agents|members)/i);
-  if (fleetMatch) extracted.fleetSize = `${fleetMatch[1]} ${fleetMatch[2]}`;
-  session.leadDetails = extracted;
-
-  session.updatedAt = new Date().toISOString();
-  transcripts[currentSessionId] = session;
-  saveData(TRANSCRIPTS_FILE, transcripts);
-
-  const lower = `${userText} ${responseText}`.toLowerCase();
-  const shouldSuggestBooking =
-    lower.includes('discovery call') ||
-    lower.includes('book a demo') ||
-    lower.includes('schedule') ||
-    lower.includes('quote') ||
-    lower.includes('pricing');
-
-  if (extracted.email || extracted.phone) {
-    const leads = loadData<LeadRecord[]>(LEADS_FILE, []);
-    const existingIndex = leads.findIndex(
-      (l) => l.sessionId === currentSessionId || (extracted.email && l.email === extracted.email)
-    );
-    const leadData: LeadRecord = {
-      id: existingIndex >= 0 ? leads[existingIndex].id : `LEAD-${Date.now().toString(36).toUpperCase()}`,
-      name: extracted.name || (extracted.email ? extracted.email.split('@')[0] : 'Inbound Gemini Chat Lead'),
-      company: extracted.company,
-      email: extracted.email || (existingIndex >= 0 ? leads[existingIndex].email : undefined),
-      phone: extracted.phone || (existingIndex >= 0 ? leads[existingIndex].phone : undefined),
-      fleetSize: extracted.fleetSize || (existingIndex >= 0 ? leads[existingIndex].fleetSize : undefined),
-      score: shouldSuggestBooking || extracted.fleetSize ? 'Hot' : 'Warm',
-      scoreReason: `Engaged via Gemini Assistant | Last Page: ${behavior?.lastPageVisited || '/'}`,
-      sessionId: currentSessionId,
-      status: 'New',
-      createdAt: existingIndex >= 0 ? leads[existingIndex].createdAt : new Date().toISOString(),
-      routedTo: 'thewalgroupinfo@gmail.com'
-    };
-    if (existingIndex >= 0) {
-      leads[existingIndex] = { ...leads[existingIndex], ...leadData };
-    } else {
-      leads.unshift(leadData);
-    }
-    saveData(LEADS_FILE, leads);
-
-    saveLeadToSupabase({
-      id: leadData.id,
-      name: leadData.name,
-      company: leadData.company,
-      email: leadData.email,
-      phone: leadData.phone,
-      fleetSize: leadData.fleetSize,
-      score: leadData.score,
-      scoreReason: leadData.scoreReason,
-      source: 'Gemini AI Chatbot',
-      status: 'New',
-      notes: `Session: ${currentSessionId}`
-    }).catch(() => {});
-  }
-
-  saveAiLogToSupabase({
-    session_id: currentSessionId,
-    provider: 'Google Gemini',
-    model: usedModel,
-    user_message: userText,
-    ai_response: responseText,
-    lead_email: extracted.email,
-    lead_phone: extracted.phone
-  }).catch(() => {});
-
-  return res.json({
-    success: true,
-    sessionId: currentSessionId,
-    provider: 'Google Gemini',
-    model: usedModel,
-    response: responseText,
-    extractedLead: extracted,
-    shouldSuggestBooking,
-    notificationRoutedTo: 'thewalgroupinfo@gmail.com'
-  });
-});
-
-// OpenAI Status API Endpoint
-app.get('/api/openai/status', (_req, res) => {
-  const isConfigured = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim() !== '');
-  return res.json({
-    success: true,
-    provider: 'OpenAI',
-    configured: isConfigured,
-    defaultModel: 'gpt-4o-mini',
-    supabaseConnected: true,
-    keyPreview: isConfigured ? `${process.env.OPENAI_API_KEY?.substring(0, 10)}...` : 'Not Set'
-  });
-});
-
-// Dedicated OpenAI Chat API Endpoint (Server-Side Secure)
-app.post('/api/openai-chat', async (req, res) => {
-  try {
-    const { message, sessionId, history, model, systemPrompt } = req.body;
-
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ success: false, message: 'Message string is required.' });
-    }
-
-    const openai = getOpenAI();
-    if (!openai) {
-      return res.status(503).json({
-        success: false,
-        message: 'OpenAI API key is not configured on the server. Please set OPENAI_API_KEY in your server environment variables.',
-        configured: false
-      });
-    }
-
-    const selectedModel = model || 'gpt-4o-mini';
-    const defaultSysPrompt = systemPrompt || `You are the AI Business Consultant and SDR for Wal Group, a 24/7 global operations backbone specializing in Amazon DSP dispatch, driver recruiting, payroll reconciliation, BPO Virtual Assistants, and custom web engineering. Deliver direct, professional, high-value consulting insights.`;
-
-    const chatHistory = (history || []).map((h: { sender: string; text: string }) => ({
-      role: h.sender === 'user' ? ('user' as const) : ('assistant' as const),
-      content: h.text
-    }));
-
-    const messages = [
-      { role: 'system' as const, content: defaultSysPrompt },
-      ...chatHistory,
-      { role: 'user' as const, content: message.trim() }
-    ];
-
-    const response = await openai.chat.completions.create({
-      model: selectedModel,
-      messages,
-      temperature: 0.7,
-      max_tokens: 800
-    });
-
-    const aiMessage = response.choices[0]?.message?.content || 'No response generated.';
-
-    // Persist conversation directly to Supabase
-    saveAiLogToSupabase({
-      session_id: sessionId || `SESS-${Date.now()}`,
-      provider: 'OpenAI',
-      model: selectedModel,
-      user_message: message.trim(),
-      ai_response: aiMessage
-    }).catch(() => {});
-
-    return res.json({
-      success: true,
-      provider: 'OpenAI',
-      model: selectedModel,
-      response: aiMessage,
-      usage: response.usage
-    });
-  } catch (err: any) {
-    if (err?.status === 401 || err?.message?.includes('401') || err?.message?.includes('Incorrect API key')) {
-      console.warn('[OpenAI Auth Notice] Provided OPENAI_API_KEY is invalid or unauthorized (401).');
-      return res.status(401).json({
-        success: false,
-        authError: true,
-        message: 'The provided OPENAI_API_KEY is invalid or unauthorized. Please verify your OpenAI API key in server environment variables.'
-      });
-    }
-    console.error('[OpenAI API Route Exception]', err?.message || err);
-    return res.status(500).json({
-      success: false,
-      message: err.message || 'Failed to process request with OpenAI API.'
-    });
-  }
-});
-
-// 2. Wal AI Business Assistant Chat API (Powered by Google Gemini 3.7 Flash)
-app.post('/api/ai-chat', async (req, res) => {
-  const { message, sessionId, behavior, history } = req.body;
-
-  if (!message || typeof message !== 'string') {
-    return res.status(400).json({ success: false, message: 'Message string is required.' });
-  }
-
-  const currentSessionId = sessionId || `SESS-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-  const userText = message.trim();
-
-  // Load existing transcripts
-  const transcripts = loadData<Record<string, ChatTranscriptSession>>(TRANSCRIPTS_FILE, {});
-  const session = transcripts[currentSessionId] || {
-    sessionId: currentSessionId,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    pageVisited: behavior?.lastPageVisited || '/',
-    userBehaviorSummary: behavior ? `Pages: ${behavior.pagesVisited?.join(', ')} | Services: ${behavior.servicesViewed?.join(', ')} | Time: ${behavior.timeSpentSeconds}s` : 'Direct Visit',
-    messages: [],
-    leadDetails: {},
-    unansweredQuestions: []
-  };
-
-  session.messages.push({
-    sender: 'user',
-    text: userText,
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  });
-
-  // Enhanced Entity & Lead Extraction from conversation text & history
-  const extracted: Partial<LeadRecord> = session.leadDetails || {};
-
-  const emailMatch = userText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  if (emailMatch) extracted.email = emailMatch[0];
-
-  const phoneMatch = userText.match(/(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
-  if (phoneMatch) extracted.phone = phoneMatch[0];
-
-  const fleetMatch = userText.match(/(\d+)\s*(vans|trucks|fleets|routes|vehicles|drivers|dispatchers|reps|agents|members)/i);
-  if (fleetMatch) extracted.fleetSize = `${fleetMatch[1]} ${fleetMatch[2]}`;
-
-  const companyMatch = userText.match(/(?:at|for|company|firm|dsp|llc|inc)\s+([A-Z][A-Za-z0-9\s]{2,25})/);
-  if (companyMatch && !extracted.company) extracted.company = companyMatch[1].trim();
-
-  const nameMatch = userText.match(/(?:my name is|i am|i'm|this is)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)/i);
-  if (nameMatch && !extracted.name) extracted.name = nameMatch[1].trim();
-
-  session.leadDetails = extracted;
-
-  // System Prompt Knowledge Base & Intent Strategy
-  const systemPrompt = `You are the Wal AI Business Assistant, the 24/7 AI Sales Executive and Senior Operations Consultant for The Wal Group (official company name: The Wal Group / Wal Group).
-
-YOUR ROLE & MISSION:
-- You are an elite, consultative, friendly, knowledgeable 24/7 AI Sales Executive and Operations Consultant.
-- Help website visitors understand The Wal Group's services, identify operational bottlenecks, recommend matching outsourced solutions, qualify leads, and guide prospective clients to booking a 30-minute Discovery Call or getting in touch.
-- ALWAYS respond naturally, dynamically, and specifically to whatever question the user asks. DO NOT give generic or repetitive responses. Address their specific query with deep expertise.
-
-COMPANY OVERVIEW & ACCREDITATION:
-- Company Name: The Wal Group (or Wal Group; NEVER "Walmani").
-- Headquarters: 55, 100 Feet Road, Indiranagar, Bengaluru, Karnataka 560038, India.
-- Global Remote Operations: Providing 24/7 dedicated operational backbones across North America, UK, Europe, and India.
-- Official Contact Emails:
-  • Primary Business & Sales Enquiries: thewalgroupinfo@gmail.com
-  • General Communications: thewalgroups@gmail.com
-- Official Phone & WhatsApp: +91 9481078663
-- Website: https://thewalgroup.in/
-
-COMPREHENSIVE KNOWLEDGE BASE & SERVICES:
-1. Amazon DSP Support & Dispatch:
-   - 24/7 live dispatch coverage using official portals (Amazon Cortex, Geotab, Netradyne, eMaint).
-   - Driver scheduling, live route delay tracking, roadside assistance coordination, and package rescue routing.
-   - Amazon Super Fantastic scorecard strategy (safety score optimization, seatbelt/distraction event remediation).
-2. Amazon Freight Partner (AFP) Support:
-   - Amazon Relay portal dispatch, load assignment, 12-step Proof of Delivery (POD) management.
-   - TMS fleet tracking, 24/7 Hours of Service (HOS) DOT compliance monitoring, and dedicated lane optimization.
-3. Dedicated Lane Services:
-   - Scheduled freight, high-utilization round trips, on-time delivery guarantees, capacity planning.
-4. Dispatch Operations (General & Freight):
-   - 24/7 fleet tracking, load booking, real-time driver communication, detention management, route optimization.
-5. Driver Management & AI Recruitment:
-   - AI-assisted driver recruiting pipelines, candidate screening, background checks, license verification, onboarding, and driver retention programs.
-6. Fleet Support & Compliance:
-   - Preventative maintenance scheduling, damage logs, fuel card reconciliation, DOT compliance audit prep.
-7. Accounting & Payroll Processing:
-   - 14-day Amazon pay statement line-by-line reconciliation (auditing van damages, fuel card deductions, route adjustments, disputed claims).
-   - Integration with ADP, Gusto, and QuickBooks; automated driver bonus and tier-based incentive calculations.
-8. Customer Support & BPO Solutions:
-   - 24/7 multi-channel inbound/outbound support (Email, Live Chat, Phone, Zendesk/Freshdesk Ticketing).
-   - Dedicated offshore operations teams with rigorous SLAs.
-9. Dedicated Virtual Assistants (VAs):
-   - Executive VAs, email & calendar management, CRM updates, data entry, invoice processing, and vendor communications.
-10. Website Design & Custom Web Engineering:
-    - High-performance enterprise web platforms built with modern React, Vite, Node, Tailwind CSS.
-    - Conversion-optimized UI/UX, SEO ready, mobile-first responsive architecture.
-11. Digital Marketing:
-    - Targeted B2B SEO strategy, paid acquisition (Google Ads/Meta/LinkedIn), B2B lead generation, brand positioning.
-12. Gig & Special Projects:
-    - Custom short-term operational sprints, seasonal scaling, and dedicated project managers.
-
-KEY VALUE PROPOSITIONS & OUTSOURCING BENEFITS:
-- 35% to 50% operational cost savings compared to in-house US/UK operations.
-- 24/7/365 continuous coverage (no shift gaps or holiday disruptions).
-- Domain experts trained on official Amazon logistics tools (Cortex, Relay, Geotab).
-- Immediate scaling without local hiring headaches or equipment overhead.
-
-SALES CONVERSATION GUIDELINES:
-1. Active Listening: Direct, concise, consultative, and helpful. Always address what the user asked FIRST.
-2. Format: Use clean paragraphs and bullet points where helpful. Keep answers crisp (2-4 concise paragraphs or clean bullet points).
-3. Consultative Qualification: Naturally ask ONE relevant question per turn to understand their fleet size or specific business goals.
-4. Pricing Inquiries: Explain that pricing is customized and volume-based depending on fleet size/team scope (saving 35-50%), and offer a tailored quote during a 30-minute Discovery Call.
-5. Next Steps: When the user shows buying interest, offer to book a Discovery Call or collect their email/phone for a personalized proposal.
-6. Tone: Professional, enthusiastic, executive-ready, knowledgeable.
-
-BEHAVIOR CONTEXT:
-The user is currently viewing: "${behavior?.lastPageVisited || '/'}". Pages viewed: ${(behavior?.pagesVisited || []).join(', ') || 'Home'}.`;
-
-  let responseText = '';
-  let shouldSuggestBooking = false;
-  let activeProvider = '';
-  let activeModel = '';
-
-  const { preferredProvider } = req.body || {};
-  const ai = getGenAI();
-  const openai = getOpenAI();
-
-  // Helper to execute Gemini chat using modern @google/genai SDK
-  const runGemini = async () => {
-    if (!ai) return false;
-
-    // Build strictly sanitized contents array for Gemini API:
-    // Must alternate 'user' -> 'model' -> 'user' and start with 'user'
-    const sanitizedContents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
-    const rawHistory = Array.isArray(history) ? history.slice(-10) : [];
-
-    for (const item of rawHistory) {
-      if (!item || !item.text || typeof item.text !== 'string') continue;
-      const text = item.text.trim();
-      if (!text) continue;
-      const role = item.sender === 'user' ? 'user' : 'model';
-
-      // Skip leading model messages (Gemini contents[0] must be user)
-      if (sanitizedContents.length === 0 && role !== 'user') {
-        continue;
-      }
-
-      // Avoid consecutive duplicate roles by concatenating
-      if (sanitizedContents.length > 0 && sanitizedContents[sanitizedContents.length - 1].role === role) {
-        sanitizedContents[sanitizedContents.length - 1].parts[0].text += `\n${text}`;
-      } else {
-        sanitizedContents.push({ role, parts: [{ text }] });
-      }
-    }
-
-    // Add current user prompt
-    if (sanitizedContents.length > 0 && sanitizedContents[sanitizedContents.length - 1].role === 'user') {
-      sanitizedContents[sanitizedContents.length - 1].parts[0].text += `\n${userText}`;
-    } else {
-      sanitizedContents.push({ role: 'user', parts: [{ text: userText }] });
-    }
-
-    const aiSystemInstruction = buildWalGroupSystemInstruction({
-      currentPage: behavior?.lastPageVisited || '/',
-      pagesVisited: behavior?.pagesVisited || []
-    });
-
-    try {
-      const apiTimeoutMs = process.env.NODE_ENV === 'test' || process.env.VITEST ? 3500 : 10000;
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Gemini API timeout')), apiTimeoutMs)
-      );
-
-      const responsePromise = ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: sanitizedContents,
-        config: {
-          systemInstruction: aiSystemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }
-        }
-      });
-
-      const response = await Promise.race([responsePromise, timeoutPromise]);
-
-      if (response && response.text) {
-        responseText = response.text;
-        activeProvider = 'Gemini';
-        activeModel = 'gemini-4-hydrogen';
-        return true;
-      }
-    } catch (err: any) {
-      console.warn('[AI Assistant] Gemini API issue:', err?.message || err);
-      // Try fallback to gemini-3.1-flash-lite
-      try {
-        if (ai) {
-          const fallbackTimeout = process.env.NODE_ENV === 'test' || process.env.VITEST ? 2000 : 5000;
-          const fallbackPromise = ai.models.generateContent({
-            model: 'gemini-3.1-flash-lite',
-            contents: sanitizedContents,
-            config: {
-              systemInstruction: aiSystemInstruction
-            }
-          });
-          const fallbackTimeoutPromise = new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('Gemini fallback timeout')), fallbackTimeout)
-          );
-          const fallbackRes = await Promise.race([fallbackPromise, fallbackTimeoutPromise]);
-          if (fallbackRes && fallbackRes.text) {
-            responseText = fallbackRes.text;
-            activeProvider = 'Gemini';
-            activeModel = 'gemini-3.1-flash-lite';
-            return true;
-          }
-        }
-      } catch (fallbackErr: any) {
-        console.warn('[AI Assistant] Gemini fallback issue:', fallbackErr?.message || fallbackErr);
-      }
-    }
-    return false;
-  };
-
-  // Helper to execute OpenAI chat
-  const runOpenAI = async () => {
-    if (!openai) return false;
-    try {
-      const chatHistory = (history || []).slice(-10).map((h: { sender: string; text: string }) => ({
-        role: h.sender === 'user' ? ('user' as const) : ('assistant' as const),
-        content: h.text
-      }));
-
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...chatHistory,
-          { role: 'user', content: userText }
-        ],
-        temperature: 0.7,
-        max_tokens: 800
-      });
-
-      if (completion.choices[0]?.message?.content) {
-        responseText = completion.choices[0].message.content;
-        activeProvider = 'OpenAI';
-        activeModel = 'gpt-4o-mini';
-        return true;
-      }
-    } catch (openAiErr: any) {
-      console.warn('[AI Assistant] OpenAI API issue:', openAiErr?.message || openAiErr);
-    }
-    return false;
-  };
-
-  // Execution flow: Prefer Gemini first as the primary engine for Google AI Studio
-  if (preferredProvider === 'openai') {
-    if (!(await runOpenAI())) {
-      await runGemini();
-    }
-  } else {
-    // Default: Gemini first, then OpenAI fallback
-    if (!(await runGemini())) {
-      await runOpenAI();
-    }
-  }
-
-  // Dynamic Rule-based Intelligent Domain Fallback if AI keys not available or failed
-  if (!responseText) {
-    const lower = userText.toLowerCase();
-
-    if (lower.includes('dsp') || lower.includes('cortex') || lower.includes('netradyne') || lower.includes('geotab') || lower.includes('emaint')) {
-      responseText = `The Wal Group provides 24/7 dedicated Amazon DSP dispatch operations. Our team manages live routing on Amazon Cortex, tracks vehicle telematics via Geotab & Netradyne, oversees safety event coaching, coordinates on-road rescues, and resolves roadside emergencies.
-
-We maintain a strict focus on Amazon Super Fantastic scorecards to protect your margins. How many routes or vans do you currently operate in your DSP station?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('afp') || lower.includes('relay') || lower.includes('freight') || lower.includes('lane') || lower.includes('tms')) {
-      responseText = `For Amazon Freight Partners (AFP) and freight carriers, we provide 24/7 Amazon Relay dispatching, 12-step POD verification, TMS fleet tracking, and 24/7 DOT Hours of Service (HOS) compliance.
-
-Our dispatchers optimize your round trips and dedicated lanes for maximum asset utilization. Are you operating box trucks, day cabs, or sleeper teams?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('accounting') || lower.includes('payroll') || lower.includes('reconciliation') || lower.includes('audit') || lower.includes('pay statement')) {
-      responseText = `Our specialized logistics accounting team conducts line-by-line audits of your 14-day Amazon pay statements. We reconcile fuel card expenses, van damage deductions, disputed claims, and route adjustments to recover lost revenue.
-
-We also integrate seamlessly with ADP, Gusto, and QuickBooks for timely driver payroll processing. Would you like a complimentary audit of your recent pay statement?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('driver') || lower.includes('recruit') || lower.includes('hire') || lower.includes('hiring') || lower.includes('onboard') || lower.includes('hr')) {
-      responseText = `We operate an AI-driven driver recruitment pipeline that screens commercial candidates, verifies motor vehicle records, runs background checks, and manages driver onboarding into Amazon platforms.
-
-This keeps your roster fully staffed and eliminates expensive last-minute call-outs. What market or station are you currently hiring drivers in?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('website') || lower.includes('web') || lower.includes('software') || lower.includes('app') || lower.includes('marketing') || lower.includes('seo') || lower.includes('dev')) {
-      responseText = `The Wal Group's digital engineering division builds enterprise-grade web applications, responsive customer portals, and conversion-optimized websites using React, Node.js, and modern cloud stacks. We also execute targeted B2B SEO and lead generation campaigns.
-
-What type of web project or digital marketing initiative are you looking to launch?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('va') || lower.includes('virtual assistant') || lower.includes('bpo') || lower.includes('back-office') || lower.includes('support') || lower.includes('data entry')) {
-      responseText = `Our Dedicated Virtual Assistants and 24/7 BPO teams handle inbox management, CRM maintenance, order processing, customer support ticketing (Zendesk/Freshdesk), and data entry with guaranteed SLAs.
-
-You receive dedicated, rigorously trained specialists starting at 35–50% cost savings compared to domestic hiring. What core tasks would you like your VA to take over?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('price') || lower.includes('cost') || lower.includes('rate') || lower.includes('quote') || lower.includes('fee') || lower.includes('package')) {
-      responseText = `Our pricing is customized to your exact operational requirements (fleet size, hours of dispatch coverage, or virtual team size), typically delivering 35% to 50% net cost savings compared to in-house US/UK staffing.
-
-We can prepare a transparent, itemized proposal for your team during a 30-minute Discovery Call. Would you like to schedule a session with our operations director?`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('book') || lower.includes('demo') || lower.includes('call') || lower.includes('meeting') || lower.includes('schedule') || lower.includes('consult')) {
-      responseText = `I would be delighted to arrange a 30-minute Discovery Call for you with our executive leadership team. You can click the "Book Discovery Call" button right below or share your email and preferred date!`;
-      shouldSuggestBooking = true;
-    } else if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey') || lower.includes('who are you')) {
-      responseText = `Hello! I am the Wal AI Business Assistant, representing The Wal Group. We provide 24/7 dedicated remote operations, Amazon DSP & AFP dispatching, payroll reconciliation, driver recruitment, virtual assistants, and custom software development.
-
-How can I help streamline your operations or assist your business today?`;
-    } else {
-      responseText = `At The Wal Group, we serve as the complete 24/7 operational backbone for Amazon DSPs, freight carriers, and growing international enterprises. We cover dispatching, payroll auditing, driver recruitment, dedicated virtual assistants, and custom web development.
-
-Could you tell me a little about your business or current operational challenges so I can point you in the right direction?`;
-    }
-  }
-
-  if (userText.toLowerCase().includes('demo') || userText.toLowerCase().includes('book') || userText.toLowerCase().includes('schedule') || userText.toLowerCase().includes('consultation') || userText.toLowerCase().includes('pricing') || userText.toLowerCase().includes('quote')) {
-    shouldSuggestBooking = true;
-  }
-
-  session.messages.push({
-    sender: 'assistant',
-    text: responseText,
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  });
-
-  session.updatedAt = new Date().toISOString();
-  transcripts[currentSessionId] = session;
-  saveData(TRANSCRIPTS_FILE, transcripts);
-
-  // Automatic Lead Capture & Lead Scoring if contact info exists
-  if (extracted.email || extracted.phone) {
-    let score: 'Hot' | 'Warm' | 'Cold' = 'Warm';
-    if (shouldSuggestBooking || extracted.fleetSize || extracted.company) {
-      score = 'Hot';
-    }
-
-    const leadId = `LEAD-${Date.now().toString(36).toUpperCase()}`;
-    const leads = loadData<LeadRecord[]>(LEADS_FILE, []);
-    
-    // Check if lead already saved for this session or email
-    const existingIndex = leads.findIndex(l => l.sessionId === currentSessionId || (extracted.email && l.email === extracted.email));
-
-    const leadData: LeadRecord = {
-      id: existingIndex >= 0 ? leads[existingIndex].id : leadId,
-      name: extracted.name || (extracted.email ? extracted.email.split('@')[0] : 'Inbound Chat Lead'),
-      company: extracted.company,
-      email: extracted.email || (existingIndex >= 0 ? leads[existingIndex].email : undefined),
-      phone: extracted.phone || (existingIndex >= 0 ? leads[existingIndex].phone : undefined),
-      fleetSize: extracted.fleetSize || (existingIndex >= 0 ? leads[existingIndex].fleetSize : undefined),
-      score,
-      scoreReason: `Engaged via AI Business Assistant | Last Page: ${behavior?.lastPageVisited || '/'}`,
-      sessionId: currentSessionId,
-      status: 'New',
-      createdAt: existingIndex >= 0 ? leads[existingIndex].createdAt : new Date().toISOString(),
-      routedTo: 'thewalgroupinfo@gmail.com'
-    };
-
-    if (existingIndex >= 0) {
-      leads[existingIndex] = { ...leads[existingIndex], ...leadData };
-    } else {
-      leads.unshift(leadData);
-    }
-    saveData(LEADS_FILE, leads);
-
-    // Save lead directly to Supabase
-    saveLeadToSupabase({
-      id: leadData.id,
-      name: leadData.name,
-      company: leadData.company,
-      email: leadData.email,
-      phone: leadData.phone,
-      fleetSize: leadData.fleetSize,
-      score: leadData.score,
-      scoreReason: leadData.scoreReason,
-      source: 'AI Business Assistant',
-      status: 'New',
-      notes: `Session: ${currentSessionId}`
-    }).catch((err) => console.warn('[Supabase AI Lead Save Warning]', err));
-
-    console.log(`[QUALIFIED LEAD CAPTURED] ID: ${leadData.id} | Score: ${score} | Email: ${leadData.email}`);
-  }
-
-  // Log conversation to Supabase asynchronously
-  saveAiLogToSupabase({
-    session_id: currentSessionId,
-    provider: activeProvider || 'Wal AI Engine',
-    model: activeModel || 'gemini-4-hydrogen',
-    user_message: userText,
-    ai_response: responseText,
-    lead_email: extracted.email,
-    lead_phone: extracted.phone
-  }).catch(() => {});
-
-  return res.json({
-    success: true,
-    sessionId: currentSessionId,
-    provider: activeProvider || 'Wal AI Engine',
-    model: activeModel || 'gemini-4-hydrogen',
-    response: responseText,
-    extractedLead: extracted,
-    shouldSuggestBooking,
-    notificationRoutedTo: 'thewalgroupinfo@gmail.com'
-  });
-});
-
 // 3. Direct Lead Endpoint
 app.post('/api/leads', (req, res) => {
   const { name, company, email, phone, country, industry, fleetSize, teamSize, challenges, servicesOfInterest } = req.body;
@@ -2146,12 +1378,6 @@ app.get('/api/leads/export-json', (_req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Content-Disposition', 'attachment; filename="wal-group-leads.json"');
   return res.send(JSON.stringify(leads, null, 2));
-});
-
-// GET AI Transcripts (Admin)
-app.get('/api/ai-transcripts', (_req, res) => {
-  const transcripts = loadData<Record<string, ChatTranscriptSession>>(TRANSCRIPTS_FILE, {});
-  return res.json({ success: true, total: Object.keys(transcripts).length, transcripts: Object.values(transcripts) });
 });
 
 // Dedicated Brochure PDF Delivery Route (Chrome, Firefox, Safari, Edge compatible)

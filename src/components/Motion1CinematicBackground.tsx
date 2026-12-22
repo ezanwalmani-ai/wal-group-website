@@ -60,30 +60,7 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Mouse tracking for fluid reactive interaction
-    const mouse = {
-      x: -2000,
-      y: -2000,
-      targetX: -2000,
-      targetY: -2000,
-      active: false,
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.targetX = e.clientX - rect.left;
-      mouse.targetY = e.clientY - rect.top;
-      mouse.active = true;
-    };
-
-    const handleMouseLeave = () => {
-      mouse.active = false;
-      mouse.targetX = -2000;
-      mouse.targetY = -2000;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
+    // Subtle calm motion without mouse tracking overhead
 
     // 2. Thin Amber Architectural Datum & Grid Lines
     const architecturalDatums: ArchitecturalDatum[] = [
@@ -197,13 +174,9 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
     resizeObserver.observe(container);
     resizeCanvas();
 
-    // Main 60fps cinematic render loop
+    // Calm atmospheric render loop
     const render = () => {
-      time += 1;
-
-      // Smooth mouse lerp
-      mouse.x += (mouse.targetX - mouse.x) * 0.08;
-      mouse.y += (mouse.targetY - mouse.y) * 0.08;
+      time += 0.5;
 
       const width = container.clientWidth;
       const height = container.clientHeight;
@@ -385,22 +358,6 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
       ctx.fillStyle = textVignette;
       ctx.fillRect(0, 0, width, height);
 
-      // Soft interactive cursor flare
-      if (mouse.x > -500 && mouse.y > -500) {
-        const cursorGlow = ctx.createRadialGradient(
-          mouse.x, mouse.y, 0,
-          mouse.x, mouse.y, 180
-        );
-        cursorGlow.addColorStop(0, 'rgba(255, 130, 20, 0.08)');
-        cursorGlow.addColorStop(0.5, 'rgba(255, 100, 0, 0.02)');
-        cursorGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        ctx.fillStyle = cursorGlow;
-        ctx.beginPath();
-        ctx.arc(mouse.x, mouse.y, 180, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       animationFrameId = requestAnimationFrame(render);
     };
 
@@ -409,8 +366,6 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
     return () => {
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 

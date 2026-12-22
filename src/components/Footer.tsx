@@ -25,32 +25,15 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
   };
 
   return (
-    <footer className="bg-[#000000] text-slate-100 border-t border-white/10 pt-16 pb-12 font-sans relative overflow-hidden">
-      {/* Subtle Amber Horizon Line Animation - Minimal and Controlled */}
-      <div className="absolute top-0 left-0 right-0 h-[1.5px] overflow-hidden bg-white/5 pointer-events-none">
-        <motion.div
-          initial={{ x: '-100%' }}
-          animate={{ x: '100%' }}
-          transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
-          className="w-1/3 h-full bg-gradient-to-r from-transparent via-[#ff7700] to-transparent shadow-[0_0_8px_#ff7700]"
-        />
-      </div>
-
-      {/* Decorative gradient overlays */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#ff7700]/5 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
-
+    <footer className="bg-[#000000] text-slate-100 border-t border-white/10 pt-14 pb-10 font-sans relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-white/10">
           
           {/* Column 1 - About Wal Group (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <motion.div 
-              whileHover={{ scale: 1.02 }} 
-              className="inline-block cursor-pointer drop-shadow-[0_0_15px_rgba(255,119,0,0.3)] transition-all"
-            >
+            <div className="inline-block cursor-pointer">
               <Logo onClick={() => handleNavClick('/')} />
-            </motion.div>
+            </div>
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mt-4">
               Backend operations &amp; outsourcing for Amazon DSPs, Amazon Freight Partners, and trucking businesses. We combine operational expertise with technology to help logistics companies scale — with lower cost and full compliance.
             </p>

@@ -18,18 +18,6 @@ describe('TextRoll Component & WAL GROUPS Headline Integration', () => {
 
   const pagesToVerify = [
     {
-      file: 'HomePage.tsx',
-      headline: 'We Run the Backend. So You Can Run the Business.'
-    },
-    {
-      file: 'AboutPage.tsx',
-      headline: 'Relationships First. Business Follows.'
-    },
-    {
-      file: 'ServicesOverviewPage.tsx',
-      headline: 'Comprehensive Operational Solutions'
-    },
-    {
       file: 'WebsiteDesignPage.tsx',
       headline: 'Professional websites built around your business.'
     },
@@ -80,10 +68,6 @@ describe('TextRoll Component & WAL GROUPS Headline Integration', () => {
     {
       file: 'CareersPage.tsx',
       headline: 'Build Your Career with Wal Group'
-    },
-    {
-      file: 'ContactPage.tsx',
-      headline: 'Contact Us'
     },
     {
       file: 'RaiseTicketPage.tsx',

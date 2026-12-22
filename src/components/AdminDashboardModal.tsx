@@ -591,12 +591,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({ isOpen
         setTranscripts(Object.values(sessionMap));
         return;
       }
-
-      const res = await fetch('/api/ai-transcripts');
-      const data = await res.json();
-      if (data.success) {
-        setTranscripts(data.transcripts || []);
-      }
+      setTranscripts([]);
     } catch (err) {
       console.error('Failed to fetch transcripts:', err);
     } finally {

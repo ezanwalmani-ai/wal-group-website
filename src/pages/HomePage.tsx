@@ -2,39 +2,22 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { useBooking } from '../context/BookingContext';
 import { Motion1CinematicBackground } from '../components/Motion1CinematicBackground';
-import { CinematicHeroScanLight } from '../components/CinematicHeroScanLight';
 import { StatsCounter } from '../components/StatsCounter';
-import { TextRoll } from '@/components/core/text-roll';
 import { MotionSection } from '../components/MotionSection';
-import { AnimatedIcon } from '../components/AnimatedIcon';
 import { AnimatedImage } from '../components/AnimatedImage';
 import { TimelineSection } from '../components/TimelineSection';
-import { TrustMarquee } from '../components/TrustMarquee';
-import { SectionDivider } from '../components/SectionDivider';
-import { Magnetic } from '../components/Magnetic';
-import { ServiceComparison } from '../components/ServiceComparison';
-import { InsideWalGroups } from '../components/InsideWalGroups';
-import { GlobalPresence } from '../components/GlobalPresence';
-import { InteractiveOfficeLocations } from '../components/InteractiveOfficeLocations';
-import { 
-  ArrowRight, 
-  Monitor, 
-  Headphones, 
-  Calculator, 
-  Users, 
-  Truck, 
-  BarChart3, 
-  MapPin, 
-  AlertTriangle, 
-  Lightbulb, 
-  Trophy, 
-  Database, 
-  ShieldCheck, 
-  Bot, 
-  CheckCircle2, 
-  Cpu, 
+import {
+  ArrowRight,
+  Monitor,
+  Headphones,
+  Calculator,
+  Users,
+  Truck,
+  BarChart3,
+  MapPin,
+  Calendar,
   Shield,
-  Sparkles,
+  Cpu,
   Globe
 } from 'lucide-react';
 
@@ -42,18 +25,110 @@ interface HomePageProps {
   navigate: (path: string) => void;
 }
 
+interface CoreServiceItem {
+  title: string;
+  description: string;
+  cta: string;
+  path: string;
+  icon: React.ElementType;
+  imageBase?: string;
+  imageAlt?: string;
+  accent?: boolean;
+}
+
+const CORE_SERVICES: CoreServiceItem[] = [
+  {
+    title: 'Website Design & Development',
+    description: 'Modern business websites, custom portals, and responsive SEO builds.',
+    cta: 'Explore Web Dev',
+    path: '/website-design-development',
+    icon: Monitor,
+    imageBase: '/images/services/web-design-dev',
+    imageAlt: 'Website Design & Development Background',
+  },
+  {
+    title: 'DSP Dispatch Support Services',
+    description: '24×7 Amazon Cortex & Netradyne route tracking and DVIC alerts.',
+    cta: 'Explore DSP Dispatch',
+    path: '/dsp-dispatch-support',
+    icon: Headphones,
+    imageBase: '/images/services/dsp-dispatch',
+    imageAlt: 'DSP Dispatch Support Background',
+  },
+  {
+    title: 'DSP Accounting & Payroll Services',
+    description: 'Certified QBO & ADP weekly payroll, invoice validation, and audits.',
+    cta: 'Explore Accounting',
+    path: '/dsp-accounting-payroll',
+    icon: Calculator,
+    imageBase: '/images/services/dsp-accounting',
+    imageAlt: 'DSP Accounting & Payroll Background',
+  },
+  {
+    title: 'DSP HR & Recruitment Services',
+    description: 'SmartRecruiters automation & bilingual AI voicebot driver hiring.',
+    cta: 'Explore Recruitment',
+    path: '/dsp-hr-recruitment',
+    icon: Users,
+    imageBase: '/images/services/dsp-hr-recruitment',
+    imageAlt: 'DSP HR & Recruitment Background',
+  },
+  {
+    title: 'AFP Dispatch Support Services',
+    description: 'Amazon Relay load booking, shift oversight & live HOS monitoring.',
+    cta: 'Explore AFP Dispatch',
+    path: '/afp-dispatch-support',
+    icon: Truck,
+    imageBase: '/images/services/afp-dispatch',
+    imageAlt: 'AFP Dispatch Support Background',
+  },
+  {
+    title: 'AFP Accounting & TMS Management',
+    description: 'Per-load profitability, IFTA filing & Alvys / AscendTMS books.',
+    cta: 'Explore AFP Accounting',
+    path: '/afp-accounting-tms',
+    icon: BarChart3,
+    imageBase: '/images/services/afp-accounting',
+    imageAlt: 'AFP Accounting & TMS Reconciliation Background',
+  },
+  {
+    title: 'Dedicated Lane Services',
+    description: 'Complete 12-step POD lifecycle dispatch and BOL verification.',
+    cta: 'Explore Dedicated Lanes',
+    path: '/dedicated-lane-services',
+    icon: MapPin,
+    imageBase: '/images/services/dedicated-lanes',
+    imageAlt: 'Dedicated Lane POD Lifecycle Background',
+  },
+  {
+    title: 'All BPO & Growth Services',
+    description: 'HR BPO, Virtual Assistants, Digital Marketing, and full service catalog.',
+    cta: 'View All Services',
+    path: '/services',
+    icon: Globe,
+    accent: true,
+  },
+];
+
+const ECOSYSTEM_BADGES = [
+  'Amazon Cortex',
+  'Netradyne',
+  'SmartRecruiters',
+  'Amazon Relay',
+  'QuickBooks & ADP',
+];
+
 export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
   const { openBookDemo } = useBooking();
+
   return (
     <div className="font-sans text-slate-100 bg-[#000000]">
-      
-      {/* HERO SECTION - Full Screen Command Center Impact */}
-      <section className="relative min-h-[90vh] flex items-center justify-center bg-[#000000] text-white overflow-hidden py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        {/* Background image overlay showing logistics command center / dispatch control room */}
+      {/* HERO SECTION */}
+      <section className="relative min-h-[76vh] flex items-center justify-center bg-[#000000] text-white overflow-hidden py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="absolute inset-0 z-0">
-          <AnimatedImage 
-            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d" 
-            alt="Logistics Operations Control Room" 
+          <AnimatedImage
+            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d"
+            alt="Logistics Operations Control Room"
             containerClassName="w-full h-full opacity-15"
             className="w-full h-full object-cover object-center"
             width={1920}
@@ -63,110 +138,68 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             hoverEffect="none"
             priority={true}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/95 to-black/90"></div>
-          {/* Subtle light orange ambient glow behind hero */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,119,0,0.15),transparent_70%)] pointer-events-none"></div>
-          <motion.div 
-            animate={{ scale: [1, 1.15, 1], opacity: [0.15, 0.25, 0.15] }}
-            transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-            className="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-[#ff7700]/10 rounded-full blur-[120px] pointer-events-none"
-          />
-          {/* Motion #1 abstract cinematic background: thin amber architectural lines, flowing curves, dark glass-like nodes */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/92 to-black/85" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(255,119,0,0.1),transparent_65%)] pointer-events-none" />
           <Motion1CinematicBackground />
-          {/* Ultra-premium cinematic scanning light sweep with dust particles */}
-          <CinematicHeroScanLight />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto w-full">
-          <div className="max-w-4xl space-y-6 text-left">
-            
-            {/* Tagline Badge */}
-            <motion.div 
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-[#ff7700]/40 text-xs sm:text-sm font-bold text-[#ff7700] backdrop-blur-md shadow-lg"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#ff7700] animate-pulse"></span>
-              <span>24×7×365 BACKEND OPERATIONS &amp; OUTSOURCING</span>
-            </motion.div>
+          <div className="max-w-3xl space-y-6 text-left">
+            <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
+              24×7×365 Backend Operations &amp; Outsourcing
+            </p>
 
-            {/* H1 Headline with TextRoll - Premium Contrast Over Cinematic Motion */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
-              <TextRoll className="text-4xl text-black dark:text-white">
-                We Run the Backend. So You Can Run the Business.
-              </TextRoll>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+              We Run the Backend.{' '}
+              <span className="text-[#ff7700]">So You Can Run the Business.</span>
             </h1>
 
-            {/* Subheadline Fade with High-Legibility Dark Drop Shadow */}
-            <motion.p 
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.2 }}
-              className="text-lg sm:text-xl text-slate-200 max-w-2xl leading-relaxed font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
-            >
-              Smart outsourcing, streamlined delivery services, and professional websites — all in one place. Engineered for Amazon DSPs, Amazon Freight Partners, and growing logistics fleets.
-            </motion.p>
+            <p className="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl leading-relaxed font-normal">
+              Smart outsourcing, streamlined delivery services, and professional websites — engineered for Amazon DSPs, Amazon Freight Partners, and growing logistics fleets.
+            </p>
 
-            {/* CTA Buttons - Distinct Visual Hierarchy */}
-            <motion.div 
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-5"
-            >
-              {/* Primary CTA - Explore Our Solutions */}
-              <motion.button
-                whileHover={{ scale: 1.025, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-                onClick={() => navigate('/services')}
-                className="relative overflow-hidden bg-gradient-to-r from-[#e65c00] via-[#ff7700] to-[#ff8512] text-slate-950 font-bold text-base px-9 py-4 rounded-[16px] border border-white/30 shadow-[0_6px_24px_rgba(255,119,0,0.28)] hover:shadow-[0_10px_32px_rgba(255,119,0,0.45)] transition-all flex items-center justify-center gap-3 cursor-pointer group"
-              >
-                {/* Subtle light sweep */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none" />
-                <span className="tracking-tight">Explore Our Solutions</span>
-                <ArrowRight className="w-5 h-5 text-slate-950 transform group-hover:translate-x-1 transition-transform duration-300" />
-              </motion.button>
-
-              {/* Secondary CTA - Book a Demo (Dark Glass + Orange Border) */}
-              <motion.button
-                whileHover={{ scale: 1.01, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 350, damping: 22 }}
+            {/* Primary CTA focused on Discovery Call Booking */}
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
+              <button
+                type="button"
                 onClick={openBookDemo}
-                className="relative overflow-hidden bg-black/60 hover:bg-white/10 text-white font-semibold text-base px-8 py-4 rounded-[16px] border border-[#ff7700]/35 hover:border-[#ff7700]/75 shadow-[0_4px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer group"
+                className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-base px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
               >
-                {/* Subtle orange reflection sweep on hover */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#ff7700]/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none" />
-                <Sparkles className="w-5 h-5 text-[#ff7700] shrink-0 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
-                <span className="tracking-tight">Book a Demo</span>
-              </motion.button>
-            </motion.div>
+                <Calendar className="w-5 h-5 shrink-0" />
+                <span>Book a Discovery Call</span>
+              </button>
 
-            {/* Badges / Tech highlight */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.8 }}
-              className="pt-6 border-t border-white/10 flex flex-wrap lg:flex-nowrap items-center gap-2 xl:gap-2.5 text-[11px] xl:text-xs text-slate-400"
-            >
-              <span className="font-bold text-[#ff7700] uppercase tracking-wider whitespace-nowrap shrink-0">PROVEN ECOSYSTEM FLUENCY:</span>
-              <span className="bg-white/5 px-2 xl:px-2.5 py-1 rounded-md border border-white/10 hover:border-[#ff7700]/40 transition-colors whitespace-nowrap">Amazon Cortex</span>
-              <span className="bg-white/5 px-2 xl:px-2.5 py-1 rounded-md border border-white/10 hover:border-[#ff7700]/40 transition-colors whitespace-nowrap">Netradyne</span>
-              <span className="bg-white/5 px-2 xl:px-2.5 py-1 rounded-md border border-white/10 hover:border-[#ff7700]/40 transition-colors whitespace-nowrap">SmartRecruiters</span>
-              <span className="bg-white/5 px-2 xl:px-2.5 py-1 rounded-md border border-white/10 hover:border-[#ff7700]/40 transition-colors whitespace-nowrap">Amazon Relay</span>
-              <span className="bg-white/5 px-2 xl:px-2.5 py-1 rounded-md border border-white/10 hover:border-[#ff7700]/40 transition-colors whitespace-nowrap">QuickBooks &amp; ADP</span>
-            </motion.div>
+              <button
+                type="button"
+                onClick={() => navigate('/services')}
+                className="hero-secondary-btn bg-white/5 hover:bg-white/10 text-white font-semibold text-base px-7 py-3.5 rounded-xl border border-white/25 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Explore Our Solutions</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+            </div>
 
+            {/* Single-line ecosystem fluency strip */}
+            <div className="pt-6 border-t border-white/10 flex flex-wrap lg:flex-nowrap items-center gap-2 text-[11px] xl:text-xs text-slate-400">
+              <span className="font-bold text-[#ff7700] uppercase tracking-wider whitespace-nowrap shrink-0">
+                PROVEN ECOSYSTEM FLUENCY:
+              </span>
+              {ECOSYSTEM_BADGES.map((badge) => (
+                <span
+                  key={badge}
+                  className="bg-white/5 px-2.5 py-1 rounded-md border border-white/10 whitespace-nowrap"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CORE SERVICES GRID SECTION */}
-      <MotionSection className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 bg-[#000000]">
+      {/* CORE SERVICES GRID */}
+      <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
         <div className="max-w-7xl mx-auto space-y-8">
-          
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Our Core <span className="gold-text italic font-serif">Services</span>
@@ -177,666 +210,203 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            
-            {/* Card 1: Website Design & Development */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/website-design-development')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/web-design-dev-400.avif 400w, /images/services/web-design-dev-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/web-design-dev-400.webp 400w, /images/services/web-design-dev-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/web-design-dev.jpg" 
-                    alt="Website Design & Development Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
+            {CORE_SERVICES.map((service) => {
+              const Icon = service.icon;
+              return (
+                <motion.div
+                  key={service.path}
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => navigate(service.path)}
+                  className={`service-card relative p-5 border transition-colors flex flex-col justify-between group cursor-pointer overflow-hidden rounded-xl ${
+                    service.accent
+                      ? 'bg-[#0f1624]/85 border-[#ff7700]/35 hover:border-[#ff7700]'
+                      : 'bg-[#0b101b]/85 border-white/10 hover:border-[#ff7700]/60'
+                  }`}
+                >
+                  {service.imageBase && (
+                    <div className="service-card-bg absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
+                      <picture>
+                        <source
+                          srcSet={`${service.imageBase}-400.avif 400w, ${service.imageBase}-800.avif 800w`}
+                          type="image/avif"
+                          sizes="(max-width: 768px) 100vw, 320px"
+                        />
+                        <source
+                          srcSet={`${service.imageBase}-400.webp 400w, ${service.imageBase}-800.webp 800w`}
+                          type="image/webp"
+                          sizes="(max-width: 768px) 100vw, 320px"
+                        />
+                        <img
+                          src={`${service.imageBase}.jpg`}
+                          alt={service.imageAlt || ''}
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
+                          width={800}
+                          height={600}
+                          className="w-full h-full object-cover object-center opacity-15 group-hover:opacity-25 transition-opacity duration-300"
+                        />
+                      </picture>
+                      <div className="service-card-overlay absolute inset-0 bg-gradient-to-b from-[#080d17]/75 via-[#05080f]/82 to-[#020408]/92" />
+                    </div>
+                  )}
 
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="rotate" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <Monitor className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    Website Design &amp; Development
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  Modern business websites, custom portals, and responsive SEO builds.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/website-design-development');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore Web Dev</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
+                  <div className="relative z-10 space-y-2.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] flex items-center justify-center">
+                        <Icon className="w-4 h-4 accent-icon" />
+                      </div>
+                      <h3 className="text-sm sm:text-[15px] font-bold text-white leading-snug">
+                        {service.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
+                      {service.description}
+                    </p>
+                  </div>
 
-            {/* Card 2: DSP Dispatch Support Services */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/dsp-dispatch-support')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/dsp-dispatch-400.avif 400w, /images/services/dsp-dispatch-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/dsp-dispatch-400.webp 400w, /images/services/dsp-dispatch-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/dsp-dispatch.jpg" 
-                    alt="DSP Dispatch Support Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="rotate" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <Headphones className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    DSP Dispatch Support Services
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  24×7 Amazon Cortex &amp; Netradyne route tracking and DVIC alerts.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/dsp-dispatch-support');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore DSP Dispatch</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
-            {/* Card 3: DSP Accounting & Payroll Services */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/dsp-accounting-payroll')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/dsp-accounting-400.avif 400w, /images/services/dsp-accounting-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/dsp-accounting-400.webp 400w, /images/services/dsp-accounting-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/dsp-accounting.jpg" 
-                    alt="DSP Accounting & Payroll Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="pulse" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <Calculator className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    DSP Accounting &amp; Payroll Services
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  Certified QBO &amp; ADP weekly payroll, invoice validation, and audits.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/dsp-accounting-payroll');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore Accounting</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
-            {/* Card 4: DSP HR & Recruitment Services */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/dsp-hr-recruitment')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/dsp-hr-recruitment-400.avif 400w, /images/services/dsp-hr-recruitment-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/dsp-hr-recruitment-400.webp 400w, /images/services/dsp-hr-recruitment-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/dsp-hr-recruitment.jpg" 
-                    alt="DSP HR & Recruitment Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="bounce" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <Users className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    DSP HR &amp; Recruitment Services
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  SmartRecruiters automation &amp; bilingual AI voicebot driver hiring.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/dsp-hr-recruitment');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore Recruitment</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
-            {/* Card 5: AFP Dispatch Support Services */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/afp-dispatch-support')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/afp-dispatch-400.avif 400w, /images/services/afp-dispatch-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/afp-dispatch-400.webp 400w, /images/services/afp-dispatch-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/afp-dispatch.jpg" 
-                    alt="AFP Dispatch Support Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="rotate" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <Truck className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    AFP Dispatch Support Services
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  Amazon Relay load booking, shift oversight &amp; live HOS monitoring.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/afp-dispatch-support');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore AFP Dispatch</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
-            {/* Card 6: AFP Accounting & TMS Management */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/afp-accounting-tms')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/afp-accounting-400.avif 400w, /images/services/afp-accounting-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/afp-accounting-400.webp 400w, /images/services/afp-accounting-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/afp-accounting.jpg" 
-                    alt="AFP Accounting & TMS Reconciliation Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="scale" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <BarChart3 className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    AFP Accounting &amp; TMS Management
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  Per-load profitability, IFTA filing &amp; Alvys / AscendTMS books.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/afp-accounting-tms');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore AFP Accounting</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
-            {/* Card 7: Dedicated Lane Services */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/dedicated-lane-services')}
-              className="relative p-4 sm:p-5 bg-[#0b101b]/85 border border-white/10 hover:border-[#ff7700]/60 transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                <picture>
-                  <source srcSet="/images/services/dedicated-lanes-400.avif 400w, /images/services/dedicated-lanes-800.avif 800w" type="image/avif" sizes="(max-width: 768px) 100vw, 320px" />
-                  <source srcSet="/images/services/dedicated-lanes-400.webp 400w, /images/services/dedicated-lanes-800.webp 800w" type="image/webp" sizes="(max-width: 768px) 100vw, 320px" />
-                  <img 
-                    src="/images/services/dedicated-lanes.jpg" 
-                    alt="Dedicated Lane POD Lifecycle Background"
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="w-full h-full object-cover object-center opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500 ease-out"
-                  />
-                </picture>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#080d17]/65 via-[#05080f]/75 to-[#020408]/90 mix-blend-multiply" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="rotate" className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] group-hover:border-[#ff7700]/50 transition-all">
-                    <MapPin className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    Dedicated Lane Services
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  Complete 12-step POD lifecycle dispatch and BOL verification.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/dedicated-lane-services');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>Explore Dedicated Lanes</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
-            {/* Card 8: View Full Suite */}
-            <motion.div 
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => navigate('/services')}
-              className="relative p-4 sm:p-5 bg-[#0f1624]/80 border border-[#ff7700]/30 hover:border-[#ff7700] transition-all flex flex-col justify-between group shadow-md cursor-pointer overflow-hidden rounded-xl backdrop-blur-md"
-            >
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <AnimatedIcon animation="rotate" className="w-9 h-9 shrink-0 rounded-lg bg-[#ff7700]/10 border border-[#ff7700]/30 text-[#ff7700] transition-all">
-                    <Globe className="w-4 h-4" />
-                  </AnimatedIcon>
-                  <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                    All BPO &amp; Growth Services
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                  HR BPO, Virtual Assistants, Digital Marketing, and full service catalog.
-                </p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/services');
-                }}
-                className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] group-hover:text-[#ff9933]"
-              >
-                <span>View All Services</span>
-                <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-            </motion.div>
-
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(service.path);
+                    }}
+                    className="relative z-10 mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] cursor-pointer"
+                  >
+                    <span>{service.cta}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </motion.div>
+              );
+            })}
           </div>
-
         </div>
       </MotionSection>
 
       {/* STATS & SOCIAL PROOF STRIP */}
       <StatsCounter />
 
-      <SectionDivider />
-
-      {/* ENTERPRISE TRUST & ECOSYSTEM MARQUEE */}
-      <TrustMarquee />
-
-      <SectionDivider />
-
-      {/* PREMIUM TIMELINE PROCESS SECTION */}
+      {/* HOW IT WORKS TIMELINE */}
       <TimelineSection navigate={navigate} />
 
-      <SectionDivider />
-
-      {/* SERVICE COMPARISON & BEFORE/AFTER METRICS */}
-      <ServiceComparison />
-
-      <SectionDivider />
-
-      {/* INSIDE WAL GROUP CULTURE GALLERY */}
-      <InsideWalGroups />
-
-      <SectionDivider />
-
-      {/* GLOBAL PRESENCE WORLD MAP & REMOTE OPERATIONS */}
-      <GlobalPresence />
-
-      <SectionDivider />
-
-      {/* GIG PROJECTS PREVIEW SECTION */}
-      <MotionSection className="py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] text-white">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
-          <div className="text-center max-w-3xl mx-auto space-y-2">
-            <div className="inline-block px-3 py-1 rounded-full bg-[#ff7700]/10 text-[#ff7700] border border-[#ff7700]/30 text-xs font-bold uppercase tracking-wider mb-2">
-              Fixed Scope &amp; Fixed Timeline
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Gig Projects for DSPs
-            </h2>
-            <p className="text-base text-slate-400 font-normal">
-              One-Time Strategic Scope Engagements — Immediate Impact, Fixed Timeline
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Card 1 */}
-            <motion.div 
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.3 }}
-              className="glass-panel p-7 hover:border-[#ff7700]/50 transition-all flex flex-col justify-between space-y-6 shadow-lg cursor-pointer"
-            >
-              <div className="space-y-4">
-                <AnimatedIcon animation="pulse" className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-[#ff7700]">
-                  <Database className="w-6 h-6" />
-                </AnimatedIcon>
-                <span className="text-[11px] font-bold text-[#ff7700] uppercase tracking-wider block">4-Week Structured Rollout</span>
-                <h3 className="text-xl font-bold text-white">Fountain to SmartRecruiters Migration</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Seamlessly migrate your entire recruitment ecosystem from Fountain to SmartRecruiters with zero data loss and minimal disruption.
-                </p>
-                <div className="p-3 bg-white/5 rounded-lg text-xs text-emerald-400 font-semibold border border-emerald-500/20">
-                  Key Benefit: Potential $50K+ annual savings through platform optimization.
-                </div>
+      {/* WHY PARTNER WITH US */}
+      <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#ff7700]">
+                Your Operational Backbone
               </div>
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => navigate('/gig-projects')}
-                className="w-full bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs py-3 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Learn More About Migration</span>
-                <ArrowRight className="w-4 h-4 text-black" />
-              </motion.button>
-            </motion.div>
-
-            {/* Card 2 */}
-            <motion.div 
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.3 }}
-              className="glass-panel p-7 hover:border-[#ff7700]/50 transition-all flex flex-col justify-between space-y-6 shadow-lg cursor-pointer"
-            >
-              <div className="space-y-4">
-                <AnimatedIcon animation="rotate" className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-[#ff7700]">
-                  <ShieldCheck className="w-6 h-6" />
-                </AnimatedIcon>
-                <span className="text-[11px] font-bold text-[#ff7700] uppercase tracking-wider block">2-Week Comprehensive Audit</span>
-                <h3 className="text-xl font-bold text-white">Amazon DSP Audit Readiness Check</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  AI-powered continuous compliance monitoring that scans licenses, insurance documents, contracts, and driver files for gaps or expirations.
-                </p>
-                <div className="p-3 bg-white/5 rounded-lg text-xs text-emerald-400 font-semibold border border-emerald-500/20">
-                  Key Benefit: Prevent compliance violations before Amazon audits occur.
-                </div>
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => navigate('/gig-projects')}
-                className="w-full bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs py-3 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Learn More About Audit Check</span>
-                <ArrowRight className="w-4 h-4 text-black" />
-              </motion.button>
-            </motion.div>
-
-            {/* Card 3 */}
-            <motion.div 
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.3 }}
-              className="glass-panel p-7 hover:border-[#ff7700]/50 transition-all flex flex-col justify-between space-y-6 shadow-lg cursor-pointer"
-            >
-              <div className="space-y-4">
-                <AnimatedIcon animation="bounce" className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-[#ff7700]">
-                  <Bot className="w-6 h-6" />
-                </AnimatedIcon>
-                <span className="text-[11px] font-bold text-[#ff7700] uppercase tracking-wider block">3-Week Deployment</span>
-                <h3 className="text-xl font-bold text-white">AI Voicebot for Timecard Reconciliation</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Never chase a timecard again. Our AI voicebot automatically detects missing punches, calls drivers, guides them through correction, and confirms completion.
-                </p>
-                <div className="p-3 bg-white/5 rounded-lg text-xs text-[#ff7700] font-mono font-bold border border-[#ff7700]/30 text-center">
-                  Detect &rarr; Call &rarr; Guide &rarr; Confirm
-                </div>
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => navigate('/gig-projects')}
-                className="w-full bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs py-3 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Learn More About Voicebot</span>
-                <ArrowRight className="w-4 h-4 text-black" />
-              </motion.button>
-            </motion.div>
-
-          </div>
-
-        </div>
-      </MotionSection>
-
-      {/* WHY PARTNER WITH US - VALUE PROPOSITION */}
-      <MotionSection className="py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            <div className="lg:col-span-6 space-y-6">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#ff7700]">Your Operational Backbone</div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
                 Why Partner <span className="gold-text italic font-serif">With Us</span>
               </h2>
-
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-                Partnering with us means gaining a dedicated operational backbone for your Amazon DSP or trucking business. We combine deep ecosystem expertise with structured processes and AI-driven automation to streamline dispatch, hiring, payroll, and compliance under one coordinated model. Unlike traditional outsourcing providers who simply take over tasks, we become an extension of your leadership team, focused on your growth and profitability.
+                We combine deep Amazon ecosystem fluency with structured workflows and AI automation under one coordinated team — acting as a direct extension of your leadership.
               </p>
 
-              <div className="space-y-4 pt-2">
-                
-                {/* Differentiator 1 */}
-                <motion.div 
-                  whileHover={{ x: 4 }}
-                  className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-4 hover:border-[#ff7700]/40 transition-all"
-                >
-                  <div className="p-2.5 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-1">
-                    <Shield className="w-5 h-5" />
+              <div className="space-y-3 pt-1">
+                <div className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-3.5">
+                  <div className="p-2 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-0.5">
+                    <Shield className="w-4 h-4 accent-icon" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">End-to-End Ownership, Not Just Support</h3>
+                    <h3 className="text-sm font-bold text-white">End-to-End Ownership, Not Just Support</h3>
                     <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      We don't just complete tasks — we own outcomes. From driver recruitment through dispatch to payroll and compliance, we maintain complete visibility and accountability for every process.
+                      From recruitment and dispatch to payroll and compliance, we stay accountable for every SLA and outcome.
                     </p>
                   </div>
-                </motion.div>
+                </div>
 
-                {/* Differentiator 2 */}
-                <motion.div 
-                  whileHover={{ x: 4 }}
-                  className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-4 hover:border-[#ff7700]/40 transition-all"
-                >
-                  <div className="p-2.5 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-1">
-                    <Cpu className="w-5 h-5" />
+                <div className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-3.5">
+                  <div className="p-2 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-0.5">
+                    <Cpu className="w-4 h-4 accent-icon" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">AI-Driven Efficiency with Human Oversight</h3>
+                    <h3 className="text-sm font-bold text-white">AI-Driven Efficiency with Human Oversight</h3>
                     <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      We strategically deploy AI automation for repetitive tasks like candidate screening and timecard reconciliation, while our experienced team focuses on relationship management and judgment.
+                      Automate repetitive screening and timecard follow-ups while experienced specialists handle live escalations.
                     </p>
                   </div>
-                </motion.div>
+                </div>
 
-                {/* Differentiator 3 */}
-                <motion.div 
-                  whileHover={{ x: 4 }}
-                  className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-4 hover:border-[#ff7700]/40 transition-all"
-                >
-                  <div className="p-2.5 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-1">
-                    <BarChart3 className="w-5 h-5" />
+                <div className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-3.5">
+                  <div className="p-2 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-0.5">
+                    <BarChart3 className="w-4 h-4 accent-icon" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Measurable Cost &amp; Compliance Impact</h3>
+                    <h3 className="text-sm font-bold text-white">Measurable Cost &amp; Compliance Impact</h3>
                     <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      Every solution we implement is measured against clear KPIs: cost per hire reduction, dispatch error rates, compliance violations prevented, and payroll accuracy.
+                      Tracked against clear KPIs: lower cost per hire, fewer safety infractions, and 100% verified payroll.
                     </p>
                   </div>
-                </motion.div>
-
+                </div>
               </div>
             </div>
 
-            {/* Right Visual Image with gentle hover zoom & animated entrance */}
             <div className="lg:col-span-6">
               <AnimatedImage
                 src="https://images.unsplash.com/photo-1522071820081-009f0129c71c"
                 alt="Wal Group Operations Team Collaborating"
-                containerClassName="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10"
+                containerClassName="relative rounded-2xl overflow-hidden border border-white/10 shadow-lg"
                 className="w-full h-full object-cover opacity-85"
                 width={1200}
                 height={800}
                 sizes="(max-width: 1024px) 100vw, 600px"
                 entranceAnimation="scaleUp"
-                hoverEffect="zoom"
+                hoverEffect="none"
                 overlay={
                   <>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none"></div>
-                    <div className="absolute bottom-6 left-6 right-6 text-white space-y-1 z-10 pointer-events-none">
-                      <div className="text-xs font-bold text-[#ff7700] uppercase tracking-wider">Operational Excellence</div>
-                      <div className="text-lg font-bold">24×7 Operations Command Center</div>
-                      <div className="text-xs text-slate-300">Dedicated specialists working alongside your leadership team.</div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
+                    <div className="image-caption-overlay absolute bottom-5 left-5 right-5 text-white space-y-1 z-10 pointer-events-none">
+                      <div className="text-xs font-bold text-[#ff7700] uppercase tracking-wider">
+                        Operational Excellence
+                      </div>
+                      <div className="text-base sm:text-lg font-bold text-white">
+                        24×7 Operations Command Center
+                      </div>
+                      <div className="text-xs text-slate-200">
+                        Dedicated specialists working alongside your leadership team.
+                      </div>
                     </div>
                   </>
                 }
               />
             </div>
-
           </div>
-
         </div>
       </MotionSection>
 
       {/* FINAL CALL TO ACTION BANNER */}
-      <MotionSection className="py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-white text-center">
-        <div className="max-w-4xl mx-auto space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Ready to Streamline Your <span className="gold-text italic font-serif">Backend Operations?</span>
+      <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-white text-center">
+        <div className="max-w-3xl mx-auto space-y-5">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            Ready to Streamline Your{' '}
+            <span className="gold-text italic font-serif">Backend Operations?</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
-            Book a 30-minute consultation with our operations team and explore how Wal Group can cut your operational costs while driving 100% compliance.
+          <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+            Book a 30-minute Discovery Call to explore how Wal Group can lower operational costs while keeping your fleet fully compliant.
           </p>
-          <div className="pt-2 flex justify-center">
-            <motion.button
-              whileHover={{ scale: 1.03, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/contact')}
-              className="bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-sm px-9 py-4 rounded-xl shadow-[0_0_20px_rgba(255,119,0,0.3)] hover:shadow-[0_0_30px_rgba(255,119,0,0.5)] transition-all cursor-pointer"
+          <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-3">
+            <button
+              type="button"
+              onClick={openBookDemo}
+              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              Schedule Consultation
-            </motion.button>
+              <Calendar className="w-4 h-4 shrink-0" />
+              <span>Book a Discovery Call</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/contact')}
+              className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
+            >
+              Contact Team
+            </button>
           </div>
         </div>
       </MotionSection>
-
     </div>
   );
 };
-

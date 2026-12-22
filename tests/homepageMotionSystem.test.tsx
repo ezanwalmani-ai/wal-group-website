@@ -46,24 +46,22 @@ describe('WAL GROUPS Homepage Motion System Architecture', () => {
     expect(container.textContent).toContain('Amazon Relay');
     expect(container.textContent).toContain('Cortex');
 
-    // 04 Core Services
+    // Core Services
     expect(container.textContent).toContain('Our Core Services');
     expect(container.textContent).toContain('Website Design & Development');
     expect(container.textContent).toContain('DSP Dispatch Support Services');
 
-    // 05 Trust Marquee & Experience
+    // Proof & Workflow
     expect(container.textContent).toContain('Operational Excellence');
+    expect(container.textContent).toContain('How We Transform Logistics Operations');
 
-    // 06 Inside Wal Group & Global Presence
-    expect(container.textContent).toContain('Inside Wal Group');
-    expect(container.textContent).toContain('Global Presence');
-
-    // 07 Why Partner With Us
+    // Why Partner With Us
     expect(container.textContent).toContain('Why Partner With Us');
     expect(container.textContent).toContain('End-to-End Ownership');
 
-    // 08 Call to Action
+    // Focused Booking Call to Action
     expect(container.textContent).toContain('Ready to Streamline Your Backend Operations?');
+    expect(container.textContent).toContain('Book a Discovery Call');
     expect(container.textContent).toContain('Explore Our Solutions');
   });
 

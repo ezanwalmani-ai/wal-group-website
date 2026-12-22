@@ -1,206 +1,281 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { MotionSection } from '../components/MotionSection';
-import { TextRoll } from '@/components/core/text-roll';
-import { 
-  Monitor, 
-  Headphones, 
-  Calculator, 
-  Users, 
-  Truck, 
-  BarChart3, 
-  MapPin, 
-  Bot, 
-  Globe, 
-  ArrowRight, 
-  CheckCircle2 
+import { useBooking } from '../context/BookingContext';
+import {
+  Monitor,
+  Headphones,
+  Calculator,
+  Users,
+  Truck,
+  BarChart3,
+  MapPin,
+  Bot,
+  Globe,
+  ArrowRight,
+  CheckCircle2,
+  Calendar
 } from 'lucide-react';
 
 interface ServicesOverviewPageProps {
   navigate: (path: string) => void;
 }
 
+type ServiceFilter = 'all' | 'dsp' | 'afp' | 'bpo' | 'web';
+
+interface ServiceItem {
+  title: string;
+  path: string;
+  icon: React.ElementType;
+  category: string;
+  group: Exclude<ServiceFilter, 'all'>;
+  desc: string;
+  points: string[];
+}
+
+const SERVICES: ServiceItem[] = [
+  {
+    title: 'Website Design & Development',
+    path: '/website-design-development',
+    icon: Monitor,
+    category: 'Web & Digital',
+    group: 'web',
+    desc: 'Responsive business websites, custom portals, and SEO-ready builds with transparent one-time packages.',
+    points: ['Mobile Responsive', 'SEO Optimized', 'Custom Portals', 'Fast Performance']
+  },
+  {
+    title: 'DSP Dispatch Support Services',
+    path: '/dsp-dispatch-support',
+    icon: Headphones,
+    category: 'Amazon DSP',
+    group: 'dsp',
+    desc: '24×7×365 Cortex & Netradyne specialists handling real-time alerts, DVIC checks, and scorecard disputes.',
+    points: ['Amazon Cortex', 'Netradyne Alerts', 'DVIC Oversight', '40–60% Fewer Violations']
+  },
+  {
+    title: 'DSP Accounting & Payroll Services',
+    path: '/dsp-accounting-payroll',
+    icon: Calculator,
+    category: 'Amazon DSP',
+    group: 'dsp',
+    desc: 'Certified QBO and ADP/Paycom teams running weekly payroll, punch exception fixes, and Amazon invoice audits.',
+    points: ['QBO ProAdvisors', 'ADP & Paycom', 'Invoice Validation', 'Weekly Payroll']
+  },
+  {
+    title: 'DSP HR & Recruitment Services',
+    path: '/dsp-hr-recruitment',
+    icon: Users,
+    category: 'Amazon DSP',
+    group: 'dsp',
+    desc: 'SmartRecruiters specialists with bilingual English/Spanish AI voicebots cutting hiring time and cost.',
+    points: ['SmartRecruiters', 'Bilingual AI Voicebots', 'Fountain Migration', '30–40% Lower Cost']
+  },
+  {
+    title: 'AFP Dispatch Support Services',
+    path: '/afp-dispatch-support',
+    icon: Truck,
+    category: 'Amazon AFP',
+    group: 'afp',
+    desc: 'Amazon Relay shift oversight, load booking, route gap resolution, and real-time ELD/HOS monitoring.',
+    points: ['Amazon Relay', 'Live HOS Audits', 'Route Gap Fixes', 'On-Time Performance']
+  },
+  {
+    title: 'AFP Accounting & TMS Management',
+    path: '/afp-accounting-tms',
+    icon: BarChart3,
+    category: 'Amazon AFP',
+    group: 'afp',
+    desc: 'Per-load P&L tracking, IFTA fuel tax filing, TMS management (Alvys, AscendTMS), and factoring coordination.',
+    points: ['Per-Load P&L', 'IFTA Filing', 'Alvys & AscendTMS', 'Factoring Sync']
+  },
+  {
+    title: 'Dedicated Lane Services',
+    path: '/dedicated-lane-services',
+    icon: MapPin,
+    category: 'Amazon AFP',
+    group: 'afp',
+    desc: 'Complete load lifecycle execution using Amazon’s 12-Step POD workflow with continuous shift tracking.',
+    points: ['12-Step POD', 'GPS & HOS Tracking', 'BOL Verification', 'Exception Handling']
+  },
+  {
+    title: 'HR BPO Services',
+    path: '/hr-bpo-services',
+    icon: Users,
+    category: 'BPO Services',
+    group: 'bpo',
+    desc: 'End-to-end HR operations including payroll, benefits admin, compliance reporting, and employee records.',
+    points: ['Payroll & Tax', 'Benefits Admin', 'EEO-1 Compliance', 'HRIS Operations']
+  },
+  {
+    title: 'Virtual Assistants',
+    path: '/virtual-assistants',
+    icon: Bot,
+    category: 'BPO Services',
+    group: 'bpo',
+    desc: 'Dedicated remote specialists for inbox management, CRM maintenance, support tickets, and back-office admin.',
+    points: ['Inbox & Calendar', 'Zendesk / Freshdesk', 'Data Entry', 'Flexible Coverage']
+  },
+  {
+    title: 'Digital Marketing Operations',
+    path: '/digital-marketing',
+    icon: Globe,
+    category: 'Web & Digital',
+    group: 'web',
+    desc: 'Full-funnel digital marketing covering B2B SEO, paid search & social ads, email campaigns, and CRM automation.',
+    points: ['B2B SEO', 'Paid Search & Social', 'CRM Automation', 'Outcome-Based ROI']
+  }
+];
+
+const FILTER_TABS: Array<{ id: ServiceFilter; label: string }> = [
+  { id: 'all', label: 'All Services' },
+  { id: 'dsp', label: 'Amazon DSP' },
+  { id: 'afp', label: 'Amazon AFP' },
+  { id: 'bpo', label: 'BPO' },
+  { id: 'web', label: 'Web & Digital' },
+];
+
 export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navigate }) => {
-  const services = [
-    {
-      title: 'Website Design & Development',
-      path: '/website-design-development',
-      icon: Monitor,
-      category: 'Digital Infrastructure',
-      desc: 'Crafting responsive, user-friendly websites that showcase your brand and drive engagement. WordPress, Shopify, HTML/CSS, SEO & UI/UX design.',
-      points: ['Mobile Responsive', 'SEO Optimized', 'Portal & E-commerce', 'Fast Loading Performance']
-    },
-    {
-      title: 'DSP Dispatch Support Services',
-      path: '/dsp-dispatch-support',
-      icon: Headphones,
-      category: 'Amazon DSP Operations',
-      desc: '24×7×365 Cortex & Netradyne power users proactively managing real-time violation alerts, DVIC checks, driver scorecard tracking, and dispute management.',
-      points: ['Amazon Cortex Certified', 'Netradyne Proactive Alerts', 'DVIC Checks', '40-60% Violation Reduction']
-    },
-    {
-      title: 'DSP Accounting & Payroll Services',
-      path: '/dsp-accounting-payroll',
-      icon: Calculator,
-      category: 'Amazon DSP Operations',
-      desc: 'Certified QBO and ADP/Paycom specialists managing monthly closures, timecard/punch exception fixes, Amazon invoice validation, and weekly payroll runs.',
-      points: ['Certified QBO ProAdvisors', 'ADP & Paycom Specialists', 'Amazon Invoice Audit', 'Error-Free Weekly Payroll']
-    },
-    {
-      title: 'DSP HR & Recruitment Services',
-      path: '/dsp-hr-recruitment',
-      icon: Users,
-      category: 'Amazon DSP Operations',
-      desc: 'SmartRecruiters certified team utilizing bilingual AI voicebots (Spanish/English) to automate high-volume hiring and reduce cost per hire by 30-40%.',
-      points: ['SmartRecruiters Experts', 'Bilingual AI Voicebots', 'Fountain Migration', '30-40% Cost Reduction']
-    },
-    {
-      title: 'AFP Dispatch Support Services',
-      path: '/afp-dispatch-support',
-      icon: Truck,
-      category: 'Amazon Freight Operations',
-      desc: 'Amazon Relay certified team providing complete shift management, route gap resolution, real-time HOS ELD tracking, and documentation audit.',
-      points: ['Amazon Relay Specialists', 'Real-Time HOS Log Audits', 'Load Error Resolution', 'On-Time Performance']
-    },
-    {
-      title: 'AFP Accounting & TMS Management',
-      path: '/afp-accounting-tms',
-      icon: BarChart3,
-      category: 'Amazon Freight Operations',
-      desc: 'Per-load P&L profitability tracking, automated IFTA filing, TMS configuration (Alvys, AscendTMS), and seamless factoring company coordination.',
-      points: ['Per-Load Profitability', 'Accurate IFTA Filing', 'Alvys & AscendTMS', 'Factoring Coordination']
-    },
-    {
-      title: 'Dedicated Lane Services',
-      path: '/dedicated-lane-services',
-      icon: MapPin,
-      category: 'Logistics Operations',
-      desc: 'Complete load lifecycle management following Amazon 12-Step Proof of Delivery (POD) workflow with continuous shift oversight and BOL verification.',
-      points: ['12-Step POD Lifecycle', 'Real-Time GPS & HOS', 'BOL Verification', 'Zero Missed Steps']
-    },
-    {
-      title: 'HR BPO Services',
-      path: '/hr-bpo-services',
-      icon: Users,
-      category: 'Business Process Outsourcing',
-      desc: 'End-to-end HR operations: payroll processing, benefits administration, employee data management, compliance reporting, and time/attendance setup.',
-      points: ['Payroll & Tax Processing', 'Benefits Administration', 'Compliance & EEO-1', 'Scalable Workforce']
-    },
-    {
-      title: 'Virtual Assistants',
-      path: '/virtual-assistants',
-      icon: Bot,
-      category: 'Business Process Outsourcing',
-      desc: 'Dedicated remote virtual assistants handling executive administration, customer service ticketing, data entry, social media, and market research.',
-      points: ['Admin & Email Support', 'Customer Live Chat', 'Data Cleaning & Entry', 'Flexible Hours & Scale']
-    },
-    {
-      title: 'Digital Marketing Operations',
-      path: '/digital-marketing',
-      icon: Globe,
-      category: 'Digital Infrastructure',
-      desc: 'Full digital spectrum coverage: SEO, social media ad management, email marketing campaigns, CRM solutions, and outcome-based pricing models.',
-      points: ['One-Stop Digital Shop', 'Outcome-Based Pricing', '8 Industry Expertise', 'Measurable Growth ROI']
-    }
-  ];
+  const { openBookDemo } = useBooking();
+  const [activeFilter, setActiveFilter] = useState<ServiceFilter>('all');
+
+  const filteredServices = useMemo(() => {
+    if (activeFilter === 'all') return SERVICES;
+    return SERVICES.filter((s) => s.group === activeFilter);
+  }, [activeFilter]);
 
   return (
-    <div className="font-sans text-slate-100 bg-[#0a0a0a]">
-      
+    <div className="font-sans text-slate-100 bg-[#000000]">
       {/* HERO SECTION */}
-      <section className="bg-[#050505] text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(197,160,89,0.1),transparent_70%)] pointer-events-none"></div>
+      <section className="relative bg-[#000000] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(255,119,0,0.08),transparent_65%)] pointer-events-none" />
         <div className="max-w-7xl mx-auto text-center space-y-4 relative z-10">
-          <div className="inline-block px-3.5 py-1.5 rounded-full bg-white/5 text-[#c5a059] border border-[#c5a059]/30 text-xs font-bold uppercase tracking-wider">
+          <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
             Complete Operations Suite
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-              Comprehensive Operational Solutions
-            </TextRoll>
+          </p>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+            Comprehensive Operational <span className="text-[#ff7700]">Solutions</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal">
-            Explore our specialized backend support services designed specifically for Amazon DSPs, Amazon Freight Partners, trucking companies, and growing enterprises.
+            Explore specialized backend support, fleet operations, and web solutions designed for Amazon DSPs, AFPs, and growing businesses.
           </p>
+
+          {/* Filter Tabs */}
+          <div className="pt-4 flex flex-wrap justify-center gap-2">
+            {FILTER_TABS.map((tab) => {
+              const isActive = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveFilter(tab.id)}
+                  className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer border ${
+                    isActive
+                      ? 'bg-[#ff7700] text-slate-950 border-[#ff7700] font-bold'
+                      : 'bg-white/5 text-slate-300 border-white/15 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* SERVICES GRID */}
-      <MotionSection className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a]">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {services.map((s, index) => {
+      <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {filteredServices.map((s) => {
               const Icon = s.icon;
               return (
-                <motion.div 
+                <motion.div
                   key={s.path}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                  whileHover={{ y: -6 }}
-                  className="glass-panel p-8 hover:border-[#c5a059]/50 transition-all flex flex-col justify-between group shadow-xl cursor-pointer"
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="glass-panel p-6 sm:p-7 hover:border-[#ff7700]/50 transition-colors flex flex-col justify-between group"
                 >
                   <div className="space-y-4">
-                    <div className="flex justify-between items-start">
-                      <div className="p-3.5 rounded-xl bg-white/5 text-[#c5a059] border border-white/10 group-hover:scale-110 group-hover:border-[#c5a059]/40 transition-all">
-                        <Icon className="w-6 h-6" />
+                    <div className="flex justify-between items-start gap-3">
+                      <div className="p-2.5 rounded-xl bg-white/5 text-[#ff7700] border border-white/10">
+                        <Icon className="w-5 h-5 accent-icon" />
                       </div>
-                      <span className="text-[11px] font-bold text-[#c5a059] bg-[#c5a059]/10 px-2.5 py-1 rounded-full border border-[#c5a059]/30">
+                      <span className="text-[11px] font-bold text-[#ff7700] bg-[#ff7700]/10 px-2.5 py-1 rounded-md border border-[#ff7700]/30">
                         {s.category}
                       </span>
                     </div>
 
-                    <h3 className="text-2xl font-bold text-white group-hover:text-[#c5a059] transition-colors">{s.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{s.desc}</p>
+                    <div className="space-y-1.5">
+                      <h2 className="text-xl font-bold text-white">{s.title}</h2>
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{s.desc}</p>
+                    </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-2">
-                      {s.points.map((pt, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 text-xs text-slate-300 font-medium">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#c5a059] shrink-0" />
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      {s.points.map((pt) => (
+                        <div key={pt} className="flex items-center gap-1.5 text-xs text-slate-300 font-medium">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#ff7700] shrink-0 accent-icon" />
                           <span>{pt}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => navigate(s.path)}
-                    className="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#c5a059] group-hover:text-[#e0bb75]"
-                  >
-                    <span>View Dedicated Page &amp; Detailed Specs</span>
-                    <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
-                  </button>
+                  <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigate(s.path)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ff7700] hover:underline cursor-pointer"
+                    >
+                      <span>View Service Details</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={openBookDemo}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-xs transition-colors cursor-pointer"
+                    >
+                      <Calendar className="w-3.5 h-3.5 shrink-0" />
+                      <span>Book Call</span>
+                    </button>
+                  </div>
                 </motion.div>
               );
             })}
           </div>
-
         </div>
       </MotionSection>
 
       {/* CTA */}
-      <MotionSection className="py-16 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10 text-white text-center">
+      <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
         <div className="max-w-3xl mx-auto space-y-4">
-          <h2 className="text-3xl font-extrabold">Need a Custom Operations Package?</h2>
-          <p className="text-slate-300 text-sm sm:text-base">
-            We tailor our services to match your exact fleet size, route volumes, and software setup.
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Need a Custom <span className="gold-text italic font-serif">Operations Package?</span>
+          </h2>
+          <p className="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+            We tailor every team to your fleet size, shift coverage, and software stack.
           </p>
-          <div className="pt-2">
-            <motion.button
-              whileHover={{ scale: 1.03, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/contact')}
-              className="bg-[#c5a059] hover:bg-[#d8b36c] text-black font-extrabold text-sm px-8 py-3.5 rounded-xl shadow-[0_0_20px_rgba(197,160,89,0.2)] hover:shadow-[0_0_30px_rgba(197,160,89,0.4)] transition-all cursor-pointer"
+          <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-3">
+            <button
+              type="button"
+              onClick={openBookDemo}
+              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              Talk to an Operations Specialist
-            </motion.button>
+              <Calendar className="w-4 h-4 shrink-0" />
+              <span>Book a Discovery Call</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/gig-projects')}
+              className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
+            >
+              View Fixed-Scope Gig Projects
+            </button>
           </div>
         </div>
       </MotionSection>
-
     </div>
   );
 };
-

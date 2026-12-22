@@ -6,7 +6,6 @@ import {
   Briefcase, 
   Calendar, 
   LifeBuoy, 
-  Bot, 
   Settings, 
   LogOut, 
   ExternalLink,
@@ -26,7 +25,6 @@ export type AdminTab =
   | 'jobs'
   | 'bookings'
   | 'tickets'
-  | 'ai-logs'
   | 'settings';
 
 interface SidebarProps {
@@ -40,7 +38,6 @@ interface SidebarProps {
     jobs?: number;
     bookings?: number;
     tickets?: number;
-    aiLogs?: number;
   };
   isOpenMobile?: boolean;
   onCloseMobile?: () => void;
@@ -65,7 +62,6 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
     { id: 'jobs' as AdminTab, label: 'Job Applications', path: '/admin/jobs', icon: Briefcase, count: counts?.jobs },
     { id: 'bookings' as AdminTab, label: 'Bookings', path: '/admin/bookings', icon: Calendar, count: counts?.bookings },
     { id: 'tickets' as AdminTab, label: 'Tickets', path: '/admin/tickets', icon: LifeBuoy, count: counts?.tickets },
-    { id: 'ai-logs' as AdminTab, label: 'AI Logs', path: '/admin/ai-logs', icon: Bot, count: counts?.aiLogs },
     { id: 'settings' as AdminTab, label: 'Settings', path: '/admin/settings', icon: Settings },
   ];
 

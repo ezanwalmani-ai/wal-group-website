@@ -29,7 +29,6 @@ const TAB_TITLES: Record<AdminTab, { title: string; subtitle: string }> = {
   jobs: { title: 'Job Applications & Resumes', subtitle: 'Candidate profiles, experience records and resume storage' },
   bookings: { title: 'Discovery Call Bookings', subtitle: 'Scheduled client consultations and Google Meet sessions' },
   tickets: { title: 'Client Support Tickets', subtitle: 'Support requests, status workflows and message threads' },
-  'ai-logs': { title: 'AI Assistant Transcripts', subtitle: 'Real-time conversation logs and lead extraction traces' },
   settings: { title: 'Supabase & System Settings', subtitle: 'Database configuration, SQL schema verification and RLS' }
 };
 

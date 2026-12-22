@@ -6,7 +6,6 @@ import {
   Briefcase, 
   Calendar, 
   LifeBuoy, 
-  Bot, 
   AlertTriangle, 
   CheckCircle2, 
   ArrowUpRight, 
@@ -33,7 +32,7 @@ interface OverviewProps {
   navigate: (path: string) => void;
   recentActivities: Array<{
     id: string;
-    type: 'contact' | 'lead' | 'job' | 'booking' | 'ticket' | 'ai-log';
+    type: 'contact' | 'lead' | 'job' | 'booking' | 'ticket';
     title: string;
     subtitle: string;
     timestamp: string;
@@ -143,18 +142,6 @@ export const AdminOverviewView: React.FC<OverviewProps> = ({
       borderColor: 'border-amber-500/30',
       iconColor: 'text-amber-400',
       description: 'Client support tickets'
-    },
-    {
-      id: 'ai-logs' as AdminTab,
-      label: 'Total AI Logs',
-      count: metrics?.aiLogs?.count ?? 0,
-      error: metrics?.aiLogs?.error,
-      table: 'ai_logs',
-      icon: Bot,
-      gradient: 'from-cyan-500/20 via-cyan-500/5 to-transparent',
-      borderColor: 'border-cyan-500/30',
-      iconColor: 'text-cyan-400',
-      description: 'Consultant conversation sessions'
     },
   ];
 
@@ -448,7 +435,6 @@ export const AdminOverviewView: React.FC<OverviewProps> = ({
                 job: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
                 contact: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
                 ticket: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                'ai-log': 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
               };
 
               const tabMap: Record<string, AdminTab> = {
@@ -457,7 +443,6 @@ export const AdminOverviewView: React.FC<OverviewProps> = ({
                 job: 'jobs',
                 contact: 'contacts',
                 ticket: 'tickets',
-                'ai-log': 'ai-logs'
               };
 
               const targetTab = tabMap[act.type] || 'dashboard';

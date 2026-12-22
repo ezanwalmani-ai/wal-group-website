@@ -8,7 +8,6 @@ import { AdminLeadsView, LeadRecord } from '../../components/admin/AdminLeadsVie
 import { AdminJobsView, JobAppRecord } from '../../components/admin/AdminJobsView';
 import { AdminBookingsView, BookingRecord } from '../../components/admin/AdminBookingsView';
 import { AdminTicketsView, TicketRecord } from '../../components/admin/AdminTicketsView';
-import { AdminAiLogsView, AiLogRecord } from '../../components/admin/AdminAiLogsView';
 import { AdminWebsiteProjectsView } from '../../components/admin/AdminWebsiteProjectsView';
 import { AdminSettingsView } from '../../components/admin/AdminSettingsView';
 import { 
@@ -17,7 +16,6 @@ import {
   fetchJobApplicationsFromSupabase,
   fetchBookingsFromSupabase,
   fetchTicketsFromSupabase,
-  fetchAiLogsFromSupabase,
   fetchWebsiteProjectRequestsFromSupabase,
   fetchDashboardMetrics,
   DashboardMetricsResult,
@@ -40,7 +38,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
     if (path.includes('/admin/jobs')) return 'jobs';
     if (path.includes('/admin/bookings')) return 'bookings';
     if (path.includes('/admin/tickets')) return 'tickets';
-    if (path.includes('/admin/ai-logs')) return 'ai-logs';
     if (path.includes('/admin/settings')) return 'settings';
     return 'dashboard';
   };
@@ -67,7 +64,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
   const [jobs, setJobs] = useState<JobAppRecord[]>([]);
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [tickets, setTickets] = useState<TicketRecord[]>([]);
-  const [aiLogs, setAiLogs] = useState<AiLogRecord[]>([]);
   const [websiteProjects, setWebsiteProjects] = useState<WebsiteProjectRequestRecord[]>([]);
 
   const [loadingMetrics, setLoadingMetrics] = useState(true);
@@ -94,7 +90,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
         jobsRes,
         bookingsRes,
         ticketsRes,
-        aiLogsRes,
         websiteProjectsRes
       ] = await Promise.all([
         metricsPromise,
@@ -103,7 +98,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
         fetchJobApplicationsFromSupabase(),
         fetchBookingsFromSupabase(),
         fetchTicketsFromSupabase(),
-        fetchAiLogsFromSupabase(),
         fetchWebsiteProjectRequestsFromSupabase()
       ]);
 
@@ -113,7 +107,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
       setJobs((jobsRes.data as JobAppRecord[]) || []);
       setBookings((bookingsRes.data as BookingRecord[]) || []);
       setTickets((ticketsRes.data as TicketRecord[]) || []);
-      setAiLogs((aiLogsRes.data as AiLogRecord[]) || []);
       setWebsiteProjects((websiteProjectsRes.data as WebsiteProjectRequestRecord[]) || []);
     } catch (err) {
       console.error('[Admin Dashboard Exception] Failed to fetch data from Supabase:', err);
@@ -134,7 +127,7 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
   const generateRecentActivities = () => {
     const activities: Array<{
       id: string;
-      type: 'contact' | 'lead' | 'job' | 'booking' | 'ticket' | 'ai-log';
+      type: 'contact' | 'lead' | 'job' | 'booking' | 'ticket';
       title: string;
       subtitle: string;
       timestamp: string;
@@ -196,17 +189,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
       });
     });
 
-    aiLogs.slice(0, 5).forEach((a) => {
-      activities.push({
-        id: `a-${a.id}`,
-        type: 'ai-log',
-        title: `AI Query: ${a.user_message.slice(0, 40)}...`,
-        subtitle: a.lead_email ? `Lead captured: ${a.lead_email}` : `Session ${a.session_id.slice(0, 8)}`,
-        timestamp: a.created_at ? new Date(a.created_at).toLocaleDateString() : 'Recent',
-        rawDate: a.created_at ? new Date(a.created_at).getTime() : 0
-      });
-    });
-
     return activities.sort((x, y) => y.rawDate - x.rawDate).slice(0, 10);
   };
 
@@ -234,7 +216,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
     jobs: metrics?.jobs?.count ?? jobs.length,
     bookings: metrics?.bookings?.count ?? bookings.length,
     tickets: metrics?.tickets?.count ?? tickets.length,
-    aiLogs: metrics?.aiLogs?.count ?? aiLogs.length,
   };
 
   return (
@@ -316,14 +297,6 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
           {currentTab === 'tickets' && (
             <AdminTicketsView
               tickets={tickets}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
-
-          {currentTab === 'ai-logs' && (
-            <AdminAiLogsView
-              logs={aiLogs}
               loading={loadingData}
               onRefresh={() => loadAllData(true)}
             />

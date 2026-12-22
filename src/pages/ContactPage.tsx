@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { MotionSection } from '../components/MotionSection';
-import { TextRoll } from '@/components/core/text-roll';
 import { DiscoveryCallWizard } from '../components/DiscoveryCallWizard';
 import { InteractiveOfficeLocations } from '../components/InteractiveOfficeLocations';
-import { SectionDivider } from '../components/SectionDivider';
 import { EmailLink } from '../components/EmailLink';
 import { InstagramLink } from '../components/InstagramLink';
 import { SocialConnectButtons } from '../components/SocialConnectButtons';
@@ -83,53 +81,68 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
     setLastSubmittedEmail(formData.email || '');
     setLastTargetEmail(targetEmail);
 
+    let supabaseSaved = false;
+    let serverSaved = false;
+
     try {
-      // 1. Save directly to Supabase contact_submissions table
-      const res = await saveContactSubmissionToSupabase({
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        companyName: formData.companyName,
-        subject: formData.subject,
-        message: formData.message,
-        targetEmail
-      });
-
-      if (!res.success) {
-        setSubmitError(res.error || 'Failed to submit message to the database. Please try again.');
-        setIsSubmitting(false);
-        return;
-      }
-
-      // 2. Register lead in leads table for CRM tracking
-      saveLeadToSupabase({
-        name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        company: formData.companyName,
-        service: formData.subject,
-        source: 'Contact Page Direct Message',
-        challenges: formData.message,
-        status: 'New'
-      }).catch((leadErr) => console.warn('CRM lead tracking note:', leadErr));
-
-      // 3. Dispatch to backend API to trigger email notifications
-      fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      // 1. Attempt direct Supabase save
+      try {
+        const res = await saveContactSubmissionToSupabase({
           fullName: formData.fullName,
           email: formData.email,
           phone: formData.phone,
           companyName: formData.companyName,
           subject: formData.subject,
-          message: formData.message
-        })
-      }).catch((err) => console.error('Error triggering email API:', err));
+          message: formData.message,
+          targetEmail
+        });
+        supabaseSaved = Boolean(res?.success);
+        if (supabaseSaved) {
+          saveLeadToSupabase({
+            name: formData.fullName,
+            email: formData.email,
+            phone: formData.phone,
+            company: formData.companyName,
+            service: formData.subject,
+            source: 'Contact Page Direct Message',
+            challenges: formData.message,
+            status: 'New'
+          }).catch(() => {});
+        }
+      } catch {
+        supabaseSaved = false;
+      }
+
+      // 2. Always notify backend API (also provides graceful server-side fallback storage)
+      try {
+        const apiRes = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: formData.fullName,
+            email: formData.email,
+            phone: formData.phone,
+            companyName: formData.companyName,
+            subject: formData.subject,
+            message: formData.message,
+            targetEmail
+          })
+        });
+        if (apiRes.ok) {
+          const json = await apiRes.json().catch(() => ({}));
+          serverSaved = Boolean(json?.success);
+        }
+      } catch {
+        serverSaved = false;
+      }
+
+      if (!supabaseSaved && !serverSaved) {
+        setSubmitError('Unable to send your message right now. Please try again or reach us on WhatsApp at +91 9481078663.');
+        return;
+      }
 
       setSubmitted(true);
     } catch (err: any) {
-      console.error('Error submitting contact form:', err);
       setSubmitError(err?.message || 'An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -137,53 +150,53 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
   };
 
   return (
-    <div className="font-sans text-slate-100 bg-[#0a0a0a]">
+    <div className="font-sans text-slate-100 bg-[#000000]">
       {/* Hero */}
-      <section className="bg-[#050505] text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,102,0,0.12),transparent_70%)] pointer-events-none"></div>
+      <section className="bg-[#000000] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(255,119,0,0.08),transparent_65%)] pointer-events-none" />
         <div className="max-w-7xl mx-auto text-center space-y-4 relative z-10">
-          <span className="px-3.5 py-1.5 rounded-full bg-white/5 text-[#ff6600] border border-[#ff6600]/30 text-xs font-bold uppercase tracking-wider">
+          <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
             Get In Touch &amp; Consult
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-              Contact Us
-            </TextRoll>
+          </p>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+            Contact <span className="text-[#ff7700]">Us</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal">
-            Schedule a Discovery Call or Send a Message to Our Operational Leadership Team.
+            Schedule a Discovery Call or send a direct message to our operations team.
           </p>
 
           {/* Tab Switcher */}
-          <div className="inline-flex p-1.5 rounded-2xl bg-white/5 border border-white/10 mt-6 gap-2">
+          <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/15 mt-4 gap-1.5">
             <button
+              type="button"
               onClick={() => setActiveTab('wizard')}
-              className={`px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-4 sm:px-5 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 activeTab === 'wizard'
-                  ? 'bg-gradient-to-r from-[#ff8800] to-[#ff5500] text-black shadow-[0_0_20px_rgba(255,102,0,0.5)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#ff7700] text-slate-950'
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Calendar className="w-4 h-4" />
+              <Calendar className="w-4 h-4 shrink-0" />
               <span>Discovery Call Wizard</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('message')}
-              className={`px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-4 sm:px-5 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 activeTab === 'message'
-                  ? 'bg-gradient-to-r from-[#ff8800] to-[#ff5500] text-black shadow-[0_0_20px_rgba(255,102,0,0.5)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#ff7700] text-slate-950'
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Send className="w-4 h-4" />
-              <span>Direct Message Flow</span>
+              <Send className="w-4 h-4 shrink-0" />
+              <span>Direct Message</span>
             </button>
           </div>
         </div>
       </section>
 
       {/* Main Form Section */}
-      <MotionSection className="py-16 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a]">
+      <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
         <div className="max-w-7xl mx-auto">
           {activeTab === 'wizard' ? (
             <DiscoveryCallWizard navigate={navigate} />
@@ -315,7 +328,7 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#ff8800] to-[#ff5500] hover:from-[#ff9911] hover:to-[#ff6611] text-black font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,119,0,0.3)] transition-all cursor-pointer disabled:opacity-50"
+                        className="w-full py-3.5 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                       >
                         {isSubmitting ? (
                           <>
@@ -440,8 +453,6 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
           )}
         </div>
       </MotionSection>
-
-      <SectionDivider />
 
       {/* Interactive Global Locations */}
       <InteractiveOfficeLocations />

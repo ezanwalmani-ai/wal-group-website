@@ -370,7 +370,6 @@ export const AdminSettingsView: React.FC<SettingsViewProps> = ({
     { name: 'contact_submissions', label: 'Contact Submissions Table', count: metrics?.contacts.count, error: metrics?.contacts.error },
     { name: 'job_applications', label: 'Job Applications Table', count: metrics?.jobs.count, error: metrics?.jobs.error },
     { name: 'tickets', label: 'Support Tickets Table', count: metrics?.tickets.count, error: metrics?.tickets.error },
-    { name: 'ai_logs', label: 'AI Conversation Logs Table', count: metrics?.aiLogs.count, error: metrics?.aiLogs.error },
   ];
 
   return (
