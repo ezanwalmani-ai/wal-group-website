@@ -1,10 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Logo } from './Logo';
-import { EMAIL_DETAILS, EmailLink } from './EmailLink';
-import { InstagramLink, INSTAGRAM_URL } from './InstagramLink';
 import { SocialConnectButtons } from './SocialConnectButtons';
-import { WhatsAppLink } from './WhatsAppLink';
 import { useBehavior } from '../context/BehaviorContext';
 import { 
   MapPin, 
@@ -133,14 +130,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
                   +91 9481078663
                 </a>
               </div>
-            </div>
-
-            {/* Official Email Routing & Social Links */}
-            <div className="pt-1 space-y-2">
-              <EmailLink email="thewalgroupinfo@gmail.com" variant="inline" source="footer_contact_column" />
-              <EmailLink email="thewalgroups@gmail.com" variant="inline" source="footer_contact_column" />
-              <WhatsAppLink variant="inline" source="footer_contact_column" />
-              <InstagramLink variant="inline" source="footer_contact_column" />
             </div>
           </div>
 
