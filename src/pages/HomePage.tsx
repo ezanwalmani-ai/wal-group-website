@@ -27,7 +27,6 @@ import {
   MapPin, 
   AlertTriangle, 
   Lightbulb, 
-  TrendingUp, 
   Trophy, 
   Database, 
   ShieldCheck, 
@@ -78,8 +77,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
           <CinematicHeroScanLight />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-8 space-y-6 text-left">
+        <div className="relative z-10 max-w-7xl mx-auto w-full">
+          <div className="max-w-4xl space-y-6 text-left">
             
             {/* Tagline Badge */}
             <motion.div 
@@ -160,59 +159,6 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               <span className="bg-white/5 px-2 xl:px-2.5 py-1 rounded-md border border-white/10 hover:border-[#ff7700]/40 transition-colors whitespace-nowrap">QuickBooks &amp; ADP</span>
             </motion.div>
 
-          </div>
-
-          {/* Hero Right Visual Dashboard Card with gentle floating animation */}
-          <div className="lg:col-span-4 hidden lg:block">
-            <motion.div 
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-            >
-              <motion.div 
-                animate={{ y: [0, -8, 0] }}
-                transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-                className="glass-panel p-6 shadow-2xl backdrop-blur-xl space-y-4 hover:border-[#ff7700]/40 transition-all cursor-default"
-              >
-                <div className="flex justify-between items-center border-b border-white/10 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Live Control Center</span>
-                  </div>
-                  <span className="text-[11px] text-slate-400 font-mono">24/7 ACTIVE</span>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="bg-white/5 p-3 rounded-lg border border-white/10 text-xs flex justify-between items-center hover:bg-white/10 transition-colors">
-                    <div>
-                      <div className="text-slate-400 text-[10px]">NETRADYNE SAFETY SCORE</div>
-                      <div className="text-lg font-extrabold text-white">995 <span className="text-emerald-400 text-xs font-normal">(+18 pts)</span></div>
-                    </div>
-                    <ShieldCheck className="w-8 h-8 text-emerald-400" />
-                  </div>
-
-                  <div className="bg-white/5 p-3 rounded-lg border border-white/10 text-xs flex justify-between items-center hover:bg-white/10 transition-colors">
-                    <div>
-                      <div className="text-slate-400 text-[10px]">TIME CARD RECONCILIATION</div>
-                      <div className="text-lg font-extrabold text-white">100% Verified</div>
-                    </div>
-                    <Bot className="w-8 h-8 text-[#ff7700]" />
-                  </div>
-
-                  <div className="bg-white/5 p-3 rounded-lg border border-white/10 text-xs flex justify-between items-center hover:bg-white/10 transition-colors">
-                    <div>
-                      <div className="text-slate-400 text-[10px]">COST PER HIRE REDUCTION</div>
-                      <div className="text-lg font-extrabold text-[#ff7700]">38% Savings</div>
-                    </div>
-                    <TrendingUp className="w-8 h-8 text-[#ff7700]" />
-                  </div>
-                </div>
-
-                <div className="pt-2 text-[11px] text-slate-400 text-center italic border-t border-white/10">
-                  "Proactive shift management &amp; automated compliance."
-                </div>
-              </motion.div>
-            </motion.div>
           </div>
         </div>
       </section>

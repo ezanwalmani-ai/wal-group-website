@@ -1696,5 +1696,108 @@
       "fleetSize": "30 vans"
     },
     "unansweredQuestions": []
+  },
+  "SESS-1794914994509-yzk1": {
+    "sessionId": "SESS-1794914994509-yzk1",
+    "createdAt": "2026-11-17T11:29:54.510Z",
+    "updatedAt": "2026-11-17T11:29:54.553Z",
+    "pageVisited": "/services/dsp-dispatch",
+    "userBehaviorSummary": "Pages: /, /services/dsp-dispatch | Services: Amazon DSP Dispatch | Time: 120s",
+    "messages": [
+      {
+        "sender": "user",
+        "text": "Hello, what services does Wal Group offer for Amazon DSPs?",
+        "timestamp": "11:29 AM"
+      },
+      {
+        "sender": "assistant",
+        "text": "The Wal Group provides 24/7 dedicated Amazon DSP dispatch operations. Our team manages live routing on Amazon Cortex, tracks vehicle telematics via Geotab & Netradyne, oversees safety event coaching, coordinates on-road rescues, and resolves roadside emergencies.\n\nWe maintain a strict focus on Amazon Super Fantastic scorecards to protect your margins. How many routes or vans do you currently operate in your DSP station?",
+        "timestamp": "11:29 AM"
+      },
+      {
+        "sender": "user",
+        "text": "We manage 30 vans in Dallas. You can reach me at robert@dallasdispatch.com or +1 214-555-0199 to discuss booking a demo.",
+        "timestamp": "11:29 AM"
+      },
+      {
+        "sender": "assistant",
+        "text": "Our Dedicated Virtual Assistants and 24/7 BPO teams handle inbox management, CRM maintenance, order processing, customer support ticketing (Zendesk/Freshdesk), and data entry with guaranteed SLAs.\n\nYou receive dedicated, rigorously trained specialists starting at 35–50% cost savings compared to domestic hiring. What core tasks would you like your VA to take over?",
+        "timestamp": "11:29 AM"
+      }
+    ],
+    "leadDetails": {
+      "company": "Amazon DSPs",
+      "email": "robert@dallasdispatch.com",
+      "phone": "+1 214-555-0199",
+      "fleetSize": "30 vans"
+    },
+    "unansweredQuestions": []
+  },
+  "SESS-1794915080180-ah0w": {
+    "sessionId": "SESS-1794915080180-ah0w",
+    "createdAt": "2026-11-17T11:31:20.181Z",
+    "updatedAt": "2026-11-17T11:31:20.211Z",
+    "pageVisited": "/services/dsp-dispatch",
+    "userBehaviorSummary": "Pages: /, /services/dsp-dispatch | Services: Amazon DSP Dispatch | Time: 120s",
+    "messages": [
+      {
+        "sender": "user",
+        "text": "Hello, what services does Wal Group offer for Amazon DSPs?",
+        "timestamp": "11:31 AM"
+      },
+      {
+        "sender": "assistant",
+        "text": "The Wal Group provides 24/7 dedicated Amazon DSP dispatch operations. Our team manages live routing on Amazon Cortex, tracks vehicle telematics via Geotab & Netradyne, oversees safety event coaching, coordinates on-road rescues, and resolves roadside emergencies.\n\nWe maintain a strict focus on Amazon Super Fantastic scorecards to protect your margins. How many routes or vans do you currently operate in your DSP station?",
+        "timestamp": "11:31 AM"
+      },
+      {
+        "sender": "user",
+        "text": "We manage 30 vans in Dallas. You can reach me at robert@dallasdispatch.com or +1 214-555-0199 to discuss booking a demo.",
+        "timestamp": "11:31 AM"
+      },
+      {
+        "sender": "assistant",
+        "text": "Our Dedicated Virtual Assistants and 24/7 BPO teams handle inbox management, CRM maintenance, order processing, customer support ticketing (Zendesk/Freshdesk), and data entry with guaranteed SLAs.\n\nYou receive dedicated, rigorously trained specialists starting at 35–50% cost savings compared to domestic hiring. What core tasks would you like your VA to take over?",
+        "timestamp": "11:31 AM"
+      }
+    ],
+    "leadDetails": {
+      "company": "Amazon DSPs",
+      "email": "robert@dallasdispatch.com",
+      "phone": "+1 214-555-0199",
+      "fleetSize": "30 vans"
+    },
+    "unansweredQuestions": []
+  },
+  "LIVE-TEST-1": {
+    "sessionId": "LIVE-TEST-1",
+    "createdAt": "2026-11-17T11:31:28.001Z",
+    "updatedAt": "2026-11-17T11:31:43.678Z",
+    "pageVisited": "/",
+    "userBehaviorSummary": "Direct Visit",
+    "messages": [
+      {
+        "sender": "user",
+        "text": "How much does the Business Website package cost and what is your WhatsApp number?",
+        "timestamp": "11:31 AM"
+      },
+      {
+        "sender": "assistant",
+        "text": "The **Business Website** package (our most popular tier) is **$699 one-time**. It includes:\n* Up to 8 pages & 3 revision rounds\n* 5–7 business days delivery\n* Year 1 domain, SSL, and 1st-year hosting included (Year 2+ hosting renewal is $99/yr)\n* Enhanced SEO, Google Analytics & Search Console setup, Core Web Vitals speed optimization, and 30 days of free post-launch support\n\nYou can view the full breakdown and compare all website packages on `/website-design-development`.\n\nOur official **WhatsApp number** is **+91 9481078663** (you can also message us directly at https://wa.me/919481078663). Let me know if you'd like to book a free 30-minute Discovery Call or have questions about getting started!",
+        "timestamp": "11:31 AM"
+      },
+      {
+        "sender": "user",
+        "text": "Does that package include Year 2 hosting, and how much is renewal?",
+        "timestamp": "11:31 AM"
+      },
+      {
+        "sender": "assistant",
+        "text": "No, Year 2 hosting is not included in the $699 one-time fee—only **Year 1** domain, SSL, and 1st-year hosting are covered.\n\nFor Year 2 and beyond, hosting renewal for the Business Website package is **$99/year**. You also retain full ownership and control of your domain and website assets once paid in full, with no lock-in.",
+        "timestamp": "11:31 AM"
+      }
+    ],
+    "leadDetails": {},
+    "unansweredQuestions": []
   }
 }

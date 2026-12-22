@@ -2,9 +2,10 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import OpenAI from 'openai';
 import { handleImageOptimization } from './src/server/imageService';
+import { buildWalGroupSystemInstruction } from './src/server/walKnowledgeBase';
 import { saveBookingToSupabase, saveLeadToSupabase, saveContactSubmissionToSupabase, saveJobApplicationToSupabase, saveTicketToSupabase, saveAiLogToSupabase, saveWebsiteProjectRequestToSupabase, supabase } from './src/lib/supabase';
 
 const app = express();
@@ -979,7 +980,8 @@ app.get('/api/ai/status', (_req, res) => {
     success: true,
     gemini: {
       configured: isGeminiConfigured,
-      defaultModel: 'gemini-3.7-flash',
+      defaultModel: 'gemini-4-hydrogen',
+      fallbackModel: 'gemini-3.1-flash-lite',
       provider: 'Google Gemini'
     },
     openai: {
@@ -988,6 +990,237 @@ app.get('/api/ai/status', (_req, res) => {
       provider: 'OpenAI'
     },
     supabaseConnected: true
+  });
+});
+
+// Dedicated Real Gemini Multi-Turn Website Chatbot API Endpoint
+app.post('/api/gemini-chat', async (req, res) => {
+  const { message, sessionId, behavior, history } = req.body || {};
+
+  if (!message || typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ success: false, message: 'Message string is required.' });
+  }
+
+  const ai = getGenAI();
+  if (!ai) {
+    return res.status(503).json({
+      success: false,
+      configured: false,
+      message: 'Gemini API key is not configured on the server. Please check your key in the Settings > Secrets panel.'
+    });
+  }
+
+  const currentSessionId = sessionId || `GEMINI-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+  const userText = message.trim();
+
+  const systemInstruction = buildWalGroupSystemInstruction({
+    currentPage: behavior?.lastPageVisited || '/',
+    pagesVisited: behavior?.pagesVisited || []
+  });
+
+  // Build alternating Gemini Content history starting with a 'user' turn
+  const sanitizedHistory: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
+  const rawHistory = Array.isArray(history) ? history.slice(-16) : [];
+
+  for (const item of rawHistory) {
+    if (!item || typeof item.text !== 'string') continue;
+    const text = item.text.trim();
+    if (!text) continue;
+    const role: 'user' | 'model' = item.sender === 'user' ? 'user' : 'model';
+
+    if (sanitizedHistory.length === 0 && role !== 'user') {
+      continue;
+    }
+
+    if (sanitizedHistory.length > 0 && sanitizedHistory[sanitizedHistory.length - 1].role === role) {
+      sanitizedHistory[sanitizedHistory.length - 1].parts[0].text += `\n${text}`;
+    } else {
+      sanitizedHistory.push({ role, parts: [{ text }] });
+    }
+  }
+
+  // Ensure history ends on a 'model' turn before sending the new user message
+  if (sanitizedHistory.length > 0 && sanitizedHistory[sanitizedHistory.length - 1].role === 'user') {
+    sanitizedHistory.pop();
+  }
+
+  const invokeGeminiChat = async (modelName: 'gemini-4-hydrogen' | 'gemini-3.1-flash-lite') => {
+    const chat = ai.chats.create({
+      model: modelName,
+      history: sanitizedHistory,
+      config: {
+        systemInstruction,
+        ...(modelName === 'gemini-4-hydrogen'
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+          : {})
+      }
+    });
+    const response = await chat.sendMessage({ message: userText });
+    const text = response.text?.trim();
+    if (!text) {
+      throw new Error('Gemini returned an empty response.');
+    }
+    return text;
+  };
+
+  let responseText = '';
+  let usedModel: 'gemini-4-hydrogen' | 'gemini-3.1-flash-lite' = 'gemini-4-hydrogen';
+
+  try {
+    responseText = await invokeGeminiChat('gemini-4-hydrogen');
+  } catch (primaryErr: any) {
+    const errMsg = String(primaryErr?.message || primaryErr || '');
+    const status = primaryErr?.status || primaryErr?.code;
+    const isAuthError =
+      status === 400 ||
+      status === 401 ||
+      status === 403 ||
+      errMsg.includes('API_KEY_INVALID') ||
+      errMsg.includes('PERMISSION_DENIED');
+
+    if (isAuthError) {
+      return res.status(status === 403 ? 403 : 400).json({
+        success: false,
+        authError: true,
+        message: 'Gemini API authentication failed. Please verify your GEMINI_API_KEY in the Settings > Secrets panel.'
+      });
+    }
+
+    // Retry once with fast gemini-3.1-flash-lite
+    try {
+      usedModel = 'gemini-3.1-flash-lite';
+      responseText = await invokeGeminiChat('gemini-3.1-flash-lite');
+    } catch (fallbackErr: any) {
+      const fbStatus = fallbackErr?.status || status || 500;
+      const fbMsg = String(fallbackErr?.message || errMsg || 'Failed to generate response from Gemini.');
+      if (fbStatus === 429 || fbMsg.includes('RESOURCE_EXHAUSTED')) {
+        return res.status(429).json({
+          success: false,
+          message: 'Gemini API rate or quota limit reached. Please try again in a moment or check your API plan in Settings > Secrets.'
+        });
+      }
+      if (fbStatus === 404 || fbMsg.includes('NOT_FOUND')) {
+        return res.status(404).json({
+          success: false,
+          message: 'Configured Gemini model was not found. Please check model availability.'
+        });
+      }
+      return res.status(typeof fbStatus === 'number' && fbStatus >= 400 && fbStatus < 600 ? fbStatus : 500).json({
+        success: false,
+        message: fbMsg
+      });
+    }
+  }
+
+  // Persist transcript & lead detection cleanly
+  const transcripts = loadData<Record<string, ChatTranscriptSession>>(TRANSCRIPTS_FILE, {});
+  const session = transcripts[currentSessionId] || {
+    sessionId: currentSessionId,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    pageVisited: behavior?.lastPageVisited || '/',
+    userBehaviorSummary: behavior
+      ? `Pages: ${behavior.pagesVisited?.join(', ')} | Services: ${behavior.servicesViewed?.join(', ')} | Time: ${behavior.timeSpentSeconds}s`
+      : 'Direct Visit',
+    messages: [],
+    leadDetails: {},
+    unansweredQuestions: []
+  };
+
+  session.messages.push(
+    {
+      sender: 'user',
+      text: userText,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    },
+    {
+      sender: 'assistant',
+      text: responseText,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    }
+  );
+
+  const extracted: Partial<LeadRecord> = session.leadDetails || {};
+  const emailMatch = userText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  if (emailMatch) extracted.email = emailMatch[0];
+  const phoneMatch = userText.match(/(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
+  if (phoneMatch) extracted.phone = phoneMatch[0];
+  const fleetMatch = userText.match(/(\d+)\s*(vans|trucks|fleets|routes|vehicles|drivers|dispatchers|reps|agents|members)/i);
+  if (fleetMatch) extracted.fleetSize = `${fleetMatch[1]} ${fleetMatch[2]}`;
+  session.leadDetails = extracted;
+
+  session.updatedAt = new Date().toISOString();
+  transcripts[currentSessionId] = session;
+  saveData(TRANSCRIPTS_FILE, transcripts);
+
+  const lower = `${userText} ${responseText}`.toLowerCase();
+  const shouldSuggestBooking =
+    lower.includes('discovery call') ||
+    lower.includes('book a demo') ||
+    lower.includes('schedule') ||
+    lower.includes('quote') ||
+    lower.includes('pricing');
+
+  if (extracted.email || extracted.phone) {
+    const leads = loadData<LeadRecord[]>(LEADS_FILE, []);
+    const existingIndex = leads.findIndex(
+      (l) => l.sessionId === currentSessionId || (extracted.email && l.email === extracted.email)
+    );
+    const leadData: LeadRecord = {
+      id: existingIndex >= 0 ? leads[existingIndex].id : `LEAD-${Date.now().toString(36).toUpperCase()}`,
+      name: extracted.name || (extracted.email ? extracted.email.split('@')[0] : 'Inbound Gemini Chat Lead'),
+      company: extracted.company,
+      email: extracted.email || (existingIndex >= 0 ? leads[existingIndex].email : undefined),
+      phone: extracted.phone || (existingIndex >= 0 ? leads[existingIndex].phone : undefined),
+      fleetSize: extracted.fleetSize || (existingIndex >= 0 ? leads[existingIndex].fleetSize : undefined),
+      score: shouldSuggestBooking || extracted.fleetSize ? 'Hot' : 'Warm',
+      scoreReason: `Engaged via Gemini Assistant | Last Page: ${behavior?.lastPageVisited || '/'}`,
+      sessionId: currentSessionId,
+      status: 'New',
+      createdAt: existingIndex >= 0 ? leads[existingIndex].createdAt : new Date().toISOString(),
+      routedTo: 'thewalgroupinfo@gmail.com'
+    };
+    if (existingIndex >= 0) {
+      leads[existingIndex] = { ...leads[existingIndex], ...leadData };
+    } else {
+      leads.unshift(leadData);
+    }
+    saveData(LEADS_FILE, leads);
+
+    saveLeadToSupabase({
+      id: leadData.id,
+      name: leadData.name,
+      company: leadData.company,
+      email: leadData.email,
+      phone: leadData.phone,
+      fleetSize: leadData.fleetSize,
+      score: leadData.score,
+      scoreReason: leadData.scoreReason,
+      source: 'Gemini AI Chatbot',
+      status: 'New',
+      notes: `Session: ${currentSessionId}`
+    }).catch(() => {});
+  }
+
+  saveAiLogToSupabase({
+    session_id: currentSessionId,
+    provider: 'Google Gemini',
+    model: usedModel,
+    user_message: userText,
+    ai_response: responseText,
+    lead_email: extracted.email,
+    lead_phone: extracted.phone
+  }).catch(() => {});
+
+  return res.json({
+    success: true,
+    sessionId: currentSessionId,
+    provider: 'Google Gemini',
+    model: usedModel,
+    response: responseText,
+    extractedLead: extracted,
+    shouldSuggestBooking,
+    notificationRoutedTo: 'thewalgroupinfo@gmail.com'
   });
 });
 
@@ -1207,50 +1440,55 @@ The user is currently viewing: "${behavior?.lastPageVisited || '/'}". Pages view
   // Helper to execute Gemini chat using modern @google/genai SDK
   const runGemini = async () => {
     if (!ai) return false;
-    try {
-      // Build strictly sanitized contents array for Gemini API:
-      // Must alternate 'user' -> 'model' -> 'user' and start with 'user'
-      const sanitizedContents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
-      const rawHistory = Array.isArray(history) ? history.slice(-10) : [];
 
-      for (const item of rawHistory) {
-        if (!item || !item.text || typeof item.text !== 'string') continue;
-        const text = item.text.trim();
-        if (!text) continue;
-        const role = item.sender === 'user' ? 'user' : 'model';
+    // Build strictly sanitized contents array for Gemini API:
+    // Must alternate 'user' -> 'model' -> 'user' and start with 'user'
+    const sanitizedContents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
+    const rawHistory = Array.isArray(history) ? history.slice(-10) : [];
 
-        // Skip leading model messages (Gemini contents[0] must be user)
-        if (sanitizedContents.length === 0 && role !== 'user') {
-          continue;
-        }
+    for (const item of rawHistory) {
+      if (!item || !item.text || typeof item.text !== 'string') continue;
+      const text = item.text.trim();
+      if (!text) continue;
+      const role = item.sender === 'user' ? 'user' : 'model';
 
-        // Avoid consecutive duplicate roles by concatenating
-        if (sanitizedContents.length > 0 && sanitizedContents[sanitizedContents.length - 1].role === role) {
-          sanitizedContents[sanitizedContents.length - 1].parts[0].text += `\n${text}`;
-        } else {
-          sanitizedContents.push({ role, parts: [{ text }] });
-        }
+      // Skip leading model messages (Gemini contents[0] must be user)
+      if (sanitizedContents.length === 0 && role !== 'user') {
+        continue;
       }
 
-      // Add current user prompt
-      if (sanitizedContents.length > 0 && sanitizedContents[sanitizedContents.length - 1].role === 'user') {
-        sanitizedContents[sanitizedContents.length - 1].parts[0].text += `\n${userText}`;
+      // Avoid consecutive duplicate roles by concatenating
+      if (sanitizedContents.length > 0 && sanitizedContents[sanitizedContents.length - 1].role === role) {
+        sanitizedContents[sanitizedContents.length - 1].parts[0].text += `\n${text}`;
       } else {
-        sanitizedContents.push({ role: 'user', parts: [{ text: userText }] });
+        sanitizedContents.push({ role, parts: [{ text }] });
       }
+    }
 
+    // Add current user prompt
+    if (sanitizedContents.length > 0 && sanitizedContents[sanitizedContents.length - 1].role === 'user') {
+      sanitizedContents[sanitizedContents.length - 1].parts[0].text += `\n${userText}`;
+    } else {
+      sanitizedContents.push({ role: 'user', parts: [{ text: userText }] });
+    }
+
+    const aiSystemInstruction = buildWalGroupSystemInstruction({
+      currentPage: behavior?.lastPageVisited || '/',
+      pagesVisited: behavior?.pagesVisited || []
+    });
+
+    try {
       const apiTimeoutMs = process.env.NODE_ENV === 'test' || process.env.VITEST ? 3500 : 10000;
       const timeoutPromise = new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error('Gemini API timeout')), apiTimeoutMs)
       );
 
       const responsePromise = ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: sanitizedContents,
         config: {
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          temperature: 0.7,
-          maxOutputTokens: 1000
+          systemInstruction: aiSystemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }
         }
       });
 
@@ -1259,18 +1497,21 @@ The user is currently viewing: "${behavior?.lastPageVisited || '/'}". Pages view
       if (response && response.text) {
         responseText = response.text;
         activeProvider = 'Gemini';
-        activeModel = 'gemini-3.8-flash';
+        activeModel = 'gemini-4-hydrogen';
         return true;
       }
     } catch (err: any) {
       console.warn('[AI Assistant] Gemini API issue:', err?.message || err);
-      // Try fallback to gemini-3.5-flash-lite
+      // Try fallback to gemini-3.1-flash-lite
       try {
         if (ai) {
           const fallbackTimeout = process.env.NODE_ENV === 'test' || process.env.VITEST ? 2000 : 5000;
           const fallbackPromise = ai.models.generateContent({
-            model: 'gemini-3.5-flash-lite',
-            contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nUser Question: ${userText}` }] }]
+            model: 'gemini-3.1-flash-lite',
+            contents: sanitizedContents,
+            config: {
+              systemInstruction: aiSystemInstruction
+            }
           });
           const fallbackTimeoutPromise = new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error('Gemini fallback timeout')), fallbackTimeout)
@@ -1279,7 +1520,7 @@ The user is currently viewing: "${behavior?.lastPageVisited || '/'}". Pages view
           if (fallbackRes && fallbackRes.text) {
             responseText = fallbackRes.text;
             activeProvider = 'Gemini';
-            activeModel = 'gemini-3.5-flash-lite';
+            activeModel = 'gemini-3.1-flash-lite';
             return true;
           }
         }
@@ -1458,7 +1699,7 @@ Could you tell me a little about your business or current operational challenges
   saveAiLogToSupabase({
     session_id: currentSessionId,
     provider: activeProvider || 'Wal AI Engine',
-    model: activeModel || 'gemini-3.7-flash',
+    model: activeModel || 'gemini-4-hydrogen',
     user_message: userText,
     ai_response: responseText,
     lead_email: extracted.email,
@@ -1469,7 +1710,7 @@ Could you tell me a little about your business or current operational challenges
     success: true,
     sessionId: currentSessionId,
     provider: activeProvider || 'Wal AI Engine',
-    model: activeModel || 'gemini-3.7-flash',
+    model: activeModel || 'gemini-4-hydrogen',
     response: responseText,
     extractedLead: extracted,
     shouldSuggestBooking,
