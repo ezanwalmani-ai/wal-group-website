@@ -60,7 +60,14 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(true);
-    await updateContactInSupabase(id, { status: newStatus });
+    await Promise.allSettled([
+      updateContactInSupabase(id, { status: newStatus }),
+      fetch(`/api/contacts/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+    ]);
     setActionLoading(false);
     onRefresh();
     if (selectedContact && selectedContact.id === id) {
@@ -69,9 +76,12 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this contact submission from Supabase?')) return;
+    if (!window.confirm('Are you sure you want to delete this contact submission?')) return;
     setActionLoading(true);
-    await deleteContactFromSupabase(id);
+    await Promise.allSettled([
+      deleteContactFromSupabase(id),
+      fetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    ]);
     setActionLoading(false);
     if (selectedContact?.id === id) setSelectedContact(null);
     onRefresh();

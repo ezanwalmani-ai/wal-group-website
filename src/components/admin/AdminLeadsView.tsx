@@ -61,7 +61,14 @@ export const AdminLeadsView: React.FC<LeadsViewProps> = ({
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(true);
-    await updateLeadInSupabase(id, { status: newStatus });
+    await Promise.allSettled([
+      updateLeadInSupabase(id, { status: newStatus }),
+      fetch(`/api/leads/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+    ]);
     setActionLoading(false);
     onRefresh();
     if (selectedLead && selectedLead.id === id) {
@@ -70,9 +77,12 @@ export const AdminLeadsView: React.FC<LeadsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this lead from Supabase?')) return;
+    if (!window.confirm('Are you sure you want to delete this lead?')) return;
     setActionLoading(true);
-    await deleteLeadFromSupabase(id);
+    await Promise.allSettled([
+      deleteLeadFromSupabase(id),
+      fetch(`/api/leads/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    ]);
     setActionLoading(false);
     if (selectedLead?.id === id) setSelectedLead(null);
     onRefresh();

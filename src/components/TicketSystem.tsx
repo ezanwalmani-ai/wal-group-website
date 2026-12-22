@@ -185,24 +185,24 @@ export const TicketSystem: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#0a0a0f] rounded-3xl shadow-2xl border border-white/10 overflow-hidden font-sans text-white">
+    <div className="w-full max-w-4xl mx-auto glass-panel font-sans text-white">
       
       {/* Top Banner Navigation */}
-      <div className="bg-[#050508] p-6 sm:p-8 border-b border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="p-6 sm:p-8 border-b border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div>
           <div className="text-[#ff7700] font-bold text-xs uppercase tracking-wider mb-1 flex items-center gap-1.5">
-            <HelpCircle className="w-4 h-4 text-[#ff7700]" />
+            <HelpCircle className="w-4 h-4 text-[#ff7700] accent-icon" />
             <span>24×7 Operations Center</span>
           </div>
           <h2 className="text-2xl font-extrabold tracking-tight text-white">Support Ticket Portal</h2>
         </div>
 
-        <div className="flex items-center gap-2 bg-black/60 p-1.5 rounded-xl border border-white/10">
+        <div className="flex items-center gap-2 bg-white/5 p-1.5 rounded-xl border border-white/10">
           <button
             onClick={() => { setActiveTab('open'); setSubmittedTicket(null); }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'open' 
-                ? 'bg-[#ff7700] text-black font-extrabold shadow-[0_0_15px_rgba(255,119,0,0.4)]' 
+                ? 'btn-primary bg-[#ff7700] text-black font-extrabold' 
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -214,7 +214,7 @@ export const TicketSystem: React.FC = () => {
             onClick={() => setActiveTab('check')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'check' 
-                ? 'bg-[#ff7700] text-black font-extrabold shadow-[0_0_15px_rgba(255,119,0,0.4)]' 
+                ? 'btn-primary bg-[#ff7700] text-black font-extrabold' 
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -450,7 +450,7 @@ export const TicketSystem: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#ff8800] to-[#ff5500] hover:from-[#ff9911] hover:to-[#ff6611] text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,119,0,0.3)] transition-all cursor-pointer disabled:opacity-50"
+                    className="btn-primary w-full py-4 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff8800] text-black font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>

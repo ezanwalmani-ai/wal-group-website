@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 export interface UserBehaviorEvent {
   timestamp: string;
@@ -109,42 +109,67 @@ export const BehaviorProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   });
 
-  // Save behavior to sessionStorage
+  const timeSpentRef = useRef<number>(behavior.timeSpentSeconds);
+  const maxScrollRef = useRef<number>(behavior.maxScrollDepth);
+  const latestBehaviorRef = useRef<UserBehaviorState>(behavior);
+
   useEffect(() => {
+    latestBehaviorRef.current = behavior;
     try {
-      sessionStorage.setItem('wal_behavior_state', JSON.stringify(behavior));
+      sessionStorage.setItem('wal_behavior_state', JSON.stringify({
+        ...behavior,
+        timeSpentSeconds: timeSpentRef.current,
+        maxScrollDepth: maxScrollRef.current
+      }));
     } catch {
       // ignore
     }
   }, [behavior]);
 
-  // Track timer spent
+  // Track time spent and scroll depth via refs (zero per-second or per-pixel React re-renders)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setBehavior((prev) => ({
-        ...prev,
-        timeSpentSeconds: prev.timeSpentSeconds + 1
-      }));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    const startTime = Date.now();
+    const baseSeconds = timeSpentRef.current;
 
-  // Track scroll depth
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollHeight > 0) {
-        const depth = Math.round((window.scrollY / scrollHeight) * 100);
-        setBehavior((prev) => {
-          if (depth > prev.maxScrollDepth) {
-            return { ...prev, maxScrollDepth: depth };
-          }
-          return prev;
-        });
+    const persistSnapshot = () => {
+      timeSpentRef.current = baseSeconds + Math.floor((Date.now() - startTime) / 1000);
+      try {
+        sessionStorage.setItem('wal_behavior_state', JSON.stringify({
+          ...latestBehaviorRef.current,
+          timeSpentSeconds: timeSpentRef.current,
+          maxScrollDepth: maxScrollRef.current
+        }));
+      } catch {
+        // ignore
       }
     };
+
+    let scrollRaf = 0;
+    const handleScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollHeight > 0) {
+          const depth = Math.round((window.scrollY / scrollHeight) * 100);
+          if (depth > maxScrollRef.current) {
+            maxScrollRef.current = depth;
+          }
+        }
+      });
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('pagehide', persistSnapshot);
+    document.addEventListener('visibilitychange', persistSnapshot);
+
+    return () => {
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pagehide', persistSnapshot);
+      document.removeEventListener('visibilitychange', persistSnapshot);
+      persistSnapshot();
+    };
   }, []);
 
   const trackPageView = useCallback((path: string) => {

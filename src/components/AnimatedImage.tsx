@@ -37,7 +37,7 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
   priority = false,
   overlay,
 }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(priority);
   const imgRef = useRef<HTMLImageElement>(null);
 
   // Compute optimized default fallback WebP URL with dynamic resizing
@@ -108,6 +108,44 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
 
   const entranceVariants = getEntranceVariants();
 
+  if (priority) {
+    return (
+      <div className={`relative overflow-hidden group bg-[#080d17] ${containerClassName}`}>
+        <picture className="w-full h-full block">
+          {computedAvifSrcSet && (
+            <source
+              type="image/avif"
+              srcSet={computedAvifSrcSet}
+              sizes={computedSizes}
+            />
+          )}
+          {computedWebpSrcSet && (
+            <source
+              type="image/webp"
+              srcSet={computedWebpSrcSet}
+              sizes={computedSizes}
+            />
+          )}
+          <img
+            ref={imgRef}
+            src={computedSrc}
+            srcSet={computedSrcSet}
+            sizes={computedSizes}
+            width={width}
+            height={height}
+            alt={alt}
+            loading="eager"
+            decoding="sync"
+            // @ts-ignore fetchpriority is valid in HTML5 and React 18.2+
+            fetchPriority="high"
+            className={`w-full h-full object-cover opacity-100 ${className}`}
+          />
+        </picture>
+        {overlay}
+      </div>
+    );
+  }
+
   return (
     <motion.div
       initial="hidden"
@@ -131,7 +169,7 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
     >
       {/* Subtle Dark Skeleton/Placeholder to prevent layout shift */}
       {!isLoaded && (
-        <div className="absolute inset-0 bg-[#080d17]/80 backdrop-blur-xs transition-opacity duration-300 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#080d17]/80 transition-opacity duration-300 pointer-events-none" />
       )}
 
       {/* Picture wrapper with responsive AVIF and WebP sources */}
@@ -158,10 +196,10 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
           width={width}
           height={height}
           alt={alt}
-          loading={priority ? 'eager' : 'lazy'}
+          loading="lazy"
           decoding="async"
           // @ts-ignore fetchpriority is valid in HTML5 and React 18.2+
-          fetchPriority={priority ? 'high' : 'auto'}
+          fetchPriority="auto"
           onLoad={() => setIsLoaded(true)}
           animate={{ opacity: isLoaded ? 1 : 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}

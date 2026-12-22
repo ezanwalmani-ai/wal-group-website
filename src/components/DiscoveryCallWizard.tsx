@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   User, 
   Mail, 
+  Phone,
   Briefcase, 
   Calendar, 
   Check, 
   CheckCircle2, 
-  Sparkles, 
   Video, 
   ExternalLink, 
   ArrowRight, 
@@ -36,10 +36,11 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
 
-  // Form Fields: Name, Email, Industry, and Meeting Platform
+  // Form Fields: Name, Email, Optional Phone, Industry, and Meeting Platform
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
+    phone: '',
     industry: 'Amazon DSP (Last-Mile Delivery)',
     meetingType: 'Google Meet' as 'Google Meet' | 'Zoom'
   });
@@ -186,20 +187,11 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
     return `${baseUrl}?${params.toString()}`;
   };
 
-  const handleSubmitBooking = async (launchCalendly: boolean = false) => {
+  const handleSubmitBooking = async () => {
     setLoading(true);
     setErrorMsg('');
 
     const targetCalendlyUrl = getCalendlyUrl(formData.meetingType);
-
-    if (launchCalendly) {
-      try {
-        soundFx.playClick?.();
-      } catch {
-        // audio fallback
-      }
-      window.open(targetCalendlyUrl, '_blank', 'noopener,noreferrer');
-    }
 
     try {
       const tomorrowDate = new Date(Date.now() + 86400000).toISOString().split('T')[0];
@@ -208,7 +200,7 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
         email: formData.email.trim(),
         industry: formData.industry,
         companyName: `${formData.fullName.trim()}'s Organization`,
-        phone: '+1 555-010-0000',
+        phone: formData.phone.trim(),
         preferredDate: tomorrowDate,
         preferredTime: '10:00 AM EST',
         timezone: 'EST (UTC-5)',
@@ -273,11 +265,7 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
           <div className="flex flex-col flex-1 justify-between">
             {/* Header & Step Tracker */}
             <div className="mb-6">
-              <div className="flex items-center justify-between text-xs text-slate-400 mb-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-[#ff7700]/30 text-[#ff7700] text-[11px] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3 text-[#ff7700]" />
-                  DISCOVERY CALL WIZARD
-                </span>
+              <div className="flex items-center justify-start text-xs text-slate-400 mb-2.5">
                 <span className="font-semibold text-slate-300">
                   Step {stepIndex + 1} of {stepsList.length}
                 </span>
@@ -399,7 +387,7 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
                       </p>
                     </div>
 
-                    <div className="pt-2">
+                    <div className="pt-2 space-y-3">
                       <input
                         ref={inputRef}
                         type="email"
@@ -409,6 +397,20 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
                         placeholder="marcus@apexlogistics.com"
                         className="w-full bg-[#0d121e] border border-white/20 rounded-2xl px-5 py-4 text-base sm:text-lg text-white placeholder-slate-500 focus:outline-none focus:border-[#ff7700] focus:ring-2 focus:ring-[#ff7700]/30 shadow-inner"
                       />
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5 mb-1.5">
+                          <Phone className="w-3 h-3 text-[#ff7700]" />
+                          <span>Phone / WhatsApp <span className="text-slate-500 font-normal">(optional)</span></span>
+                        </label>
+                        <input
+                          type="tel"
+                          value={formData.phone}
+                          onChange={(e) => handleInputChange('phone', e.target.value)}
+                          onKeyDown={handleKeyDown}
+                          placeholder="+1 (555) 234-5678"
+                          className="w-full bg-[#0d121e] border border-white/15 rounded-2xl px-5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#ff7700] focus:ring-2 focus:ring-[#ff7700]/30 shadow-inner"
+                        />
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -599,18 +601,19 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
                 </button>
               ) : (
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 ml-auto">
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleSubmitBooking(false)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs border border-white/10 transition-all cursor-pointer"
+                  <a
+                    href={getCalendlyUrl(formData.meetingType)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs border border-white/10 flex items-center justify-center gap-1.5 transition-all"
                   >
-                    Submit Directly
-                  </button>
+                    <span>Open Calendly</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                   <button
                     type="button"
                     disabled={loading}
-                    onClick={() => handleSubmitBooking(true)}
+                    onClick={handleSubmitBooking}
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#ff6600] to-[#ff8811] text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,102,0,0.5)] hover:shadow-[0_0_30px_rgba(255,102,0,0.7)] transition-all cursor-pointer disabled:opacity-50"
                   >
                     {loading ? (
@@ -620,8 +623,8 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
                       </>
                     ) : (
                       <>
-                        <span>Send on {formData.meetingType} &amp; Submit</span>
-                        <ExternalLink className="w-4 h-4 text-black" />
+                        <span>Confirm &amp; Book Demo</span>
+                        <ArrowRight className="w-4 h-4 text-black" />
                       </>
                     )}
                   </button>

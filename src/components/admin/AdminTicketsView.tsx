@@ -67,7 +67,14 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(true);
-    await updateTicketInSupabase(id, { status: newStatus });
+    await Promise.allSettled([
+      updateTicketInSupabase(id, { status: newStatus }),
+      fetch(`/api/tickets/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+    ]);
     setActionLoading(false);
     onRefresh();
     if (selectedTicket && selectedTicket.id === id) {
@@ -92,10 +99,17 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
 
     existingMessages.push(newMsg);
 
-    await updateTicketInSupabase(selectedTicket.id, {
-      messages: existingMessages,
-      status: 'In Progress'
-    });
+    await Promise.allSettled([
+      updateTicketInSupabase(selectedTicket.id, {
+        messages: existingMessages,
+        status: 'In Progress'
+      }),
+      fetch(`/api/tickets/${encodeURIComponent(selectedTicket.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: existingMessages, status: 'In Progress' })
+      })
+    ]);
 
     setActionLoading(false);
     setSelectedTicket({ ...selectedTicket, messages: existingMessages, status: 'In Progress' });
@@ -104,9 +118,12 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this ticket from Supabase?')) return;
+    if (!window.confirm('Are you sure you want to delete this ticket?')) return;
     setActionLoading(true);
-    await deleteTicketFromSupabase(id);
+    await Promise.allSettled([
+      deleteTicketFromSupabase(id),
+      fetch(`/api/tickets/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    ]);
     setActionLoading(false);
     if (selectedTicket?.id === id) setSelectedTicket(null);
     onRefresh();

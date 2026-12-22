@@ -1,109 +1,107 @@
 import React from 'react';
-import { Calculator, CheckCircle2, DollarSign, FileText, Calendar, ShieldCheck } from 'lucide-react';
+import { Calculator, DollarSign, FileText, Calendar, ArrowRight } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
-import { TextRoll } from '@/components/core/text-roll';
+import { useBooking } from '../context/BookingContext';
 
 interface Props {
   navigate: (path: string) => void;
 }
 
+const SERVICES = [
+  { icon: Calculator, title: 'Bookkeeping & Closures', desc: 'Daily transaction categorization, bank reconciliations, monthly P&L, and balance sheet preparation.' },
+  { icon: FileText, title: 'Timecard & Punch Audits', desc: 'Cross-referencing delivery logs to fix missing punches, overtime errors, and schedule discrepancies.' },
+  { icon: DollarSign, title: 'Amazon Invoice Audits', desc: 'Weekly validation of route counts against Amazon invoices to identify short payments and submit disputes.' },
+  { icon: Calendar, title: 'Weekly Payroll Processing', desc: 'ADP/Paycom workflow execution ensuring drivers receive 100% accurate pay, every single week.' },
+];
+
+const CALENDAR = [
+  { day: 'Mon', task: 'Collect Time Logs' },
+  { day: 'Tue', task: 'Validate Routes & Exceptions' },
+  { day: 'Wed', task: 'Preliminary Calculations' },
+  { day: 'Thu', task: 'Management Approval' },
+  { day: 'Fri', task: 'Direct Deposit Execution' },
+];
+
 export const DspAccountingPage: React.FC<Props> = ({ navigate }) => {
+  const { openBookDemo } = useBooking();
+
   return (
-    <div className="font-sans text-slate-800 bg-white">
-      {/* Hero */}
-      <section className="bg-[#0A2647] text-white py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
+      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
               Amazon DSP Operations
             </span>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-              <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                DSP Accounting &amp; Payroll Services
-              </TextRoll>
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              DSP Accounting &amp; Payroll Services
             </h1>
-            <p className="text-lg text-slate-300">
-              Certified QBO and ADP/Paycom Experts Ensuring Financial Accuracy and Driver Satisfaction. Timely, audit-ready bookkeeping and weekly payroll execution.
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              Certified QBO and ADP/Paycom specialists ensuring financial accuracy and driver satisfaction with timely, audit-ready bookkeeping and weekly payroll execution.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
-              <button
-                onClick={() => navigate('/contact')}
-                className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-extrabold text-sm px-6 py-3.5 rounded-xl transition-all shadow-lg"
-              >
-                Talk to Our Accounting Team
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">
+                <span>Book a Discovery Call</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button onClick={() => navigate('/contact')} className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer">
+                Talk to Accounting Team
               </button>
             </div>
           </div>
           <div className="lg:col-span-5">
-            <AnimatedImage 
-              src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c" 
-              alt="QuickBooks Accounting and Financial Analysis" 
-              containerClassName="rounded-2xl overflow-hidden shadow-2xl border border-slate-700"
+            <AnimatedImage
+              src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c"
+              alt="QuickBooks Accounting and Financial Analysis"
+              containerClassName="rounded-2xl overflow-hidden border border-white/10"
               className="w-full h-auto object-cover"
               width={800}
               height={550}
               entranceAnimation="scaleUp"
               hoverEffect="zoom"
-              floating={true}
               priority={true}
             />
           </div>
         </div>
       </section>
 
-      {/* Core Services */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Calculator className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Bookkeeping &amp; Closures</h3>
-              <p className="text-xs text-slate-600">Daily transaction categorization, bank reconciliations, monthly P&amp;L and balance sheet preparation.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <FileText className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Timecard &amp; Punch Audits</h3>
-              <p className="text-xs text-slate-600">Cross-referencing delivery logs to fix missing punches, overtime errors, and schedule discrepancies.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <DollarSign className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Amazon Invoice Audits</h3>
-              <p className="text-xs text-slate-600">Weekly validation of route counts against Amazon invoices to identify short payments and submit disputes.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Calendar className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Weekly Payroll Processing</h3>
-              <p className="text-xs text-slate-600">ADP/Paycom workflow execution ensuring drivers receive 100% accurate pay, every single week.</p>
-            </div>
+            {SERVICES.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
+                <Icon className="w-7 h-7 text-[#ff7700] accent-icon" />
+                <h3 className="text-lg font-bold text-white">{title}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{desc}</p>
+              </div>
+            ))}
           </div>
 
-          {/* Weekly Workflow */}
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 space-y-4">
-            <h3 className="text-xl font-bold text-[#0A2647]">Weekly Payroll Calendar Workflow</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-center text-xs">
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong>Mon:</strong> Collect Time Logs</div>
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong>Tue:</strong> Validate Routes &amp; Exception Fixes</div>
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong>Wed:</strong> Preliminary Calculations</div>
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong>Thu:</strong> Management Approval</div>
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong>Fri:</strong> Direct Deposit Execution</div>
+          <div className="service-card glass-panel rounded-2xl p-7 sm:p-8 border border-white/10 space-y-5">
+            <h3 className="text-xl font-bold text-white">Weekly Payroll Calendar Workflow</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-center text-xs sm:text-sm">
+              {CALENDAR.map((item) => (
+                <div key={item.day} className="bg-white/5 p-4 rounded-xl border border-white/10">
+                  <div className="font-extrabold text-[#ff7700] mb-1">{item.day}</div>
+                  <div className="text-slate-300">{item.task}</div>
+                </div>
+              ))}
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-12 bg-[#0A2647] text-white text-center">
-        <button
-          onClick={() => navigate('/contact')}
-          className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-bold text-sm px-8 py-3.5 rounded-xl shadow-lg"
-        >
-          Talk to Our Accounting Team
-        </button>
+      <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/10 text-center space-y-4">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Stop losing margin to payroll &amp; invoice errors.</h2>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
+            <span>Book a Discovery Call</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button onClick={() => navigate('/services')} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
+            All Services
+          </button>
+        </div>
       </section>
     </div>
   );

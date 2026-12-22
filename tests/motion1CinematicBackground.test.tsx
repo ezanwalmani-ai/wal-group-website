@@ -7,6 +7,18 @@ import { AnimatedWhiteLinesBackground } from '../src/components/AnimatedWhiteLin
 
 describe('Motion1CinematicBackground Component', () => {
   beforeEach(() => {
+    // Reset matchMedia so reduced-motion tests don't leak across cases
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
     // Mock ResizeObserver
     global.ResizeObserver = class ResizeObserver {
       observe = vi.fn();

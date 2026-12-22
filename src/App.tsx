@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { ScrollProgress } from './components/ScrollProgress';
@@ -7,9 +6,9 @@ import { BookingProvider, useBooking } from './context/BookingContext';
 import { BehaviorProvider, useBehavior } from './context/BehaviorContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { BookDemoModal } from './components/BookDemoModal';
-import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { JsonLdHead } from './components/JsonLdHead';
+
+const BookDemoModal = lazy(() => import('./components/BookDemoModal').then(m => ({ default: m.BookDemoModal })));
 
 // Code-split pages for instant initial bundle loading
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
@@ -51,7 +50,7 @@ const PageFallback = () => (
 
 function AppContent() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname || '/');
-  const { isBookDemoOpen, closeBookDemo, isAdminOpen, closeAdmin } = useBooking();
+  const { isBookDemoOpen, closeBookDemo } = useBooking();
   const { trackPageView } = useBehavior();
   const { user, loading: authLoading } = useAuth();
 
@@ -240,38 +239,25 @@ function AppContent() {
       <Header currentPath={currentPath} navigate={navigate} />
 
       <main className="flex-grow relative z-10">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentPath}
-            initial={{ opacity: 0, y: 12, scale: 0.995 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.995 }}
-            transition={{
-              duration: 0.25,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-          >
-            <Suspense fallback={<PageFallback />}>
-              {renderPage()}
-            </Suspense>
-          </motion.div>
-        </AnimatePresence>
+        <div key={currentPath}>
+          <Suspense fallback={<PageFallback />}>
+            {renderPage()}
+          </Suspense>
+        </div>
       </main>
 
       <Footer navigate={navigate} />
 
-      {/* Fullscreen Discovery Call Demo Booking Modal */}
-      <BookDemoModal
-        isOpen={isBookDemoOpen}
-        onClose={closeBookDemo}
-        navigate={navigate}
-      />
-
-      {/* Admin Demo Management Dashboard */}
-      <AdminDashboardModal
-        isOpen={isAdminOpen}
-        onClose={closeAdmin}
-      />
+      {/* Lazy-loaded Discovery Call Demo Booking Modal */}
+      {isBookDemoOpen && (
+        <Suspense fallback={null}>
+          <BookDemoModal
+            isOpen={isBookDemoOpen}
+            onClose={closeBookDemo}
+            navigate={navigate}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

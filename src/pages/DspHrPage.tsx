@@ -1,110 +1,104 @@
 import React from 'react';
-import { Users, Bot, Database, CheckCircle2, TrendingDown, ArrowRight } from 'lucide-react';
+import { Users, Bot, Database, ArrowRight } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
-import { TextRoll } from '@/components/core/text-roll';
+import { useBooking } from '../context/BookingContext';
 
 interface Props {
   navigate: (path: string) => void;
 }
 
+const FEATURES = [
+  { icon: Bot, title: 'Bilingual AI Voicebots', desc: '24×7 candidate outreach in Spanish and English. Automated screening and interview scheduling keep your roster full.' },
+  { icon: Database, title: 'Fountain to SmartRecruiters', desc: '4-week structured migration from Fountain to SmartRecruiters with zero candidate data loss and $50K+ potential annual savings.' },
+  { icon: Users, title: 'Amazon Audit Compliance', desc: 'Full audit trail for driver files, background checks, drug test tracking, and Amazon onboarding verification.' },
+];
+
 export const DspHrPage: React.FC<Props> = ({ navigate }) => {
+  const { openBookDemo } = useBooking();
+
   return (
-    <div className="font-sans text-slate-800 bg-white">
-      {/* Hero */}
-      <section className="bg-[#0A2647] text-white py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
+      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
               Amazon DSP Operations
             </span>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-              <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                DSP HR &amp; Recruitment Services
-              </TextRoll>
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              DSP HR &amp; Recruitment Services
             </h1>
-            <p className="text-lg text-slate-300">
-              AI-Powered Hiring That Cuts Cost Per Hire by 30-40%. Certified SmartRecruiters specialists with bilingual AI voicebots handling 24×7 driver recruitment.
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              AI-assisted hiring that cuts cost per hire by 30–40%. Certified SmartRecruiters specialists with bilingual voicebots handling 24×7 driver recruitment.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
-              <button
-                onClick={() => navigate('/contact')}
-                className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-extrabold text-sm px-6 py-3.5 rounded-xl transition-all shadow-lg"
-              >
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">
+                <span>Book a Discovery Call</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button onClick={() => navigate('/contact')} className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer">
                 Speak with HR Specialists
               </button>
             </div>
           </div>
           <div className="lg:col-span-5">
-            <AnimatedImage 
-              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2" 
-              alt="AI Recruitment Interface and Driver Candidate Screening" 
-              containerClassName="rounded-2xl overflow-hidden shadow-2xl border border-slate-700"
+            <AnimatedImage
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2"
+              alt="AI Recruitment Interface and Driver Candidate Screening"
+              containerClassName="rounded-2xl overflow-hidden border border-white/10"
               className="w-full h-auto object-cover"
               width={800}
               height={550}
               entranceAnimation="scaleUp"
               hoverEffect="zoom"
-              floating={true}
               priority={true}
             />
           </div>
         </div>
       </section>
 
-      {/* Breakdown */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Bot className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Bilingual AI Voicebots</h3>
-              <p className="text-xs text-slate-600">24×7 candidate outreach in Spanish and English. Voicebots screen applicants, answer questions, and schedule interviews automatically.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Database className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Fountain to SmartRecruiters</h3>
-              <p className="text-xs text-slate-600">4-week structured migration from Fountain to SmartRecruiters. Zero candidate data loss with potential $50K+ annual platform savings.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Users className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Amazon Audit Compliance</h3>
-              <p className="text-xs text-slate-600">Full audit trail for driver files, background checks, drug test tracking, and Amazon onboarding verification.</p>
-            </div>
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {FEATURES.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
+                <Icon className="w-7 h-7 text-[#ff7700] accent-icon" />
+                <h3 className="text-lg font-bold text-white">{title}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{desc}</p>
+              </div>
+            ))}
           </div>
 
-          {/* Cost Savings Comparison Box */}
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 space-y-6">
-            <h3 className="text-xl font-bold text-[#0A2647]">Quantifiable Cost Reduction Metrics</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <div className="text-xs text-slate-500">Traditional Cost Per Hire</div>
-                <div className="text-2xl font-bold text-slate-700">$800 - $1,200</div>
+          <div className="service-card glass-panel rounded-2xl p-7 sm:p-8 border border-white/10 space-y-5">
+            <h3 className="text-xl font-bold text-white">Quantifiable Cost Reduction Metrics</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div className="p-5 bg-white/5 rounded-xl border border-white/10">
+                <div className="text-xs text-slate-400 uppercase font-semibold">Traditional Cost Per Hire</div>
+                <div className="text-2xl font-extrabold text-white mt-1">$800 – $1,200</div>
               </div>
-              <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
-                <div className="text-xs text-emerald-700 font-bold">Wal Group Cost Per Hire</div>
-                <div className="text-2xl font-extrabold text-emerald-800">$500 - $700</div>
+              <div className="p-5 bg-white/5 rounded-xl border border-emerald-500/30">
+                <div className="text-xs text-emerald-400 uppercase font-bold">Wal Group Cost Per Hire</div>
+                <div className="text-2xl font-extrabold text-emerald-400 mt-1">$500 – $700</div>
               </div>
-              <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
-                <div className="text-xs text-[#0A2647] font-bold">Annual Savings (100 Hires)</div>
-                <div className="text-2xl font-extrabold text-[#2271B1]">$30,000 - $50,000</div>
+              <div className="p-5 bg-white/5 rounded-xl border border-[#ff7700]/30">
+                <div className="text-xs text-[#ff7700] uppercase font-bold">Annual Savings (100 Hires)</div>
+                <div className="text-2xl font-extrabold text-[#ff7700] mt-1">$30,000 – $50,000</div>
               </div>
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-12 bg-[#0A2647] text-white text-center">
-        <button
-          onClick={() => navigate('/contact')}
-          className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-bold text-sm px-8 py-3.5 rounded-xl shadow-lg"
-        >
-          Speak with HR Specialists
-        </button>
+      <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/10 text-center space-y-4">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Build a full driver bench faster.</h2>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
+            <span>Book a Discovery Call</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button onClick={() => navigate('/services')} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
+            All Services
+          </button>
+        </div>
       </section>
     </div>
   );

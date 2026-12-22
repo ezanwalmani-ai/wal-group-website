@@ -1,97 +1,85 @@
 import React from 'react';
-import { BarChart3, Calculator, FileText, DollarSign, CheckCircle2 } from 'lucide-react';
+import { BarChart3, Calculator, FileText, DollarSign, ArrowRight } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
-import { TextRoll } from '@/components/core/text-roll';
+import { useBooking } from '../context/BookingContext';
 
 interface Props {
   navigate: (path: string) => void;
 }
 
+const FEATURES = [
+  { icon: BarChart3, title: 'Load Profitability', desc: 'Per-load P&L analysis connecting driver pay, fuel, maintenance, and accessorial fees to specific lanes.' },
+  { icon: FileText, title: 'Accurate IFTA Filing', desc: 'State mileage categorization, fuel purchase tracking, quarterly IFTA preparation, and electronic submission.' },
+  { icon: Calculator, title: 'TMS Platform Setup', desc: 'Complete TMS management across Alvys, AscendTMS, TruckLogics, and McLeod with accounting synchronization.' },
+  { icon: DollarSign, title: 'Factoring Coordination', desc: 'Document auditing prior to factor submission, tracking advance payments, and monthly factor statement reconciliation.' },
+];
+
 export const AfpAccountingPage: React.FC<Props> = ({ navigate }) => {
+  const { openBookDemo } = useBooking();
+
   return (
-    <div className="font-sans text-slate-800 bg-white">
-      {/* Hero */}
-      <section className="bg-[#0A2647] text-white py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
+      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
               Amazon Freight Operations
             </span>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-              <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                AFP Accounting &amp; TMS Management
-              </TextRoll>
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              AFP Accounting &amp; TMS Management
             </h1>
-            <p className="text-lg text-slate-300">
-              Financial Clarity and Operational Control for Freight Partners. Per-load profit visibility, IFTA tax compliance, and TMS management (Alvys &amp; AscendTMS).
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              Financial clarity and operational control for freight partners. Per-load profit visibility, IFTA tax compliance, and TMS management across Alvys and AscendTMS.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
-              <button
-                onClick={() => navigate('/contact')}
-                className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-extrabold text-sm px-6 py-3.5 rounded-xl transition-all shadow-lg"
-              >
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">
+                <span>Book a Discovery Call</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button onClick={() => navigate('/contact')} className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer">
                 Request Financial Analysis
               </button>
             </div>
           </div>
           <div className="lg:col-span-5">
-            <AnimatedImage 
-              src="https://images.unsplash.com/photo-1551836022-d5d88e9218df" 
-              alt="Trucking TMS and Financial Profitability Dashboards" 
-              containerClassName="rounded-2xl overflow-hidden shadow-2xl border border-slate-700"
+            <AnimatedImage
+              src="https://images.unsplash.com/photo-1551836022-d5d88e9218df"
+              alt="Trucking TMS and Financial Profitability Dashboards"
+              containerClassName="rounded-2xl overflow-hidden border border-white/10"
               className="w-full h-auto object-cover"
               width={800}
               height={550}
               entranceAnimation="scaleUp"
               hoverEffect="zoom"
-              floating={true}
               priority={true}
             />
           </div>
         </div>
       </section>
 
-      {/* Grid */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <BarChart3 className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Load Profitability</h3>
-              <p className="text-xs text-slate-600">Per-load P&amp;L analysis connecting driver pay, fuel, maintenance, and accessorial fees to specific lanes.</p>
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {FEATURES.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
+              <Icon className="w-7 h-7 text-[#ff7700] accent-icon" />
+              <h3 className="text-lg font-bold text-white">{title}</h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{desc}</p>
             </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <FileText className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Accurate IFTA Filing</h3>
-              <p className="text-xs text-slate-600">State mileage categorization, fuel purchase tracking, quarterly IFTA preparation, and electronic submission.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Calculator className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">TMS Platform Setup</h3>
-              <p className="text-xs text-slate-600">Complete TMS management across Alvys, AscendTMS, TruckLogics, and McLeod with accounting synchronization.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <DollarSign className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Factoring Coordination</h3>
-              <p className="text-xs text-slate-600">Document auditing prior to factor submission, tracking advance payments, and monthly factor statement reconciliation.</p>
-            </div>
-          </div>
-
+          ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-12 bg-[#0A2647] text-white text-center">
-        <button
-          onClick={() => navigate('/contact')}
-          className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-bold text-sm px-8 py-3.5 rounded-xl shadow-lg"
-        >
-          Request Financial Analysis
-        </button>
+      <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/10 text-center space-y-4">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Know your true profit on every lane.</h2>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
+            <span>Book a Discovery Call</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button onClick={() => navigate('/services')} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
+            All Services
+          </button>
+        </div>
       </section>
     </div>
   );

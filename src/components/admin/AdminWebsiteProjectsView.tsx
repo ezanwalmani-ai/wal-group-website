@@ -51,6 +51,7 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
   const [selectedRequest, setSelectedRequest] = useState<WebsiteProjectRequestRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [statusSuccessMsg, setStatusSuccessMsg] = useState<string | null>(null);
+  const [statusErrorMsg, setStatusErrorMsg] = useState<string | null>(null);
 
   const filtered = requests.filter((r) => {
     const matchesSearch = 
@@ -69,10 +70,23 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(true);
     setStatusSuccessMsg(null);
-    const res = await updateWebsiteProjectRequestStatusInSupabase(id, newStatus);
+    setStatusErrorMsg(null);
+
+    const [supaOutcome, apiOutcome] = await Promise.allSettled([
+      updateWebsiteProjectRequestStatusInSupabase(id, newStatus),
+      fetch(`/api/website-project-requests/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+    ]);
+
     setActionLoading(false);
 
-    if (res.success) {
+    const supaOk = supaOutcome.status === 'fulfilled' && supaOutcome.value.success;
+    const apiOk = apiOutcome.status === 'fulfilled' && apiOutcome.value.ok;
+
+    if (supaOk || apiOk) {
       setStatusSuccessMsg(`Status updated to "${newStatus}"`);
       setTimeout(() => setStatusSuccessMsg(null), 3500);
       onRefresh();
@@ -80,14 +94,18 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
         setSelectedRequest({ ...selectedRequest, status: newStatus });
       }
     } else {
-      alert(`Could not update status: ${res.error || 'Server error'}`);
+      const errMsg = supaOutcome.status === 'fulfilled' ? supaOutcome.value.error : 'Server error';
+      setStatusErrorMsg(`Could not update status: ${errMsg || 'Server error'}`);
     }
   };
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this website project request? This action cannot be undone.')) return;
     setActionLoading(true);
-    await deleteWebsiteProjectRequestFromSupabase(id);
+    await Promise.allSettled([
+      deleteWebsiteProjectRequestFromSupabase(id),
+      fetch(`/api/website-project-requests/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    ]);
     setActionLoading(false);
     if (selectedRequest?.id === id) setSelectedRequest(null);
     onRefresh();
@@ -458,6 +476,23 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
                 <div className="w-full text-xs text-emerald-400 font-semibold flex items-center gap-1.5 pt-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{statusSuccessMsg}</span>
+                </div>
+              )}
+
+              {statusErrorMsg && (
+                <div className="w-full text-xs text-red-400 font-semibold flex items-center justify-between gap-2 pt-1">
+                  <span className="flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{statusErrorMsg}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setStatusErrorMsg(null)}
+                    className="text-red-300 hover:text-white cursor-pointer"
+                    aria-label="Dismiss error"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               )}
             </div>

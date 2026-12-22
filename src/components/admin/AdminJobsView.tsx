@@ -73,7 +73,14 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(true);
-    await updateJobAppInSupabase(id, { status: newStatus });
+    await Promise.allSettled([
+      updateJobAppInSupabase(id, { status: newStatus }),
+      fetch(`/api/careers/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+    ]);
     setActionLoading(false);
     onRefresh();
     if (selectedJob && selectedJob.id === id) {
@@ -82,9 +89,12 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this job application from Supabase?')) return;
+    if (!window.confirm('Are you sure you want to delete this job application?')) return;
     setActionLoading(true);
-    await deleteJobAppFromSupabase(id);
+    await Promise.allSettled([
+      deleteJobAppFromSupabase(id),
+      fetch(`/api/careers/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    ]);
     setActionLoading(false);
     if (selectedJob?.id === id) setSelectedJob(null);
     onRefresh();

@@ -51,16 +51,24 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let time = 0;
+    let width = 0;
+    let height = 0;
+    let isVisible = true;
+    let isPageVisible = typeof document === 'undefined' ? true : !document.hidden;
+    let hasStaticCache = false;
+    const canDrawImage = typeof ctx.drawImage === 'function';
+
+    const staticCanvas =
+      typeof document !== 'undefined' ? document.createElement('canvas') : null;
+    const staticCtx = staticCanvas ? staticCanvas.getContext('2d') : null;
 
     // Check reduced motion preference safely
     const isReducedMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Subtle calm motion without mouse tracking overhead
 
     // 2. Thin Amber Architectural Datum & Grid Lines
     const architecturalDatums: ArchitecturalDatum[] = [
@@ -156,116 +164,143 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
       };
     };
 
-    // Resize canvas with DPR support
-    const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-
-      ctx.scale(dpr, dpr);
-    };
-
-    const resizeObserver = new ResizeObserver(() => resizeCanvas());
-    resizeObserver.observe(container);
-    resizeCanvas();
-
-    // Calm atmospheric render loop
-    const render = () => {
-      time += 0.5;
-
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-
-      ctx.clearRect(0, 0, width, height);
-
-      // ==============================================================
-      // 1. LAYER 1: AMBIENT AMBER CHROMATIC FIELD
-      // ==============================================================
-      // Deep atmospheric warmth in top-right and bottom-left, keeping text center calm
-      const ambientGlow1 = ctx.createRadialGradient(
-        width * 0.78, height * 0.32, 20,
-        width * 0.78, height * 0.32, width * 0.45
+    const drawStaticLayers = (targetCtx: CanvasRenderingContext2D, w: number, h: number) => {
+      // 1. AMBIENT AMBER CHROMATIC FIELD
+      const ambientGlow1 = targetCtx.createRadialGradient(
+        w * 0.78, h * 0.32, 20,
+        w * 0.78, h * 0.32, w * 0.45
       );
       ambientGlow1.addColorStop(0, 'rgba(255, 119, 0, 0.07)');
       ambientGlow1.addColorStop(0.6, 'rgba(200, 80, 0, 0.02)');
       ambientGlow1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = ambientGlow1;
-      ctx.fillRect(0, 0, width, height);
+      targetCtx.fillStyle = ambientGlow1;
+      targetCtx.fillRect(0, 0, w, h);
 
-      const ambientGlow2 = ctx.createRadialGradient(
-        width * 0.18, height * 0.85, 20,
-        width * 0.18, height * 0.85, width * 0.35
+      const ambientGlow2 = targetCtx.createRadialGradient(
+        w * 0.18, h * 0.85, 20,
+        w * 0.18, h * 0.85, w * 0.35
       );
       ambientGlow2.addColorStop(0, 'rgba(255, 140, 20, 0.05)');
       ambientGlow2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = ambientGlow2;
-      ctx.fillRect(0, 0, width, height);
+      targetCtx.fillStyle = ambientGlow2;
+      targetCtx.fillRect(0, 0, w, h);
 
-      // ==============================================================
-      // 2. LAYER 2: THIN AMBER ARCHITECTURAL LINES & RETICLES
-      // ==============================================================
+      // 2. THIN AMBER ARCHITECTURAL LINES & RETICLES
       architecturalDatums.forEach((datum) => {
-        ctx.save();
-        ctx.strokeStyle = `rgba(255, 130, 20, ${datum.alpha.toFixed(3)})`;
-        ctx.lineWidth = 0.85;
-        ctx.setLineDash(datum.dash);
-        ctx.beginPath();
+        targetCtx.save();
+        targetCtx.strokeStyle = `rgba(255, 130, 20, ${datum.alpha.toFixed(3)})`;
+        targetCtx.lineWidth = 0.85;
+        targetCtx.setLineDash(datum.dash);
+        targetCtx.beginPath();
 
         if (datum.type === 'horizontal') {
-          const y = datum.pos * height;
-          ctx.moveTo(datum.start * width, y);
-          ctx.lineTo(datum.end * width, y);
-          ctx.stroke();
+          const y = datum.pos * h;
+          targetCtx.moveTo(datum.start * w, y);
+          targetCtx.lineTo(datum.end * w, y);
+          targetCtx.stroke();
 
-          // Reticle crosshairs
           if (datum.crosshairs) {
-            ctx.setLineDash([]);
-            ctx.strokeStyle = `rgba(255, 150, 40, ${(datum.alpha * 1.8).toFixed(3)})`;
-            ctx.lineWidth = 1;
+            targetCtx.setLineDash([]);
+            targetCtx.strokeStyle = `rgba(255, 150, 40, ${(datum.alpha * 1.8).toFixed(3)})`;
+            targetCtx.lineWidth = 1;
             datum.crosshairs.forEach((chNorm) => {
-              const chX = chNorm * width;
-              ctx.beginPath();
-              ctx.moveTo(chX - 4, y);
-              ctx.lineTo(chX + 4, y);
-              ctx.moveTo(chX, y - 4);
-              ctx.lineTo(chX, y + 4);
-              ctx.stroke();
+              const chX = chNorm * w;
+              targetCtx.beginPath();
+              targetCtx.moveTo(chX - 4, y);
+              targetCtx.lineTo(chX + 4, y);
+              targetCtx.moveTo(chX, y - 4);
+              targetCtx.lineTo(chX, y + 4);
+              targetCtx.stroke();
             });
           }
         } else if (datum.type === 'vertical') {
-          const x = datum.pos * width;
-          ctx.moveTo(x, datum.start * height);
-          ctx.lineTo(x, datum.end * height);
-          ctx.stroke();
+          const x = datum.pos * w;
+          targetCtx.moveTo(x, datum.start * h);
+          targetCtx.lineTo(x, datum.end * h);
+          targetCtx.stroke();
 
           if (datum.crosshairs) {
-            ctx.setLineDash([]);
-            ctx.strokeStyle = `rgba(255, 150, 40, ${(datum.alpha * 1.8).toFixed(3)})`;
-            ctx.lineWidth = 1;
+            targetCtx.setLineDash([]);
+            targetCtx.strokeStyle = `rgba(255, 150, 40, ${(datum.alpha * 1.8).toFixed(3)})`;
+            targetCtx.lineWidth = 1;
             datum.crosshairs.forEach((chNorm) => {
-              const chY = chNorm * height;
-              ctx.beginPath();
-              ctx.moveTo(x - 4, chY);
-              ctx.lineTo(x + 4, chY);
-              ctx.moveTo(x, chY - 4);
-              ctx.lineTo(x, chY + 4);
-              ctx.stroke();
+              const chY = chNorm * h;
+              targetCtx.beginPath();
+              targetCtx.moveTo(x - 4, chY);
+              targetCtx.lineTo(x + 4, chY);
+              targetCtx.moveTo(x, chY - 4);
+              targetCtx.lineTo(x, chY + 4);
+              targetCtx.stroke();
             });
           }
         }
-        ctx.restore();
+        targetCtx.restore();
       });
 
-      // ==============================================================
-      // 3. LAYER 3: FLOWING AMBER CURVES (DYNAMIC BEZIER ARTERIES)
-      // ==============================================================
+      // 4. TYPOGRAPHY CONTRAST MASK (HERO TEXT READABILITY PROTECTION)
+      const textVignette = targetCtx.createRadialGradient(
+        w * 0.30, h * 0.48, 50,
+        w * 0.30, h * 0.48, w * 0.48
+      );
+      textVignette.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
+      textVignette.addColorStop(0.65, 'rgba(0, 0, 0, 0.18)');
+      textVignette.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      targetCtx.fillStyle = textVignette;
+      targetCtx.fillRect(0, 0, w, h);
+    };
+
+    const stopLoop = () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    // Resize canvas with DPR capped at 1.5 and rebuild static offscreen layer once per resize
+    const resizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = container.clientWidth;
+      height = container.clientHeight;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      if (typeof ctx.setTransform === 'function') {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } else {
+        ctx.scale(dpr, dpr);
+      }
+
+      if (canDrawImage && staticCanvas && staticCtx && width > 0 && height > 0) {
+        staticCanvas.width = Math.round(width * dpr);
+        staticCanvas.height = Math.round(height * dpr);
+        if (typeof staticCtx.setTransform === 'function') {
+          staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } else {
+          staticCtx.scale(dpr, dpr);
+        }
+        staticCtx.clearRect(0, 0, width, height);
+        drawStaticLayers(staticCtx, width, height);
+        hasStaticCache = true;
+      } else {
+        hasStaticCache = false;
+      }
+    };
+
+    const renderFrame = () => {
+      time += 0.5;
+      ctx.clearRect(0, 0, width, height);
+
+      if (hasStaticCache && staticCanvas && canDrawImage) {
+        ctx.drawImage(staticCanvas, 0, 0, width, height);
+      } else {
+        drawStaticLayers(ctx, width, height);
+      }
+
+      // 3. FLOWING AMBER CURVES (DYNAMIC BEZIER ARTERIES)
       flowingCurves.forEach((curve) => {
-        // Calculate animated control points
         const osc = curve.oscillation;
         const cp1X =
           curve.ctrl1Norm.x * width +
@@ -286,7 +321,6 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
         const p2 = { x: cp2X, y: cp2Y };
         const p3 = { x: curve.endNorm.x * width, y: curve.endNorm.y * height };
 
-        // Flowing curve gradient
         const curveGrad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
         curveGrad.addColorStop(0, `rgba(255, 119, 0, 0)`);
         curveGrad.addColorStop(0.2, `rgba(255, 130, 20, ${curve.baseAlpha.toFixed(3)})`);
@@ -301,18 +335,14 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
         ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
         ctx.stroke();
 
-        // Photons traveling along the curve
         if (!isReducedMotion) {
           curve.photons.forEach((photon) => {
             photon.progress = (photon.progress + photon.speed) % 1.0;
             const u = photon.progress;
             const head = getCubicPoint(p0, p1, p2, p3, u);
-
-            // Tail coordinates for comet effect
             const tailU = Math.max(0, u - photon.trailLength);
             const tail = getCubicPoint(p0, p1, p2, p3, tailU);
 
-            // Photon trailing gradient
             const photonGrad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
             photonGrad.addColorStop(0, 'rgba(255, 119, 0, 0)');
             photonGrad.addColorStop(0.7, 'rgba(255, 140, 20, 0.4)');
@@ -325,7 +355,6 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
             ctx.lineTo(head.x, head.y);
             ctx.stroke();
 
-            // Photon radiant core
             const photonCore = ctx.createRadialGradient(
               head.x, head.y, 0,
               head.x, head.y, photon.size * 2.5
@@ -341,31 +370,66 @@ export const Motion1CinematicBackground: React.FC<Motion1CinematicBackgroundProp
           });
         }
       });
-
-      // ==============================================================
-      // 4. LAYER 4: TYPOGRAPHY CONTRAST MASK (HERO TEXT READABILITY PROTECTION)
-      // ==============================================================
-      // Soft radial darkening over the primary reading column (desktop left/center)
-      // Guarantees 100% effortless legibility of headlines, text rolls & paragraphs.
-      const textVignette = ctx.createRadialGradient(
-        width * 0.30, height * 0.48, 50,
-        width * 0.30, height * 0.48, width * 0.48
-      );
-      textVignette.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
-      textVignette.addColorStop(0.65, 'rgba(0, 0, 0, 0.18)');
-      textVignette.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-      ctx.fillStyle = textVignette;
-      ctx.fillRect(0, 0, width, height);
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const renderLoop = () => {
+      if (!isVisible || !isPageVisible) {
+        animationFrameId = 0;
+        return;
+      }
+      renderFrame();
+      animationFrameId = requestAnimationFrame(renderLoop);
+    };
+
+    const startLoopIfActive = () => {
+      if (!isReducedMotion && isVisible && isPageVisible && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(renderLoop);
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+      renderFrame();
+    });
+    resizeObserver.observe(container);
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries.some((entry) => entry.isIntersecting);
+          if (isVisible) {
+            startLoopIfActive();
+          } else {
+            stopLoop();
+          }
+        },
+        { threshold: 0.01 }
+      );
+      intersectionObserver.observe(container);
+    }
+
+    const handleVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) {
+        startLoopIfActive();
+      } else {
+        stopLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    resizeCanvas();
+    renderFrame();
+    if (!isReducedMotion) {
+      animationFrameId = requestAnimationFrame(renderLoop);
+    }
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopLoop();
       resizeObserver.disconnect();
+      if (intersectionObserver) intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 

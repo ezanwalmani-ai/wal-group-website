@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { saveWebsiteProjectRequestToSupabase } from '../src/lib/supabase';
+import request from 'supertest';
+import { app } from '../server';
 
 describe('Website Project Requests Simulation & Validation', () => {
   const packages = [
@@ -11,34 +12,33 @@ describe('Website Project Requests Simulation & Validation', () => {
 
   packages.forEach(pkg => {
     it(`should successfully process and save ${pkg.name} (${pkg.price})`, async () => {
-      const testId = `VITEST-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
+      const res = await request(app)
+        .post('/api/website-projects')
+        .send({
+          packageName: pkg.name,
+          packagePrice: pkg.price,
+          fullName: 'Test Client',
+          companyName: 'Test Carrier Logistics LLC',
+          email: 'test.client@example-logistics.com',
+          phone: '+1 555-0100',
+          country: 'United States',
+          cityState: 'Atlanta, GA',
+          industry: 'Freight & Fleet Management',
+          aboutBusiness: 'Full truckload refrigerated and dry van carrier with regional delivery.',
+          goals: ['Generate New Business Leads', 'Establish Professional Digital Presence'],
+          pages: ['Home', 'Services', 'Contact'],
+          hasWebsite: false,
+          hasLogo: 'Yes',
+          hasContent: 'Yes',
+          designStyle: 'Clean & Professional',
+          timeline: '1-2 weeks',
+          confirmationAccepted: true
+        });
 
-      const res = await saveWebsiteProjectRequestToSupabase({
-        id: testId,
-        package_name: pkg.name,
-        package_price: pkg.price,
-        full_name: 'Test Client',
-        business_name: 'Test Carrier Logistics LLC',
-        email: 'test.client@example-logistics.com',
-        phone: '+1 555-0100',
-        country: 'United States',
-        city_state: 'Atlanta, GA',
-        industry: 'Freight & Fleet Management',
-        business_description: 'Full truckload refrigerated and dry van carrier with regional delivery.',
-        website_goals: ['Generate New Business Leads', 'Establish Professional Digital Presence'],
-        required_pages: ['Home', 'Services', 'Contact'],
-        has_existing_website: false,
-        has_logo: 'Yes',
-        has_content: 'Yes',
-        design_style: 'Clean & Professional',
-        project_timeline: '1-2 weeks',
-        confirmation_accepted: true,
-        status: 'New'
-      });
-
-      expect(res.success).toBe(true);
-      expect(res.projectId).toBeDefined();
-      expect(typeof res.projectId).toBe('string');
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.projectId).toBeDefined();
+      expect(typeof res.body.projectId).toBe('string');
     });
   });
 

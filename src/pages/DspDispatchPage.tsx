@@ -1,50 +1,74 @@
 import React from 'react';
-import { Headphones, CheckCircle2, ShieldCheck, Clock, AlertTriangle, ArrowRight, Video, FileText, Activity } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Clock, AlertTriangle, ArrowRight, Video, FileText, Activity } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
-import { TextRoll } from '@/components/core/text-roll';
+import { useBooking } from '../context/BookingContext';
 
 interface Props {
   navigate: (path: string) => void;
 }
 
+const FEATURES = [
+  { icon: Activity, title: 'Amazon Cortex Expertise', desc: 'Managing route assignments, real-time adjustments, route pacing, and delivery metric protection.' },
+  { icon: Video, title: 'Netradyne Driveri Mastery', desc: 'Active monitoring of the Driveri dashboard for real-time alerts, coachable moments, and instant driver intervention.' },
+  { icon: FileText, title: 'DVIC Checklist Management', desc: 'Tracking Daily Vehicle Inspection Checklist completion before vans roll out and following up on vehicle defects.' },
+  { icon: AlertTriangle, title: 'Violation Alert & Disputes', desc: 'Immediate footage review, context gathering, and submitting evidence-backed disputes directly into Amazon portals.' },
+  { icon: ShieldCheck, title: 'Driver Scorecard Tracking', desc: 'Daily driver and fleet scorecard tracking to identify coaching needs before standings drop.' },
+  { icon: Clock, title: '3-Shift Continuous Overlap', desc: 'Dedicated night shift for overnight returns, morning loadouts, and full weekend/holiday staffing.' },
+];
+
+const WORKFLOW = [
+  '1. Detection',
+  '2. Review (15 min)',
+  '3. Evidence Gathering',
+  '4. Dispute Filing',
+  '5. Status Tracking',
+  '6. Outcome Coaching',
+];
+
 export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
+  const { openBookDemo } = useBooking();
+
   return (
-    <div className="font-sans text-slate-800 bg-white">
+    <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
       {/* Hero */}
-      <section className="bg-[#0A2647] text-white py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
               Amazon DSP Operations
             </span>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-              <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                DSP Dispatch Support Services
-              </TextRoll>
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              DSP Dispatch Support Services
             </h1>
-            <p className="text-lg text-slate-300">
-              24×7×365 Dispatch Operations That Never Miss a Beat. Amazon Cortex power users &amp; Netradyne safety experts keeping your vans compliant, safe, and on schedule.
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              24×7×365 dispatch operations that never miss a beat. Amazon Cortex power users and Netradyne safety specialists keeping your vans compliant, safe, and on schedule.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                onClick={openBookDemo}
+                className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer"
+              >
+                <span>Book a Discovery Call</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
               <button
                 onClick={() => navigate('/contact')}
-                className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-extrabold text-sm px-6 py-3.5 rounded-xl transition-all shadow-lg"
+                className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer"
               >
-                Schedule Dispatch Consultation
+                Contact Dispatch Team
               </button>
             </div>
           </div>
           <div className="lg:col-span-5">
-            <AnimatedImage 
-              src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d" 
-              alt="Netradyne and Cortex Command Center Screen" 
-              containerClassName="rounded-2xl overflow-hidden shadow-2xl border border-slate-700"
+            <AnimatedImage
+              src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d"
+              alt="Netradyne and Cortex Command Center Screen"
+              containerClassName="rounded-2xl overflow-hidden border border-white/10"
               className="w-full h-auto object-cover"
               width={800}
               height={550}
               entranceAnimation="scaleUp"
               hoverEffect="zoom"
-              floating={true}
               priority={true}
             />
           </div>
@@ -52,78 +76,52 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
       </section>
 
       {/* Overview & Key Features */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50">
-        <div className="max-w-7xl mx-auto space-y-12">
-          
-          <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 className="text-2xl font-extrabold text-[#0A2647]">24×7×365 End-to-End Coverage</h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
-              Our DSP Dispatch Support team provides end-to-end dispatch operations specifically designed for Amazon Delivery Service Partners. We combine deep expertise in Amazon's Cortex platform with comprehensive Netradyne knowledge to ensure your drivers stay safe, compliant, and productive. With 24×7×365 coverage across three shifts, we guarantee that every load is monitored, every violation is addressed, and every driver has the support they need.
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="service-card glass-panel p-7 sm:p-8 rounded-2xl border border-white/10 space-y-3">
+            <h2 className="text-2xl font-extrabold text-white">24×7×365 End-to-End Coverage</h2>
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Our DSP Dispatch Support team provides end-to-end dispatch operations specifically designed for Amazon Delivery Service Partners. We combine deep expertise in Amazon&apos;s Cortex platform with comprehensive Netradyne knowledge to keep your drivers safe, compliant, and productive across three overlapping shifts.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Activity className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Amazon Cortex Expertise</h3>
-              <p className="text-xs text-slate-600">Managing route assignments, real-time adjustments, route pacing, and delivery metric protection.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Video className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Netradyne Driveri Mastery</h3>
-              <p className="text-xs text-slate-600">Active monitoring of the Driveri dashboard for real-time alerts, coachable moments, and instant driver intervention.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <FileText className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">DVIC Checklist Management</h3>
-              <p className="text-xs text-slate-600">Tracking Daily Vehicle Inspection Checklist completion before vans roll out, follow-ups on vehicle defects.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <AlertTriangle className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Violation Alert &amp; Disputes</h3>
-              <p className="text-xs text-slate-600">Immediate footage review, context gathering, and submitting evidence-backed disputes directly into Amazon portals.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <ShieldCheck className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">Driver Scorecard Tracking</h3>
-              <p className="text-xs text-slate-600">Daily driver and fleet scorecard tracking to identify coaching needs before standings drop.</p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <Clock className="w-8 h-8 text-[#2271B1]" />
-              <h3 className="text-lg font-bold text-[#0A2647]">3-Shift Continuous Overlap</h3>
-              <p className="text-xs text-slate-600">Dedicated night shift for overnight returns, morning loadouts, and full weekend/holiday staffing.</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {FEATURES.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
+                <Icon className="w-7 h-7 text-[#ff7700] accent-icon" />
+                <h3 className="text-lg font-bold text-white">{title}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{desc}</p>
+              </div>
+            ))}
           </div>
 
           {/* Dispute Workflow */}
-          <div className="bg-[#0A2647] text-white p-8 rounded-2xl space-y-6">
-            <h3 className="text-xl font-bold text-amber-400">Violation Dispute Management Workflow</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
-              <div className="bg-slate-800 p-3 rounded-lg border border-slate-700">1. Detection</div>
-              <div className="bg-slate-800 p-3 rounded-lg border border-slate-700">2. Review (15 min)</div>
-              <div className="bg-slate-800 p-3 rounded-lg border border-slate-700">3. Evidence Gathering</div>
-              <div className="bg-slate-800 p-3 rounded-lg border border-slate-700">4. Dispute Filing</div>
-              <div className="bg-slate-800 p-3 rounded-lg border border-slate-700">5. Status Tracking</div>
-              <div className="bg-slate-800 p-3 rounded-lg border border-slate-700">6. Outcome Coaching</div>
+          <div className="service-card glass-panel p-7 sm:p-8 rounded-2xl border border-white/10 space-y-5">
+            <h3 className="text-xl font-bold text-[#ff7700]">Violation Dispute Management Workflow</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs font-semibold">
+              {WORKFLOW.map((step) => (
+                <div key={step} className="bg-white/5 text-slate-200 p-3.5 rounded-xl border border-white/10 flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#ff7700] shrink-0" />
+                  <span>{step}</span>
+                </div>
+              ))}
             </div>
           </div>
-
         </div>
       </section>
 
       {/* CTA */}
-      <section className="py-12 bg-[#0A2647] text-white text-center">
-        <button
-          onClick={() => navigate('/contact')}
-          className="bg-[#2271B1] hover:bg-[#1B5A8C] text-white font-bold text-sm px-8 py-3.5 rounded-xl shadow-lg"
-        >
-          Schedule Dispatch Consultation
-        </button>
+      <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/10 text-center space-y-4">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to protect your DSP scorecard?</h2>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
+            <span>Book a Discovery Call</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button onClick={() => navigate('/services')} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
+            All Services
+          </button>
+        </div>
       </section>
     </div>
   );

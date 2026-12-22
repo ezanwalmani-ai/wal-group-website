@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { JobApplication } from '../types';
 import { EmailLink } from '../components/EmailLink';
-import { TextRoll } from '@/components/core/text-roll';
 import { 
   CheckCircle2, 
   Upload, 
@@ -152,72 +151,68 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
   };
 
   return (
-    <div className="font-sans text-slate-100 bg-[#0a0a0a]">
+    <div className="font-sans text-slate-100 bg-black min-h-screen">
       {/* Hero */}
-      <section className="bg-[#050505] text-white py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,119,0,0.12),transparent_70%)] pointer-events-none" />
-        <div className="max-w-7xl mx-auto text-center space-y-4 relative z-10">
-          <span className="px-3.5 py-1.5 rounded-full bg-[#ff7700]/10 text-[#ff7700] border border-[#ff7700]/30 text-xs font-bold uppercase tracking-wider">
+      <section className="hero-section bg-black text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-4xl mx-auto text-center space-y-4">
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#ff7700]">
             Join Our Operational Team
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            <TextRoll className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-              Build Your Career with Wal Group
-            </TextRoll>
+            Build Your Career with Wal Group
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal">
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
             Remote-first culture, competitive compensation, continuous learning, and direct exposure to US logistics and corporate clients.
           </p>
         </div>
       </section>
 
       {/* Main Content & Form */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#0a0a0a]">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#050505]">
         <div className="max-w-4xl mx-auto space-y-10">
-          
           {/* Back to Home Button */}
           <div className="flex justify-between items-center">
             <button
               onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 text-xs font-bold text-[#ff7700] hover:text-[#ff9900] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#ff7700] hover:text-[#ff9900] transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 accent-icon" />
               <span>Back to Home</span>
             </button>
-            <span className="text-xs text-slate-400 font-semibold">Remote &amp; Hybrid Positions Available</span>
+            <span className="text-xs text-slate-400 font-medium">Remote &amp; Hybrid Positions Available</span>
           </div>
 
           {/* Culture Overview */}
-          <div className="bg-[#0a0a0f] p-6 sm:p-8 rounded-2xl border border-white/10 shadow-xl space-y-4">
+          <div className="glass-panel p-6 sm:p-8 space-y-5">
             <h2 className="text-xl font-bold text-white">Why Work With Us?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
-              <div className="p-4 bg-white/[0.03] rounded-xl border border-white/10">
+              <div className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
                 <div className="font-bold text-[#ff7700] text-sm">Remote-First Flexibility</div>
-                <div className="mt-1 text-slate-400">Work from anywhere with flexible scheduling, high-speed equipment allowance, and supportive leadership.</div>
+                <p className="text-slate-400 leading-relaxed">Work from anywhere with flexible scheduling, high-speed equipment allowance, and supportive leadership.</p>
               </div>
-              <div className="p-4 bg-white/[0.03] rounded-xl border border-white/10">
+              <div className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
                 <div className="font-bold text-[#ff7700] text-sm">US Client Exposure</div>
-                <div className="mt-1 text-slate-400">Gain hands-on expertise with Amazon DSP, Amazon Relay, QuickBooks, ADP, and enterprise BPO systems.</div>
+                <p className="text-slate-400 leading-relaxed">Gain hands-on expertise with Amazon DSP, Amazon Relay, QuickBooks, ADP, and enterprise BPO systems.</p>
               </div>
-              <div className="p-4 bg-white/[0.03] rounded-xl border border-white/10">
+              <div className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
                 <div className="font-bold text-[#ff7700] text-sm">Rapid Career Growth</div>
-                <div className="mt-1 text-slate-400">Quarterly performance reviews, skill certification stipends, and fast-track leadership promotions.</div>
+                <p className="text-slate-400 leading-relaxed">Quarterly performance reviews, skill certification stipends, and fast-track leadership promotions.</p>
               </div>
             </div>
 
             {/* Recruitment Email */}
-            <div className="pt-2">
+            <div className="pt-1">
               <EmailLink email="thewalgroups@gmail.com" label="Direct HR &amp; Careers Desk" />
             </div>
           </div>
 
           {/* Standard Application Form */}
-          <div className="bg-[#0a0a0f] p-6 sm:p-8 rounded-3xl border border-white/10 shadow-2xl space-y-8">
+          <div className="glass-panel p-6 sm:p-8 space-y-8">
             {!submittedApp ? (
               <form onSubmit={handleApplicationSubmit} className="space-y-8">
                 <div>
                   <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-[#ff7700]" />
+                    <Briefcase className="w-5 h-5 text-[#ff7700] accent-icon" />
                     Job Application Form
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
@@ -479,7 +474,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                   <button
                     type="submit"
                     disabled={uploading}
-                    className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#ff8800] to-[#ff5500] hover:from-[#ff9911] hover:to-[#ff6611] text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,119,0,0.3)] transition-all cursor-pointer disabled:opacity-50"
+                    className="btn-primary w-full py-4 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff8800] text-black font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {uploading ? (
                       <>

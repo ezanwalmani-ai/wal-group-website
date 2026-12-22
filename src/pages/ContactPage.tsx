@@ -402,7 +402,7 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
                       </div>
                       <div>
                         <p className="font-bold text-white">India Operations Center</p>
-                        <p className="text-xs text-slate-400">Marathahalli - Sarjapur Outer Ring Rd, Bellandur, Bengaluru, Karnataka 560103</p>
+                        <p className="text-xs text-slate-400">55, 100 Feet Road, HAL 2nd Stage, Indiranagar 12th Main, Bengaluru, Karnataka 560038</p>
                         <p className="text-[10px] text-slate-500 mt-1">24/7/365 Continuous Logistics Dispatch Hub</p>
                       </div>
                     </div>
@@ -431,10 +431,10 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
                     <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
                       <div className="flex items-center gap-2.5">
                         <Phone className="w-4 h-4 text-[#ff6600]" />
-                        <span className="text-slate-300">US Hotline:</span>
+                        <span className="text-slate-300">Official Phone &amp; WhatsApp:</span>
                       </div>
-                      <a href="tel:+13072183204" className="text-white font-mono font-bold hover:text-[#ff6600]">
-                        +1 (307) 218-3204
+                      <a href="tel:+919481078663" className="text-white font-mono font-bold hover:text-[#ff6600]">
+                        +91 9481078663
                       </a>
                     </div>
                   </div>

@@ -1,12 +1,135 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import zlib from 'zlib';
 import { createServer as createViteServer } from 'vite';
 import { handleImageOptimization } from './src/server/imageService';
 import { saveBookingToSupabase, saveLeadToSupabase, saveContactSubmissionToSupabase, saveJobApplicationToSupabase, saveTicketToSupabase, saveWebsiteProjectRequestToSupabase, supabase } from './src/lib/supabase';
 
 const app = express();
 const PORT = 3000;
+
+const COMPRESSIBLE_CONTENT_TYPE =
+  /^(?:text\/|application\/(?:javascript|x-javascript|json|xml|manifest\+json|ld\+json)|image\/svg\+xml)/i;
+
+// Zero-dependency gzip compression for text/JS/CSS/JSON/SVG responses >= 1KB
+app.use((req, res, next) => {
+  const acceptEncoding = req.headers['accept-encoding'];
+  if (
+    req.method === 'HEAD' ||
+    req.headers.range ||
+    typeof acceptEncoding !== 'string' ||
+    !acceptEncoding.includes('gzip')
+  ) {
+    return next();
+  }
+
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  let gzip: zlib.Gzip | null = null;
+  let decided = false;
+
+  const vary = res.getHeader('Vary');
+  if (!vary) {
+    res.setHeader('Vary', 'Accept-Encoding');
+  } else if (!String(vary).toLowerCase().includes('accept-encoding')) {
+    res.setHeader('Vary', `${vary}, Accept-Encoding`);
+  }
+
+  const toBuffer = (chunk: unknown, encoding?: BufferEncoding): Buffer => {
+    if (Buffer.isBuffer(chunk)) return chunk;
+    if (chunk instanceof Uint8Array) return Buffer.from(chunk);
+    return Buffer.from(String(chunk), encoding);
+  };
+
+  const canCompress = (initialSize?: number): boolean => {
+    if (res.headersSent) return false;
+    if (res.statusCode < 200 || res.statusCode === 204 || res.statusCode === 304) return false;
+    if (res.getHeader('Content-Encoding')) return false;
+
+    const contentType = String(res.getHeader('Content-Type') || '');
+    if (!COMPRESSIBLE_CONTENT_TYPE.test(contentType)) return false;
+
+    const contentLengthHeader = res.getHeader('Content-Length');
+    const knownLength =
+      contentLengthHeader !== undefined ? Number(contentLengthHeader) : initialSize;
+    if (knownLength !== undefined && !Number.isNaN(knownLength) && knownLength < 1024) {
+      return false;
+    }
+
+    return true;
+  };
+
+  const initGzip = () => {
+    res.removeHeader('Content-Length');
+    res.removeHeader('Accept-Ranges');
+    res.setHeader('Content-Encoding', 'gzip');
+
+    gzip = zlib.createGzip({ level: zlib.constants.Z_DEFAULT_COMPRESSION });
+    gzip.on('data', (compressedChunk: Buffer) => {
+      origWrite(compressedChunk);
+    });
+    gzip.on('end', () => {
+      origEnd();
+    });
+    gzip.on('error', () => {
+      if (!res.writableEnded) origEnd();
+    });
+
+    res.on('close', () => {
+      if (gzip && !gzip.destroyed) gzip.destroy();
+    });
+  };
+
+  res.write = function (chunk: any, encoding?: any, cb?: any): boolean {
+    if (!decided) {
+      decided = true;
+      if (canCompress()) {
+        initGzip();
+      }
+    }
+    if (gzip) {
+      const enc = typeof encoding === 'string' ? (encoding as BufferEncoding) : undefined;
+      const callback = typeof encoding === 'function' ? encoding : cb;
+      return gzip.write(toBuffer(chunk, enc), callback);
+    }
+    return origWrite(chunk, encoding, cb);
+  } as typeof res.write;
+
+  res.end = function (chunk?: any, encoding?: any, cb?: any): typeof res {
+    const enc = typeof encoding === 'string' ? (encoding as BufferEncoding) : undefined;
+    const callback = typeof encoding === 'function' ? encoding : cb;
+
+    if (!decided) {
+      decided = true;
+      const initialBuf =
+        chunk !== undefined && chunk !== null && typeof chunk !== 'function'
+          ? toBuffer(chunk, enc)
+          : undefined;
+      if (canCompress(initialBuf ? initialBuf.length : 0)) {
+        initGzip();
+        if (callback) res.once('finish', callback);
+        gzip!.end(initialBuf);
+        return res;
+      }
+      return origEnd(chunk, encoding, cb);
+    }
+
+    if (gzip) {
+      if (callback) res.once('finish', callback);
+      if (chunk !== undefined && chunk !== null && typeof chunk !== 'function') {
+        gzip.end(toBuffer(chunk, enc));
+      } else {
+        gzip.end();
+      }
+      return res;
+    }
+
+    return origEnd(chunk, encoding, cb);
+  } as typeof res.end;
+
+  next();
+});
 
 app.use(express.json());
 
@@ -74,6 +197,8 @@ const DATA_DIR = path.join(process.cwd(), 'data');
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const CONTACTS_FILE = path.join(DATA_DIR, 'contacts.json');
+const CAREERS_FILE = path.join(DATA_DIR, 'careers.json');
+const TICKETS_FILE = path.join(DATA_DIR, 'tickets.json');
 const WEBSITE_PROJECTS_FILE = path.join(DATA_DIR, 'website_projects.json');
 
 if (!fs.existsSync(DATA_DIR)) {
@@ -272,7 +397,7 @@ app.post('/api/bookings', (req, res) => {
       recaptchaToken
     } = req.body;
 
-    if (!companyName || !fullName || !email || !phone || !preferredDate || !preferredTime) {
+    if (!companyName || !fullName || !email || !preferredDate || !preferredTime) {
       return res.status(400).json({ success: false, message: 'Missing required fields for booking.' });
     }
 
@@ -300,7 +425,7 @@ app.post('/api/bookings', (req, res) => {
       companySize: companySize || '11-50 employees',
       fullName,
       email,
-      phone,
+      phone: phone ? String(phone).trim() : '',
       jobTitle: jobTitle || 'Operations Executive',
       linkedin,
       selectedServices: Array.isArray(selectedServices) && selectedServices.length > 0 ? selectedServices : ['Amazon DSP Dispatch', 'Back-Office Outsourcing'],
@@ -492,6 +617,40 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+// GET Contact Submissions (Admin fallback records)
+app.get('/api/contacts', (_req, res) => {
+  const contacts = loadData<any[]>(CONTACTS_FILE, []);
+  return res.json({ success: true, total: contacts.length, contacts });
+});
+
+// PATCH Contact Submission (Admin fallback sync)
+app.patch('/api/contacts/:id', (req, res) => {
+  const { id } = req.params;
+  const { status, notes } = req.body;
+  const contacts = loadData<any[]>(CONTACTS_FILE, []);
+  const index = contacts.findIndex(c => String(c.id) === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: 'Contact record not found.' });
+  }
+  if (status) contacts[index].status = status;
+  if (notes !== undefined) contacts[index].notes = notes;
+  saveData(CONTACTS_FILE, contacts);
+  return res.json({ success: true, contact: contacts[index] });
+});
+
+// DELETE Contact Submission (Admin fallback sync)
+app.delete('/api/contacts/:id', (req, res) => {
+  const { id } = req.params;
+  let contacts = loadData<any[]>(CONTACTS_FILE, []);
+  const initialLength = contacts.length;
+  contacts = contacts.filter(c => String(c.id) !== id);
+  if (contacts.length === initialLength) {
+    return res.status(404).json({ success: false, message: 'Contact record not found.' });
+  }
+  saveData(CONTACTS_FILE, contacts);
+  return res.json({ success: true, message: 'Contact deleted.' });
+});
+
 // Careers / Job Applications Endpoint
 app.post('/api/careers', async (req, res) => {
   try {
@@ -502,12 +661,30 @@ app.post('/api/careers', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Missing required candidate application fields.' });
     }
 
-    // Persist to Supabase
-    await saveJobApplicationToSupabase(payload);
+    const applicationId = id || `JOB-${Date.now().toString(36).toUpperCase()}`;
+    const applicationRecord = {
+      ...payload,
+      id: applicationId,
+      createdAt: new Date().toISOString()
+    };
+
+    // Always persist locally as a reliable server fallback
+    const careers = loadData<Array<typeof applicationRecord>>(CAREERS_FILE, []);
+    careers.unshift(applicationRecord);
+    saveData(CAREERS_FILE, careers);
+
+    // Attempt Supabase persistence without failing the request if DB is unreachable
+    let savedToSupabase = false;
+    try {
+      const sbResult = await saveJobApplicationToSupabase(applicationRecord);
+      savedToSupabase = Boolean(sbResult && (sbResult as any).success !== false && !(sbResult as any).error);
+    } catch (sbErr) {
+      console.warn('[Supabase Careers Save Fallback] Stored locally only:', sbErr);
+    }
 
     const adminEmailHtml = `
       <div style="font-family: sans-serif; padding: 20px;">
-        <h2 style="color: #0a2647;">New Job Application Received (${id || 'NEW'})</h2>
+        <h2 style="color: #0a2647;">New Job Application Received (${applicationId})</h2>
         <p><strong>Position:</strong> ${position}</p>
         <p><strong>Candidate:</strong> ${fullName} (${email})</p>
         <p><strong>Phone:</strong> ${phone}</p>
@@ -530,11 +707,50 @@ app.post('/api/careers', async (req, res) => {
     sendEmailNotification('thewalgroupinfo@gmail.com', `[Job App] ${position} - ${fullName}`, adminEmailHtml);
     sendEmailNotification(email, `Application Confirmation - Wal Group (${position})`, clientEmailHtml);
 
-    return res.json({ success: true, message: 'Job application received.' });
+    return res.json({
+      success: true,
+      id: applicationId,
+      storedLocally: !savedToSupabase,
+      message: 'Job application received.'
+    });
   } catch (err: any) {
     console.error('[CAREERS API ERROR]', err);
     return res.status(500).json({ success: false, message: 'Failed to process job application.' });
   }
+});
+
+// GET Job Applications (Admin fallback records)
+app.get('/api/careers', (_req, res) => {
+  const applications = loadData<any[]>(CAREERS_FILE, []);
+  return res.json({ success: true, total: applications.length, applications });
+});
+
+// PATCH Job Application (Admin fallback sync)
+app.patch('/api/careers/:id', (req, res) => {
+  const { id } = req.params;
+  const { status, notes } = req.body;
+  const applications = loadData<any[]>(CAREERS_FILE, []);
+  const index = applications.findIndex(a => String(a.id) === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: 'Job application not found.' });
+  }
+  if (status) applications[index].status = status;
+  if (notes !== undefined) applications[index].notes = notes;
+  saveData(CAREERS_FILE, applications);
+  return res.json({ success: true, application: applications[index] });
+});
+
+// DELETE Job Application (Admin fallback sync)
+app.delete('/api/careers/:id', (req, res) => {
+  const { id } = req.params;
+  let applications = loadData<any[]>(CAREERS_FILE, []);
+  const initialLength = applications.length;
+  applications = applications.filter(a => String(a.id) !== id);
+  if (applications.length === initialLength) {
+    return res.status(404).json({ success: false, message: 'Job application not found.' });
+  }
+  saveData(CAREERS_FILE, applications);
+  return res.json({ success: true, message: 'Job application deleted.' });
 });
 
 // Support Ticket Submission Endpoint
@@ -552,11 +768,23 @@ app.post('/api/tickets', async (req, res) => {
       ...payload,
       id: ticketId,
       department: department || 'Technical Support',
-      priority: priority || 'Medium'
+      priority: priority || 'Medium',
+      createdAt: new Date().toISOString()
     };
 
-    // Save to Supabase
-    await saveTicketToSupabase(fullPayload);
+    // Always persist locally as a reliable server fallback
+    const tickets = loadData<Array<typeof fullPayload>>(TICKETS_FILE, []);
+    tickets.unshift(fullPayload);
+    saveData(TICKETS_FILE, tickets);
+
+    // Attempt Supabase persistence without failing the request if DB is unreachable
+    let savedToSupabase = false;
+    try {
+      const sbResult = await saveTicketToSupabase(fullPayload);
+      savedToSupabase = Boolean(sbResult && (sbResult as any).success !== false && !(sbResult as any).error);
+    } catch (sbErr) {
+      console.warn('[Supabase Ticket Save Fallback] Stored locally only:', sbErr);
+    }
 
     const adminHtml = `
       <div style="font-family: sans-serif; padding: 20px;">
@@ -587,12 +815,47 @@ app.post('/api/tickets', async (req, res) => {
     return res.json({
       success: true,
       ticketId,
+      storedLocally: !savedToSupabase,
       message: 'Support ticket successfully logged and email notifications dispatched.'
     });
   } catch (err: any) {
     console.error('[TICKETS API ERROR]', err);
     return res.status(500).json({ success: false, message: 'Failed to process support ticket.' });
   }
+});
+
+// GET Support Tickets (Admin fallback records)
+app.get('/api/tickets', (_req, res) => {
+  const tickets = loadData<any[]>(TICKETS_FILE, []);
+  return res.json({ success: true, total: tickets.length, tickets });
+});
+
+// PATCH Support Ticket (Admin fallback sync)
+app.patch('/api/tickets/:id', (req, res) => {
+  const { id } = req.params;
+  const { status, messages } = req.body;
+  const tickets = loadData<any[]>(TICKETS_FILE, []);
+  const index = tickets.findIndex(t => String(t.id) === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: 'Ticket not found.' });
+  }
+  if (status) tickets[index].status = status;
+  if (Array.isArray(messages)) tickets[index].messages = messages;
+  saveData(TICKETS_FILE, tickets);
+  return res.json({ success: true, ticket: tickets[index] });
+});
+
+// DELETE Support Ticket (Admin fallback sync)
+app.delete('/api/tickets/:id', (req, res) => {
+  const { id } = req.params;
+  let tickets = loadData<any[]>(TICKETS_FILE, []);
+  const initialLength = tickets.length;
+  tickets = tickets.filter(t => String(t.id) !== id);
+  if (tickets.length === initialLength) {
+    return res.status(404).json({ success: false, message: 'Ticket not found.' });
+  }
+  saveData(TICKETS_FILE, tickets);
+  return res.json({ success: true, message: 'Ticket deleted.' });
 });
 
 // Supabase Database Webhook & Edge Functions Listener Endpoint
@@ -1517,8 +1780,25 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          const normalized = filePath.replace(/\\/g, '/');
+          if (normalized.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else if (normalized.includes('/assets/')) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (
+            /\.(png|jpe?g|webp|avif|svg|ico|woff2?|mjs|webmanifest)$/i.test(normalized)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+          }
+        },
+      })
+    );
     app.get('*', (req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

@@ -77,7 +77,14 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(true);
-    await updateBookingInSupabase(id, { status: newStatus });
+    await Promise.allSettled([
+      updateBookingInSupabase(id, { status: newStatus }),
+      fetch(`/api/bookings/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+    ]);
     setActionLoading(false);
     onRefresh();
     if (selectedBooking && selectedBooking.id === id) {
@@ -86,9 +93,12 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this booking from Supabase?')) return;
+    if (!window.confirm('Are you sure you want to delete this booking?')) return;
     setActionLoading(true);
-    await deleteBookingFromSupabase(id);
+    await Promise.allSettled([
+      deleteBookingFromSupabase(id),
+      fetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    ]);
     setActionLoading(false);
     if (selectedBooking?.id === id) setSelectedBooking(null);
     onRefresh();
