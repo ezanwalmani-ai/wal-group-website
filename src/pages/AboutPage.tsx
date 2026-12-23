@@ -2,6 +2,7 @@ import React from 'react';
 import { Target, Rocket, Star, Calendar, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
 import { MotionSection } from '../components/MotionSection';
+import { IndustriesSlider } from '../components/IndustriesSlider';
 import { useBooking } from '../context/BookingContext';
 
 interface AboutPageProps {
@@ -192,6 +193,19 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
+        </div>
+      </MotionSection>
+
+      {/* INDUSTRIES WE SERVE (Auto-swiping carousel) */}
+      <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Industries We Serve</h2>
+            <p className="text-sm text-slate-300">
+              Explore how our marketing operations adapt across diverse industry verticals.
+            </p>
+          </div>
+          <IndustriesSlider />
         </div>
       </MotionSection>
     </div>

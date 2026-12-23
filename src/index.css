@@ -486,6 +486,21 @@ html.light main section:not(:first-of-type) .service-card:hover .accent-icon {
   animation: shimmer 3s infinite;
 }
 
+@keyframes industries-marquee-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+.animate-industries-marquee-right {
+  animation: industries-marquee-right 38s linear infinite;
+  will-change: transform;
+}
+
+.industries-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

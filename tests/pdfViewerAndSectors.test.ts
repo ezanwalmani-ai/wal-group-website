@@ -91,22 +91,16 @@ describe('Website Design & Development UX Updates & Robust PDF System', () => {
     expect(res.headers['content-disposition']).toContain('wal-groups-website-services-brochure-2026.pdf');
   });
 
-  it('should have the PDF.js worker file in public/ with Promise.try polyfill', () => {
-    const workerPath = path.join(process.cwd(), 'public', 'pdf.worker.min.mjs');
-    expect(fs.existsSync(workerPath)).toBe(true);
-    const content = fs.readFileSync(workerPath, 'utf-8');
-    expect(content).toContain('Promise.try');
-    expect(content.length).toBeGreaterThan(100000);
-  });
-
-  it('should contain the Custom Built · Tailored to Your Sector messaging and PDF modal hooks in WebsiteDesignPage', () => {
+  it('should contain the Custom Built · Tailored to Your Sector messaging and direct PDF download links in WebsiteDesignPage', () => {
     const pageContent = fs.readFileSync(
       path.join(process.cwd(), 'src', 'pages', 'WebsiteDesignPage.tsx'),
       'utf-8'
     );
     expect(pageContent).toContain('CUSTOM BUILT · TAILORED TO YOUR SECTOR');
     expect(pageContent).toContain('Websites Engineered for Specific Business Requirements');
-    expect(pageContent).toContain('PdfViewerModal');
+    expect(pageContent).not.toContain('PdfViewerModal');
+    expect(pageContent).toContain('?download=1');
+    expect(pageContent).toContain('download={pkg.pdfFilename}');
     expect(pageContent).toContain('Detailed Package Comparison');
     expect(pageContent).toContain('50% Deposit / 50% On Approval');
   });
