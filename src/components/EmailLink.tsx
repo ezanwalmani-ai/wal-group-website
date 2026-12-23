@@ -27,9 +27,9 @@ export const EMAIL_DETAILS: Record<string, {
 }> = {
   'thewalgroupinfo@gmail.com': {
     email: 'thewalgroupinfo@gmail.com',
-    label: 'Support & Business Enquiries',
-    description: 'For client support, technical help, DSP/AFP onboarding & general business enquiries.',
-    badge: 'Support & Business',
+    label: 'General & Business Enquiries',
+    description: 'For client support, onboarding, partnerships, careers, and general business enquiries.',
+    badge: 'Contact Us',
     subject: 'Business Enquiry - Wal Group',
     body: `Hello Wal Group Team,
 
@@ -46,10 +46,10 @@ Message:
 Regards,`,
   },
   'thewalgroups@gmail.com': {
-    email: 'thewalgroups@gmail.com',
-    label: 'General Enquiries',
-    description: 'For general inquiries, partnerships, media, vendor proposals & corporate communications.',
-    badge: 'General Enquiries',
+    email: 'thewalgroupinfo@gmail.com',
+    label: 'General & Business Enquiries',
+    description: 'For client support, onboarding, partnerships, careers, and general business enquiries.',
+    badge: 'Contact Us',
     subject: 'General Enquiry - Wal Group',
     body: `Hello Wal Group,
 
@@ -60,10 +60,10 @@ Message:
 Thank you.`,
   },
   'thewalgroup@gmail.com': {
-    email: 'thewalgroups@gmail.com',
-    label: 'General Enquiries',
-    description: 'For general inquiries, partnerships, media, vendor proposals & corporate communications.',
-    badge: 'General Enquiries',
+    email: 'thewalgroupinfo@gmail.com',
+    label: 'General & Business Enquiries',
+    description: 'For client support, onboarding, partnerships, careers, and general business enquiries.',
+    badge: 'Contact Us',
     subject: 'General Enquiry - Wal Group',
     body: `Hello Wal Group,
 

@@ -2,11 +2,10 @@ import React from 'react';
 import { useBooking } from '../context/BookingContext';
 import { Motion1CinematicBackground } from '../components/Motion1CinematicBackground';
 import { EcosystemFluencySection } from '../components/EcosystemFluencySection';
-import { StatsCounter } from '../components/StatsCounter';
 import { MotionSection } from '../components/MotionSection';
-import { AnimatedImage } from '../components/AnimatedImage';
 import { TimelineSection } from '../components/TimelineSection';
 import { WhyPartnerSection } from '../components/WhyPartnerSection';
+import homeHeroBg from '../assets/images/home_hero_ops_backdrop_1798041571245.jpg';
 import {
   ArrowRight,
   Monitor,
@@ -76,20 +75,18 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
       {/* HERO SECTION */}
       <section className="relative min-h-[76vh] flex items-center justify-center bg-[#000000] text-white overflow-hidden py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="absolute inset-0 z-0">
-          <AnimatedImage
-            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d"
-            alt="Logistics Operations Control Room"
-            containerClassName="w-full h-full opacity-15"
-            className="w-full h-full object-cover object-center"
+          <img
+            src={homeHeroBg}
+            alt="WAL GROUPS Operations Center at dusk"
+            className="w-full h-full object-cover object-center opacity-55"
             width={1920}
             height={1080}
-            sizes="100vw"
-            entranceAnimation="fadeIn"
-            hoverEffect="none"
-            priority={true}
+            fetchPriority="high"
+            decoding="async"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/92 to-black/85" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(255,119,0,0.1),transparent_65%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/95 via-[#000000]/75 to-[#000000]/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#000000]/70 via-transparent to-[#000000]/40" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(255,119,0,0.08),transparent_65%)] pointer-events-none" />
           <Motion1CinematicBackground />
         </div>
 
@@ -188,9 +185,6 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
         </div>
       </MotionSection>
 
-      {/* STATS & SOCIAL PROOF STRIP */}
-      <StatsCounter />
-
       {/* HOW IT WORKS TIMELINE */}
       <TimelineSection navigate={navigate} />
 
@@ -205,7 +199,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             <span className="gold-text italic font-serif">Backend Operations?</span>
           </h2>
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
-            Book a 30-minute Discovery Call to explore how Wal Group can lower operational costs while keeping your fleet fully compliant.
+            Book a 30-minute Discovery Call to see how WAL GROUPS can support your daily operations and long-term growth.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-3">
             <button

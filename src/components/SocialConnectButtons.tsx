@@ -14,7 +14,7 @@ interface SocialConnectButtonsProps {
 export const WHATSAPP_NUMBER = '9481078663';
 export const WHATSAPP_INTERNATIONAL = '+91 9481078663';
 export const WHATSAPP_URL = 'https://wa.me/919481078663';
-export const OFFICIAL_EMAIL = 'thewalgroups@gmail.com';
+export const OFFICIAL_EMAIL = 'thewalgroupinfo@gmail.com';
 export const LINKEDIN_URL = 'https://www.linkedin.com/company/wal-groups/';
 
 export const SocialConnectButtons: React.FC<SocialConnectButtonsProps> = ({
@@ -93,7 +93,7 @@ export const SocialConnectButtons: React.FC<SocialConnectButtonsProps> = ({
         </svg>
       </motion.a>
 
-      {/* Email (thewalgroups@gmail.com) */}
+      {/* Email (thewalgroupinfo@gmail.com) */}
       <motion.a
         whileHover={{ y: -3, scale: 1.08, shadow: '0 0 20px rgba(255, 119, 0, 0.4)' }}
         whileTap={{ scale: 0.95 }}

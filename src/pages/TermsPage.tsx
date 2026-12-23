@@ -99,7 +99,7 @@ export const TermsPage: React.FC<Props> = ({ navigate }) => {
 
             <section className="space-y-2">
               <h2 className="text-base font-bold text-white">13. Contact Information</h2>
-              <p>For legal and contractual inquiries, contact <a href="mailto:thewalgroupinfo@gmail.com" className="text-[#ff7700] underline font-medium">thewalgroupinfo@gmail.com</a> or <a href="mailto:thewalgroups@gmail.com" className="text-[#ff7700] underline font-medium">thewalgroups@gmail.com</a> or write to our Corporate Headquarters: 55, 100 Feet Road, HAL 2nd Stage, Indiranagar 12th Main, Bengaluru, Karnataka 560038, India.</p>
+              <p>For legal and contractual inquiries, contact <a href="mailto:thewalgroupinfo@gmail.com" className="text-[#ff7700] underline font-medium">thewalgroupinfo@gmail.com</a> or write to our Corporate Headquarters: 55, 100 Feet Road, HAL 2nd Stage, Indiranagar 12th Main, Bengaluru, Karnataka 560038, India.</p>
             </section>
           </div>
         </div>

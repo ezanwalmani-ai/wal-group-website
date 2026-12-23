@@ -28,7 +28,7 @@ export const DspHrPage: React.FC<Props> = ({ navigate }) => {
               DSP HR &amp; Recruitment Services
             </h1>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-              AI-assisted hiring that cuts cost per hire by 30–40%. Certified SmartRecruiters specialists with bilingual voicebots handling 24×7 driver recruitment.
+              Certified SmartRecruiters specialists with bilingual English and Spanish AI voicebots handling 24×7 driver screening, outreach, and onboarding.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">

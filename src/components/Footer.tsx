@@ -32,7 +32,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               <Logo size="lg" onClick={() => handleNavClick('/')} />
             </div>
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mt-4">
-              Backend operations &amp; outsourcing for Amazon DSPs, Amazon Freight Partners, and trucking businesses. We combine operational expertise with technology to help logistics companies scale — with lower cost and full compliance.
+              Your dedicated partner for logistics operations, HR, payroll, accounting, procurement, and digital solutions — helping growing businesses run smoothly behind the scenes.
             </p>
 
             {/* Social Media Links */}
@@ -159,7 +159,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             </button>
           </div>
           <div className="flex items-center gap-6 text-slate-400">
-            <span>Bengaluru, KA • Serving DSPs across US &amp; Global Operations</span>
+            <span>Bengaluru, KA • Supporting US &amp; Global Businesses</span>
           </div>
         </motion.div>
       </div>

@@ -332,7 +332,7 @@ export const AdminOverviewView: React.FC<OverviewProps> = ({
                 <Mail className="w-3 h-3" />
                 Email Desk Inbound
               </span>
-              <span className="text-[10px] font-mono text-slate-400">thewalgroups@gmail.com</span>
+              <span className="text-[10px] font-mono text-slate-400">thewalgroupinfo@gmail.com</span>
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black text-white">{contactPrefs.emailClicks}</span>

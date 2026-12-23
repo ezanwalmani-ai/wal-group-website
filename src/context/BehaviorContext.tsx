@@ -367,7 +367,7 @@ export const BehaviorProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return "Welcome back to Wal Group! We noted your preference for WhatsApp dispatch updates. Reach our active desk anytime at +91 9481078663, or let me know how I can assist your operations today!";
     }
     if (contactPreferences?.preferredMethod === 'email') {
-      return "Welcome back to Wal Group! We noted your preference for direct email correspondence. Send inquiries directly to thewalgroups@gmail.com, or ask me any question right now!";
+      return "Welcome back to Wal Group! We noted your preference for direct email correspondence. Send inquiries directly to thewalgroupinfo@gmail.com, or ask me any question right now!";
     }
 
     if (lastPageVisited.includes('/services/dsp-dispatch') || servicesViewed.includes('Amazon DSP Dispatch')) {

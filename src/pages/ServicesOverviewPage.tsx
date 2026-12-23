@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { motion } from 'motion/react';
 import { MotionSection } from '../components/MotionSection';
 import { useBooking } from '../context/BookingContext';
 import {
@@ -13,7 +12,6 @@ import {
   Bot,
   Globe,
   ArrowRight,
-  CheckCircle2,
   Calendar,
   ClipboardList
 } from 'lucide-react';
@@ -31,27 +29,16 @@ interface ServiceItem {
   category: string;
   group: Exclude<ServiceFilter, 'all'>;
   desc: string;
-  points: string[];
 }
 
 const SERVICES: ServiceItem[] = [
-  {
-    title: 'Website Design & Development',
-    path: '/website-design-development',
-    icon: Monitor,
-    category: 'Web & Digital',
-    group: 'web',
-    desc: 'Responsive business websites, custom portals, and SEO-ready builds with transparent one-time packages.',
-    points: ['Mobile Responsive', 'SEO Optimized', 'Custom Portals', 'Fast Performance']
-  },
   {
     title: 'DSP Dispatch Support Services',
     path: '/dsp-dispatch-support',
     icon: Headphones,
     category: 'Amazon DSP',
     group: 'dsp',
-    desc: '24×7×365 Cortex & Netradyne specialists handling real-time alerts, DVIC checks, and scorecard disputes.',
-    points: ['Amazon Cortex', 'Netradyne Alerts', 'DVIC Oversight', '40–60% Fewer Violations']
+    desc: '24×7 Cortex & Netradyne specialists handling live alerts, DVIC checks, and scorecard disputes.'
   },
   {
     title: 'DSP Accounting & Payroll Services',
@@ -59,8 +46,7 @@ const SERVICES: ServiceItem[] = [
     icon: Calculator,
     category: 'Amazon DSP',
     group: 'dsp',
-    desc: 'Certified QBO and ADP/Paycom teams running weekly payroll, punch exception fixes, and Amazon invoice audits.',
-    points: ['QBO ProAdvisors', 'ADP & Paycom', 'Invoice Validation', 'Weekly Payroll']
+    desc: 'Certified QBO and ADP/Paycom teams running weekly payroll, punch fixes, and invoice audits.'
   },
   {
     title: 'DSP HR & Recruitment Services',
@@ -68,8 +54,7 @@ const SERVICES: ServiceItem[] = [
     icon: Users,
     category: 'Amazon DSP',
     group: 'dsp',
-    desc: 'SmartRecruiters specialists with bilingual English/Spanish AI voicebots cutting hiring time and cost.',
-    points: ['SmartRecruiters', 'Bilingual AI Voicebots', 'Fountain Migration', '30–40% Lower Cost']
+    desc: 'SmartRecruiters specialists with bilingual English/Spanish AI voicebots for driver hiring.'
   },
   {
     title: 'AFP Dispatch Support Services',
@@ -77,8 +62,7 @@ const SERVICES: ServiceItem[] = [
     icon: Truck,
     category: 'Amazon AFP',
     group: 'afp',
-    desc: 'Amazon Relay shift oversight, load booking, route gap resolution, and real-time ELD/HOS monitoring.',
-    points: ['Amazon Relay', 'Live HOS Audits', 'Route Gap Fixes', 'On-Time Performance']
+    desc: 'Amazon Relay shift oversight, load booking, route gap resolution, and live ELD/HOS monitoring.'
   },
   {
     title: 'AFP Accounting & TMS Management',
@@ -86,8 +70,7 @@ const SERVICES: ServiceItem[] = [
     icon: BarChart3,
     category: 'Amazon AFP',
     group: 'afp',
-    desc: 'Per-load P&L tracking, IFTA fuel tax filing, TMS management (Alvys, AscendTMS), and factoring coordination.',
-    points: ['Per-Load P&L', 'IFTA Filing', 'Alvys & AscendTMS', 'Factoring Sync']
+    desc: 'Per-load P&L tracking, IFTA filing, TMS administration (Alvys, AscendTMS), and factoring sync.'
   },
   {
     title: 'Dedicated Lane Services',
@@ -95,26 +78,39 @@ const SERVICES: ServiceItem[] = [
     icon: MapPin,
     category: 'Amazon AFP',
     group: 'afp',
-    desc: 'Complete load lifecycle execution using Amazon’s 12-Step POD workflow with continuous shift tracking.',
-    points: ['12-Step POD', 'GPS & HOS Tracking', 'BOL Verification', 'Exception Handling']
+    desc: 'Full load lifecycle execution using the 12-Step POD workflow with continuous shift tracking.'
   },
   {
     title: 'HR BPO Services',
     path: '/hr-bpo-services',
     icon: Users,
-    category: 'BPO Services',
+    category: 'Business Operations',
     group: 'bpo',
-    desc: 'End-to-end HR operations including payroll, benefits admin, compliance reporting, and employee records.',
-    points: ['Payroll & Tax', 'Benefits Admin', 'EEO-1 Compliance', 'HRIS Operations']
+    desc: 'End-to-end HR operations covering payroll, benefits admin, compliance, and employee records.'
   },
   {
     title: 'Virtual Assistants',
     path: '/virtual-assistants',
     icon: Bot,
-    category: 'BPO Services',
+    category: 'Business Operations',
     group: 'bpo',
-    desc: 'Dedicated remote specialists for inbox management, CRM maintenance, support tickets, and back-office admin.',
-    points: ['Inbox & Calendar', 'Zendesk / Freshdesk', 'Data Entry', 'Flexible Coverage']
+    desc: 'Dedicated remote support for inbox management, CRM upkeep, ticketing, and back-office admin.'
+  },
+  {
+    title: 'Procurement Operations Support',
+    path: '/services/procurement-operations-support',
+    icon: ClipboardList,
+    category: 'Business Operations',
+    group: 'bpo',
+    desc: 'Purchase orders, supplier coordination, vendor administration, and procurement support.'
+  },
+  {
+    title: 'Website Design & Development',
+    path: '/website-design-development',
+    icon: Monitor,
+    category: 'Web & Digital',
+    group: 'web',
+    desc: 'Modern business websites, custom portals, and SEO-ready builds with clear one-time packages.'
   },
   {
     title: 'Digital Marketing Operations',
@@ -122,25 +118,15 @@ const SERVICES: ServiceItem[] = [
     icon: Globe,
     category: 'Web & Digital',
     group: 'web',
-    desc: 'Full-funnel digital marketing covering B2B SEO, paid search & social ads, email campaigns, and CRM automation.',
-    points: ['B2B SEO', 'Paid Search & Social', 'CRM Automation', 'Outcome-Based ROI']
-  },
-  {
-    title: 'Procurement Operations Support',
-    path: '/services/procurement-operations-support',
-    icon: ClipboardList,
-    category: 'Business Operations Support',
-    group: 'bpo',
-    desc: 'Helping businesses manage purchasing activities, supplier coordination, purchase orders and procurement administration through reliable outsourced support.',
-    points: ['Purchase Orders', 'Supplier Sourcing', 'Vendor Management', 'Invoice Support']
+    desc: 'Practical B2B SEO, paid search & social campaigns, email workflows, and CRM automation.'
   }
 ];
 
 const FILTER_TABS: Array<{ id: ServiceFilter; label: string }> = [
-  { id: 'all', label: 'All Services' },
+  { id: 'all', label: 'All' },
   { id: 'dsp', label: 'Amazon DSP' },
   { id: 'afp', label: 'Amazon AFP' },
-  { id: 'bpo', label: 'BPO' },
+  { id: 'bpo', label: 'Operations & BPO' },
   { id: 'web', label: 'Web & Digital' },
 ];
 
@@ -155,22 +141,23 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
 
   return (
     <div className="font-sans text-slate-100 bg-[#000000]">
-      {/* HERO SECTION */}
-      <section className="relative bg-[#000000] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(255,119,0,0.08),transparent_65%)] pointer-events-none" />
-        <div className="max-w-7xl mx-auto text-center space-y-4 relative z-10">
-          <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
-            Complete Operations Suite
-          </p>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Comprehensive Operational <span className="text-[#ff7700]">Solutions</span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal">
-            Explore specialized backend support, fleet operations, and web solutions designed for Amazon DSPs, AFPs, and growing businesses.
-          </p>
+      {/* HEADER */}
+      <section className="bg-[#000000] text-white pt-16 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-6xl mx-auto space-y-5">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-bold text-[#ff7700] uppercase tracking-[0.2em]">
+              Services
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+              Focused Support for Every Part of Your <span className="text-[#ff7700]">Operation</span>
+            </h1>
+            <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+              Choose a single specialized function or build a coordinated team behind your business.
+            </p>
+          </div>
 
-          {/* Filter Tabs */}
-          <div className="pt-4 flex flex-wrap justify-center gap-2">
+          {/* Minimal Underline Filter Tabs */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3">
             {FILTER_TABS.map((tab) => {
               const isActive = activeFilter === tab.id;
               return (
@@ -178,10 +165,10 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer border ${
+                  className={`pb-2 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#ff7700] text-slate-950 border-[#ff7700] font-bold'
-                      : 'bg-white/5 text-slate-300 border-white/15 hover:bg-white/10 hover:text-white'
+                      ? 'text-[#ff7700] border-[#ff7700]'
+                      : 'text-slate-400 border-transparent hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -192,66 +179,36 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
         </div>
       </section>
 
-      {/* SERVICES GRID */}
+      {/* MINIMAL HAIRLINE SERVICE DIRECTORY */}
       <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-0 border-t border-white/10">
             {filteredServices.map((s) => {
               const Icon = s.icon;
               return (
-                <motion.div
+                <button
                   key={s.path}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="glass-panel p-6 sm:p-7 hover:border-[#ff7700]/50 transition-colors flex flex-col justify-between group"
+                  type="button"
+                  onClick={() => navigate(s.path)}
+                  className="group py-7 border-b border-white/10 flex items-start justify-between gap-5 text-left transition-colors cursor-pointer"
                 >
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-start gap-3">
-                      <div className="p-2.5 rounded-xl bg-white/5 text-[#ff7700] border border-white/10">
-                        <Icon className="w-5 h-5 accent-icon" />
-                      </div>
-                      <span className="text-[11px] font-bold text-[#ff7700] bg-[#ff7700]/10 px-2.5 py-1 rounded-md border border-[#ff7700]/30">
+                  <div className="flex items-start gap-4 min-w-0">
+                    <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-1" />
+                    <div className="space-y-1.5 min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                         {s.category}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <h2 className="text-xl font-bold text-white">{s.title}</h2>
-                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{s.desc}</p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      {s.points.map((pt) => (
-                        <div key={pt} className="flex items-center gap-1.5 text-xs text-slate-300 font-medium">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#ff7700] shrink-0 accent-icon" />
-                          <span>{pt}</span>
-                        </div>
-                      ))}
+                      </p>
+                      <h2 className="text-lg font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
+                        {s.title}
+                      </h2>
+                      <p className="text-sm text-slate-400 leading-relaxed max-w-md">
+                        {s.desc}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => navigate(s.path)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ff7700] hover:underline cursor-pointer"
-                    >
-                      <span>View Service Details</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={openBookDemo}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-xs transition-colors cursor-pointer"
-                    >
-                      <Calendar className="w-3.5 h-3.5 shrink-0" />
-                      <span>Book Call</span>
-                    </button>
-                  </div>
-                </motion.div>
+                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-2 transition-all duration-200 group-hover:translate-x-1" />
+                </button>
               );
             })}
           </div>
@@ -260,18 +217,18 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
 
       {/* CTA */}
       <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
-        <div className="max-w-3xl mx-auto space-y-4">
+        <div className="max-w-2xl mx-auto space-y-5">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Need a Custom <span className="gold-text italic font-serif">Operations Package?</span>
+            Not sure where to start?
           </h2>
-          <p className="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
-            We tailor every team to your fleet size, shift coverage, and software stack.
+          <p className="text-slate-400 text-sm sm:text-base">
+            Tell us what your team handles today and we will shape a practical plan around your workflow.
           </p>
-          <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-3">
+          <div className="pt-1 flex flex-col sm:flex-row justify-center items-center gap-3">
             <button
               type="button"
               onClick={openBookDemo}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Book a Discovery Call</span>
@@ -281,7 +238,7 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
               onClick={() => navigate('/gig-projects')}
               className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
             >
-              View Fixed-Scope Gig Projects
+              Fixed-Scope Gig Projects
             </button>
           </div>
         </div>
@@ -289,3 +246,4 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
     </div>
   );
 };
+

@@ -202,7 +202,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
 
             {/* Recruitment Email */}
             <div className="pt-1">
-              <EmailLink email="thewalgroups@gmail.com" label="Direct HR &amp; Careers Desk" />
+              <EmailLink email="thewalgroupinfo@gmail.com" label="Direct HR &amp; Careers Desk" />
             </div>
           </div>
 

@@ -43,20 +43,9 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
     message: ''
   });
 
-  // Intelligent Routing Logic
-  const getRoutedEmail = (subj: string): 'thewalgroupinfo@gmail.com' | 'thewalgroups@gmail.com' => {
-    switch (subj) {
-      case 'Careers Question':
-      case 'Partnership Opportunity':
-      case 'Media & Press':
-      case 'General Inquiry':
-        return 'thewalgroups@gmail.com';
-      case 'Sales Question':
-      case 'Support Request':
-      case 'Existing Client Support':
-      default:
-        return 'thewalgroupinfo@gmail.com';
-    }
+  // Unified Contact Routing
+  const getRoutedEmail = (_subj: string): 'thewalgroupinfo@gmail.com' => {
+    return 'thewalgroupinfo@gmail.com';
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -415,17 +404,9 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
                     <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
                       <div className="flex items-center gap-2.5">
                         <Mail className="w-4 h-4 text-[#ff6600]" />
-                        <span className="text-slate-300">General Operations:</span>
+                        <span className="text-slate-300">Email:</span>
                       </div>
                       <EmailLink email="thewalgroupinfo@gmail.com" />
-                    </div>
-
-                    <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
-                      <div className="flex items-center gap-2.5">
-                        <Mail className="w-4 h-4 text-[#ff6600]" />
-                        <span className="text-slate-300">Corporate &amp; Hiring:</span>
-                      </div>
-                      <EmailLink email="thewalgroups@gmail.com" />
                     </div>
 
                     <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
