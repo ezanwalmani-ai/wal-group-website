@@ -25,6 +25,7 @@ const DedicatedLanePage = lazy(() => import('./pages/DedicatedLanePage').then(m 
 const HrBpoPage = lazy(() => import('./pages/HrBpoPage').then(m => ({ default: m.HrBpoPage })));
 const VirtualAssistantsPage = lazy(() => import('./pages/VirtualAssistantsPage').then(m => ({ default: m.VirtualAssistantsPage })));
 const DigitalMarketingPage = lazy(() => import('./pages/DigitalMarketingPage').then(m => ({ default: m.DigitalMarketingPage })));
+const ProcurementOperationsPage = lazy(() => import('./pages/ProcurementOperationsPage').then(m => ({ default: m.ProcurementOperationsPage })));
 
 const GigProjectsPage = lazy(() => import('./pages/GigProjectsPage').then(m => ({ default: m.GigProjectsPage })));
 const SuccessStoriesPage = lazy(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
@@ -136,6 +137,9 @@ function AppContent() {
         case '/digital-marketing':
           title = 'Digital Marketing Operations | Wal Group';
           break;
+        case '/services/procurement-operations-support':
+          title = 'Procurement Operations Support | WAL GROUPS';
+          break;
         case '/gig-projects':
           title = 'Gig Projects for DSPs & Freight Fleets | Wal Group';
           break;
@@ -209,6 +213,8 @@ function AppContent() {
         return <VirtualAssistantsPage navigate={navigate} />;
       case '/digital-marketing':
         return <DigitalMarketingPage navigate={navigate} />;
+      case '/services/procurement-operations-support':
+        return <ProcurementOperationsPage navigate={navigate} />;
       case '/gig-projects':
         return <GigProjectsPage navigate={navigate} />;
       case '/success-stories':

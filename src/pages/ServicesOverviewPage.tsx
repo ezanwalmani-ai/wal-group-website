@@ -14,7 +14,8 @@ import {
   Globe,
   ArrowRight,
   CheckCircle2,
-  Calendar
+  Calendar,
+  ClipboardList
 } from 'lucide-react';
 
 interface ServicesOverviewPageProps {
@@ -123,6 +124,15 @@ const SERVICES: ServiceItem[] = [
     group: 'web',
     desc: 'Full-funnel digital marketing covering B2B SEO, paid search & social ads, email campaigns, and CRM automation.',
     points: ['B2B SEO', 'Paid Search & Social', 'CRM Automation', 'Outcome-Based ROI']
+  },
+  {
+    title: 'Procurement Operations Support',
+    path: '/services/procurement-operations-support',
+    icon: ClipboardList,
+    category: 'Business Operations Support',
+    group: 'bpo',
+    desc: 'Helping businesses manage purchasing activities, supplier coordination, purchase orders and procurement administration through reliable outsourced support.',
+    points: ['Purchase Orders', 'Supplier Sourcing', 'Vendor Management', 'Invoice Support']
   }
 ];
 

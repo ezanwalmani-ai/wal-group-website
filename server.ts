@@ -1783,6 +1783,7 @@ app.get('/sitemap.xml', (req, res) => {
     '/services/hr-bpo',
     '/services/virtual-assistants',
     '/services/digital-marketing',
+    '/services/procurement-operations-support',
     '/gig-projects',
     '/success-stories',
     '/careers',

@@ -155,7 +155,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl leading-relaxed font-normal">
-              Smart outsourcing, streamlined delivery services, and professional websites — engineered for Amazon DSPs, Amazon Freight Partners, and growing logistics fleets.
+              From daily operations to business growth, we bring the people, expertise and solutions to move your business forward.
             </p>
 
             {/* Primary CTA focused on Discovery Call Booking */}

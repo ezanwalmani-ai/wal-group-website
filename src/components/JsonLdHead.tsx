@@ -143,6 +143,14 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
               name: 'Website Design & Web Development',
               description: 'Custom React enterprise web application development, conversion optimization, and SEO.'
             }
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Procurement Operations Support',
+              description: 'Outsourced procurement support, purchase order management, supplier coordination, sourcing assistance and purchasing administration.'
+            }
           }
         ]
       }
@@ -151,7 +159,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
     // 3. Page-Specific WebPage or Service Schema
     let pageSpecificSchema: Record<string, any> | null = null;
 
-    if (currentPath.includes('dsp') || currentPath.includes('afp') || currentPath.includes('bpo') || currentPath.includes('virtual-assistants') || currentPath.includes('website-design') || currentPath.includes('marketing')) {
+    if (currentPath.includes('dsp') || currentPath.includes('afp') || currentPath.includes('bpo') || currentPath.includes('virtual-assistants') || currentPath.includes('website-design') || currentPath.includes('marketing') || currentPath.includes('procurement')) {
       pageSpecificSchema = {
         '@context': 'https://schema.org',
         '@type': 'Service',

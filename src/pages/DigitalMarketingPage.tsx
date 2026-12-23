@@ -1,5 +1,4 @@
 import React from 'react';
-import { IndustriesSlider } from '../components/IndustriesSlider';
 import { Globe, Search, Share2, Mail, Database, Target, Layers, ArrowRight } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
 import { useBooking } from '../context/BookingContext';
@@ -89,14 +88,6 @@ export const DigitalMarketingPage: React.FC<Props> = ({ navigate }) => {
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="space-y-6 pt-4">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Industries We Serve</h2>
-              <p className="text-sm text-slate-300">Explore how our marketing operations adapt across diverse industry verticals.</p>
-            </div>
-            <IndustriesSlider />
           </div>
         </div>
       </section>

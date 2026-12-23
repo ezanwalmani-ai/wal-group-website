@@ -19,7 +19,8 @@ import {
   Calendar,
   Sun,
   Moon,
-  ArrowRight
+  ArrowRight,
+  ClipboardList
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -62,6 +63,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
     { title: 'HR BPO Services', path: '/hr-bpo-services', icon: Users, desc: 'Payroll, benefits & compliance' },
     { title: 'Virtual Assistants', path: '/virtual-assistants', icon: Bot, desc: 'Dedicated remote back-office staff' },
     { title: 'Digital Marketing Ops', path: '/digital-marketing', icon: Globe, desc: 'SEO, ads & lead generation' },
+    { title: 'Procurement Operations Support', path: '/services/procurement-operations-support', icon: ClipboardList, desc: 'POs, sourcing & vendor admin' },
   ];
 
   const allServices = [...logisticsServices, ...growthServices];
