@@ -52,12 +52,12 @@ describe('WAL GROUPS Homepage Motion System Architecture', () => {
     expect(container.textContent).toContain('DSP Dispatch Support Services');
 
     // Proof & Workflow
-    expect(container.textContent).toContain('Operational Excellence');
-    expect(container.textContent).toContain('How We Transform Logistics Operations');
+    expect(container.textContent).toContain('From Operational Challenges to Scalable Logistics Operations.');
 
-    // Why Partner With Us
-    expect(container.textContent).toContain('Why Partner With Us');
-    expect(container.textContent).toContain('End-to-End Ownership');
+    // Why Partner With WAL GROUPS
+    expect(container.textContent).toContain('Why Partner With WAL GROUPS?');
+    expect(container.textContent).toContain('Everything Your Business Needs, Under One Partnership');
+    expect(container.textContent).toContain('More Than Outsourcing. A Partnership Built Around Your Growth.');
 
     // Focused Booking Call to Action
     expect(container.textContent).toContain('Ready to Streamline Your Backend Operations?');

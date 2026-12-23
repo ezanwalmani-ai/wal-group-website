@@ -1,37 +1,169 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
-import { 
-  AlertTriangle, 
-  Lightbulb, 
-  TrendingUp, 
-  Trophy, 
+import {
+  ScanSearch,
+  Cpu,
+  Activity,
+  TrendingUp,
   ArrowRight,
-  ShieldCheck,
-  CheckCircle2
+  ChevronRight,
 } from 'lucide-react';
-import { AnimatedIcon } from './AnimatedIcon';
 
-interface TimelineStep {
+interface WorkflowStep {
   number: string;
+  phase: string;
   title: string;
   icon: React.ElementType;
-  iconBg: string;
-  iconColor: string;
   description: string;
-  metrics: string;
+  label: string;
+  statement: string;
 }
 
+interface CompanyMetric {
+  id: string;
+  display: string;
+  target?: number;
+  suffix?: string;
+  label: string;
+}
+
+const WORKFLOW_STEPS: WorkflowStep[] = [
+  {
+    number: '01',
+    phase: 'IDENTIFY',
+    title: 'Identify Operational Gaps',
+    icon: ScanSearch,
+    description:
+      'Rising fleet overhead, driver shortages, compliance exposure, dispatch inefficiencies, and peak-season hiring pressure.',
+    label: 'The Challenge:',
+    statement: 'Growing operational costs and fragmented workflows.',
+  },
+  {
+    number: '02',
+    phase: 'OPTIMIZE',
+    title: 'Deploy AI & Specialized Teams',
+    icon: Cpu,
+    description:
+      'AI-powered voicebots, bilingual recruitment, 24/7 dispatch teams, bookkeeping, payroll, and dedicated back-office specialists.',
+    label: 'The Solution:',
+    statement: 'The right people, technology, and processes working together.',
+  },
+  {
+    number: '03',
+    phase: 'EXECUTE',
+    title: 'Manage Real-Time Operations',
+    icon: Activity,
+    description:
+      'Dispatch coordination, Amazon Relay support, Netradyne performance monitoring, timecard audits, payroll processing, and compliance tracking.',
+    label: 'The Outcome:',
+    statement: 'Better operational visibility, accountability, and execution.',
+  },
+  {
+    number: '04',
+    phase: 'SCALE',
+    title: 'Scale Without Operational Complexity',
+    icon: TrendingUp,
+    description:
+      'Expand fleet capacity, manage seasonal demand, streamline workflows, and support business growth without continuously expanding your in-house administrative team.',
+    label: 'The Result:',
+    statement: 'A leaner, more organized, growth-ready operation.',
+  },
+];
+
+const COMPANY_METRICS: CompanyMetric[] = [
+  {
+    id: 'support',
+    display: '24/7/365',
+    label: 'Operational Support',
+  },
+  {
+    id: 'team',
+    display: '50+',
+    target: 50,
+    suffix: '+',
+    label: 'Team Members',
+  },
+  {
+    id: 'clients',
+    display: '20+',
+    target: 20,
+    suffix: '+',
+    label: 'Clients Served',
+  },
+  {
+    id: 'experience',
+    display: '5+ Years',
+    target: 5,
+    suffix: '+ Years',
+    label: 'Operational Experience',
+  },
+];
+
+const AnimatedMetricValue: React.FC<{ metric: CompanyMetric; active: boolean }> = ({
+  metric,
+  active,
+}) => {
+  const [value, setValue] = useState<number>(metric.target ?? 0);
+
+  useEffect(() => {
+    if (metric.target === undefined) return;
+    if (!active) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setValue(metric.target);
+      return;
+    }
+
+    let rafId = 0;
+    let startTime: number | null = null;
+    const duration = 1200;
+    const target = metric.target;
+
+    const tick = (now: number) => {
+      if (startTime === null) startTime = now;
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(eased * target));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    setValue(0);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [active, metric.target]);
+
+  if (metric.target === undefined) {
+    return <span className="tabular-nums">{metric.display}</span>;
+  }
+
+  return (
+    <span className="tabular-nums">
+      {active ? value : metric.target}
+      {metric.suffix}
+    </span>
+  );
+};
+
 export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = ({ navigate }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const metricsRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [metricsInView, setMetricsInView] = useState(false);
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 0.7', 'end 0.3'],
+    target: sectionRef,
+    offset: ['start 0.75', 'center 0.35'],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 80, damping: 25 });
-  const pathLength = useTransform(smoothProgress, [0, 1], [0, 1]);
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 28 });
+  const trackScale = useTransform(smoothProgress, [0, 1], [0, 1]);
 
   useEffect(() => {
     const unsubscribe = smoothProgress.on('change', (latest) => {
@@ -43,146 +175,209 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
     return () => unsubscribe();
   }, [smoothProgress]);
 
-  const steps: TimelineStep[] = [
-    {
-      number: '01',
-      title: 'Operational Bottleneck',
-      icon: AlertTriangle,
-      iconBg: 'bg-red-500/10 border-red-500/30',
-      iconColor: 'text-red-400',
-      description: 'Peak-season hiring pressure, compliance risks, and rising fleet overhead.',
-      metrics: 'Overhead & Audit Risks',
-    },
-    {
-      number: '02',
-      title: 'AI Voicebots & Outsourcing',
-      icon: Lightbulb,
-      iconBg: 'bg-[#ff6600]/10 border-[#ff6600]/30',
-      iconColor: 'text-[#ff6600]',
-      description: 'Bilingual AI hiring, 24×7 Cortex dispatchers, and QBO payroll experts.',
-      metrics: '30–40% Lower Hiring Cost',
-    },
-    {
-      number: '03',
-      title: 'Real-Time Dispatch & Audits',
-      icon: TrendingUp,
-      iconBg: 'bg-blue-500/10 border-blue-500/30',
-      iconColor: 'text-blue-400',
-      description: 'Netradyne mitigation, timecard audits, and 100% on-time load dispatch.',
-      metrics: '50% Total Cost Savings',
-    },
-    {
-      number: '04',
-      title: 'Scalable Zero-Violation Growth',
-      icon: Trophy,
-      iconBg: 'bg-emerald-500/10 border-emerald-500/30',
-      iconColor: 'text-emerald-400',
-      description: 'Scale peak volume without internal headcount and hit top scorecards.',
-      metrics: 'Fantastic Plus Performance',
-    },
-  ];
+  useEffect(() => {
+    const node = metricsRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setMetricsInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMetricsInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section ref={containerRef} className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
-        
+    <section
+      ref={sectionRef}
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10 relative overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto space-y-12 sm:space-y-14 relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/5 border border-[#ff6600]/40 text-[11px] font-bold text-[#ff6600]"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#ff6600]" />
-            <span>5+ YEARS PROVEN WORKFLOW</span>
-          </motion.div>
-          
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            How We Transform <span className="gold-text italic font-serif">Logistics Operations</span>
-          </h2>
-          <p className="text-sm text-slate-400 font-normal">
-            24×7×365 backend execution from onboarding to peak-season scale.
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.35 }}
+          className="text-center max-w-3xl mx-auto space-y-4"
+        >
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff7700]">
+            5+ YEARS OF OPERATIONAL EXPERIENCE
           </p>
-        </div>
 
-        {/* Timeline Grid with Self-Drawing Pulse Connection Line */}
+          <h2
+            className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.12]"
+            style={{ textWrap: 'balance' }}
+          >
+            From Operational Challenges to{' '}
+            <span className="text-[#ff7700]">Scalable Logistics Operations.</span>
+          </h2>
+
+          <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
+            End-to-end logistics support, combining experienced teams, AI-powered workflows, and
+            real-time operational execution — 24/7/365.
+          </p>
+        </motion.div>
+
+        {/* Four-Step Connected Workflow */}
         <div className="relative">
-          
-          {/* Horizontal Desktop Connecting Line */}
-          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-[2px] bg-white/10 -translate-y-4 z-0">
+          {/* Desktop horizontal connecting track anchored along the step nodes */}
+          <div className="hidden lg:block absolute top-[22px] left-[calc(12.5%-4px)] right-[calc(12.5%-4px)] h-px bg-white/15 pointer-events-none">
             <motion.div
-              style={{ scaleX: pathLength }}
+              style={{ scaleX: trackScale }}
               className="h-full bg-[#ff7700] origin-left"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
-            {steps.map((step, index) => {
+          {/* Mobile / Tablet vertical connecting rail */}
+          <div
+            aria-hidden="true"
+            className="lg:hidden absolute top-6 bottom-6 left-[21px] w-px bg-white/15 pointer-events-none sm:hidden"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-4 relative z-10">
+            {WORKFLOW_STEPS.map((step, index) => {
               const Icon = step.icon;
               const isReached = activeStep >= index;
 
               return (
                 <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 14 }}
+                  key={step.number}
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '200px 0px 50px 0px' }}
-                  transition={{ duration: 0.3, delay: index * 0.06 }}
-                  className={`glass-panel p-4 sm:p-5 rounded-xl border transition-colors duration-200 relative flex flex-col justify-between cursor-default group ${
-                    isReached 
-                      ? 'border-[#ff7700]/50 bg-[#121217]' 
-                      : 'border-white/10 bg-[#0d0d10]'
-                  }`}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.35, delay: index * 0.08 }}
+                  className="relative flex flex-row sm:flex-col items-stretch gap-4 sm:gap-5 group"
                 >
-                  <div className="relative z-10">
-                    {/* Step Top Bar */}
-                    <div className="flex items-center justify-between mb-2.5 border-b border-white/10 pb-2">
-                      <span
-                        className={`text-xl font-black font-mono tracking-tighter transition-colors ${
-                          isReached ? 'text-[#ff7700]' : 'text-slate-500'
-                        }`}
-                      >
-                        {step.number}
-                      </span>
-                      
-                      <AnimatedIcon animation="rotate" className={`p-2 rounded-lg border ${step.iconBg} ${step.iconColor}`}>
-                        <Icon className="w-4 h-4" />
-                      </AnimatedIcon>
+                  {/* Step Node & Directional Connector */}
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-center lg:justify-start relative shrink-0 z-10">
+                    <div
+                      className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-300 bg-[#000000] shrink-0 ${
+                        isReached
+                          ? 'border-[#ff7700] text-[#ff7700]'
+                          : 'border-white/20 text-slate-400 group-hover:border-[#ff7700]/70 group-hover:text-[#ff7700]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 accent-icon" />
                     </div>
 
-                    <h3 className="text-sm sm:text-[15px] font-bold text-white group-hover:text-[#ff6600] transition-colors mb-1.5 leading-snug">
-                      {step.title}
-                    </h3>
-
-                    <p className="text-xs text-slate-400 leading-relaxed font-normal line-clamp-2">
-                      {step.description}
-                    </p>
+                    {/* Desktop directional chevron between step columns */}
+                    {index < WORKFLOW_STEPS.length - 1 && (
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-hover:text-[#ff7700] transition-colors pointer-events-none"
+                      />
+                    )}
                   </div>
 
-                  {/* Highlight Metric Badge */}
-                  <div className="relative z-10 mt-3.5 pt-2.5 border-t border-white/10 flex items-center gap-1.5 text-[11px] font-semibold text-[#ff6600]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span>{step.metrics}</span>
+                  {/* Step Card */}
+                  <div
+                    className={`service-card flex-1 rounded-2xl border p-5 sm:p-6 bg-[#0b0b0d] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
+                      isReached
+                        ? 'border-[#ff7700]/45 group-hover:border-[#ff7700]/70'
+                        : 'border-white/10 group-hover:border-[#ff7700]/55'
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase">
+                        <span className="font-mono tabular-nums text-[#ff7700]">
+                          STEP {step.number}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-600">
+                          —
+                        </span>
+                        <span className="text-slate-400">{step.phase}</span>
+                      </div>
+
+                      <h3 className="text-base sm:text-lg font-bold text-white leading-snug tracking-tight">
+                        {step.title}
+                      </h3>
+
+                      <p className="text-sm text-slate-400 leading-relaxed">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-white/10 text-xs leading-relaxed">
+                      <span className="font-semibold text-[#ff7700]">{step.label}</span>{' '}
+                      <span className="text-slate-300">{step.statement}</span>
+                    </div>
                   </div>
                 </motion.div>
               );
             })}
           </div>
-
         </div>
 
-        {/* CTA Link */}
-        <div className="text-center pt-1">
-          <button
-            onClick={() => navigate('/success-stories')}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#ff6600] hover:text-white transition-colors cursor-pointer"
+        {/* Company Metrics Strip */}
+        <motion.div
+          ref={metricsRef}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-2xl border border-white/10 bg-[#0b0b0d] stat-card grid grid-cols-2 lg:grid-cols-4 overflow-hidden"
+        >
+          {COMPANY_METRICS.map((metric, idx) => (
+            <div
+              key={metric.id}
+              className={`px-5 py-6 sm:px-7 sm:py-8 text-center flex flex-col items-center justify-center gap-1.5 ${
+                idx >= 2 ? 'border-t border-white/10 lg:border-t-0' : ''
+              } ${
+                idx % 2 === 1 ? 'border-l border-white/10' : idx === 2 ? 'lg:border-l border-white/10' : ''
+              }`}
+            >
+              <div className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white tracking-tight leading-none">
+                <AnimatedMetricValue metric={metric} active={metricsInView} />
+              </div>
+              <div className="text-xs sm:text-sm font-medium text-slate-400">
+                {metric.label}
+              </div>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Closing Statement */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.35 }}
+          className="text-center max-w-3xl mx-auto space-y-4 pt-2"
+        >
+          <h3
+            className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight"
+            style={{ textWrap: 'balance' }}
           >
-            <span>Explore Client Case Studies &amp; Success Stories</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+            You Focus on Growing Your Fleet.{' '}
+            <span className="text-[#ff7700]">We Handle the Operations Behind It.</span>
+          </h3>
 
+          <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
+            From dispatch and recruitment to payroll, compliance, and AI-powered automation, WAL
+            GROUPS helps trucking businesses build efficient, scalable operations.
+          </p>
+
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => navigate('/success-stories')}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#ff7700] hover:text-[#ff8f2e] transition-colors cursor-pointer group"
+            >
+              <span>Explore Client Case Studies &amp; Success Stories</span>
+              <ArrowRight className="w-4 h-4 accent-icon transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { StatsCounter } from '../components/StatsCounter';
 import { MotionSection } from '../components/MotionSection';
 import { AnimatedImage } from '../components/AnimatedImage';
 import { TimelineSection } from '../components/TimelineSection';
+import { WhyPartnerSection } from '../components/WhyPartnerSection';
 import {
   ArrowRight,
   Monitor,
@@ -13,10 +14,7 @@ import {
   Calculator,
   Users,
   Truck,
-  BarChart3,
   Calendar,
-  Shield,
-  Cpu,
   ClipboardList
 } from 'lucide-react';
 
@@ -196,92 +194,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
       {/* HOW IT WORKS TIMELINE */}
       <TimelineSection navigate={navigate} />
 
-      {/* WHY PARTNER WITH US */}
-      <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#ff7700]">
-                Your Operational Backbone
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                Why Partner <span className="gold-text italic font-serif">With Us</span>
-              </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-                We combine deep Amazon ecosystem fluency with structured workflows and AI automation under one coordinated team — acting as a direct extension of your leadership.
-              </p>
-
-              <div className="space-y-3 pt-1">
-                <div className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-3.5">
-                  <div className="p-2 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-0.5">
-                    <Shield className="w-4 h-4 accent-icon" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-white">End-to-End Ownership, Not Just Support</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      From recruitment and dispatch to payroll and compliance, we stay accountable for every SLA and outcome.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-3.5">
-                  <div className="p-2 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-0.5">
-                    <Cpu className="w-4 h-4 accent-icon" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-white">AI-Driven Efficiency with Human Oversight</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      Automate repetitive screening and timecard follow-ups while experienced specialists handle live escalations.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl glass-panel border-subtle flex items-start gap-3.5">
-                  <div className="p-2 rounded-lg bg-white/5 text-[#ff7700] border border-white/10 shrink-0 mt-0.5">
-                    <BarChart3 className="w-4 h-4 accent-icon" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-white">Measurable Cost &amp; Compliance Impact</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      Tracked against clear KPIs: lower cost per hire, fewer safety infractions, and 100% verified payroll.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <AnimatedImage
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c"
-                alt="Wal Group Operations Team Collaborating"
-                containerClassName="relative rounded-2xl overflow-hidden border border-white/10 shadow-lg"
-                className="w-full h-full object-cover opacity-85"
-                width={1200}
-                height={800}
-                sizes="(max-width: 1024px) 100vw, 600px"
-                entranceAnimation="scaleUp"
-                hoverEffect="none"
-                overlay={
-                  <>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
-                    <div className="image-caption-overlay absolute bottom-5 left-5 right-5 text-white space-y-1 z-10 pointer-events-none">
-                      <div className="text-xs font-bold text-[#ff7700] uppercase tracking-wider">
-                        Operational Excellence
-                      </div>
-                      <div className="text-base sm:text-lg font-bold text-white">
-                        24×7 Operations Command Center
-                      </div>
-                      <div className="text-xs text-slate-200">
-                        Dedicated specialists working alongside your leadership team.
-                      </div>
-                    </div>
-                  </>
-                }
-              />
-            </div>
-          </div>
-        </div>
-      </MotionSection>
+      {/* WHY PARTNER WITH WAL GROUPS */}
+      <WhyPartnerSection />
 
       {/* FINAL CALL TO ACTION BANNER */}
       <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-white text-center">
