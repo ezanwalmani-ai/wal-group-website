@@ -243,12 +243,16 @@ html.light main section:not(:first-of-type) .text-slate-600 {
 
 /* Keep white captions inside dark-overlay images readable */
 html.light main section:not(:first-of-type) .image-caption-overlay,
+html.light main section:not(:first-of-type) .image-caption-overlay h3,
+html.light main section:not(:first-of-type) .image-caption-overlay p,
+html.light main section:not(:first-of-type) .image-caption-overlay span,
 html.light main section:not(:first-of-type) .image-caption-overlay .text-white,
 html.light main section:not(:first-of-type) .image-caption-overlay div {
   color: #ffffff !important;
 }
 
-html.light main section:not(:first-of-type) .image-caption-overlay .text-slate-200 {
+html.light main section:not(:first-of-type) .image-caption-overlay .text-slate-200,
+html.light main section:not(:first-of-type) .image-caption-overlay .text-slate-300 {
   color: #e2e8f0 !important;
 }
 

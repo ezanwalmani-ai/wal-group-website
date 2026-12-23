@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { useBooking } from '../context/BookingContext';
 import { Motion1CinematicBackground } from '../components/Motion1CinematicBackground';
 import { EcosystemFluencySection } from '../components/EcosystemFluencySection';
@@ -15,11 +14,10 @@ import {
   Users,
   Truck,
   BarChart3,
-  MapPin,
   Calendar,
   Shield,
   Cpu,
-  Globe
+  ClipboardList
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -29,85 +27,46 @@ interface HomePageProps {
 interface CoreServiceItem {
   title: string;
   description: string;
-  cta: string;
   path: string;
   icon: React.ElementType;
-  imageBase?: string;
-  imageAlt?: string;
-  accent?: boolean;
 }
 
 const CORE_SERVICES: CoreServiceItem[] = [
   {
-    title: 'Website Design & Development',
-    description: 'Modern business websites, custom portals, and responsive SEO builds.',
-    cta: 'Explore Web Dev',
-    path: '/website-design-development',
-    icon: Monitor,
-    imageBase: '/images/services/web-design-dev',
-    imageAlt: 'Website Design & Development Background',
-  },
-  {
     title: 'DSP Dispatch Support Services',
-    description: '24×7 Amazon Cortex & Netradyne route tracking and DVIC alerts.',
-    cta: 'Explore DSP Dispatch',
+    description: '24×7 Amazon Cortex route monitoring and safety alerts.',
     path: '/dsp-dispatch-support',
     icon: Headphones,
-    imageBase: '/images/services/dsp-dispatch',
-    imageAlt: 'DSP Dispatch Support Background',
   },
   {
-    title: 'DSP Accounting & Payroll Services',
-    description: 'Certified QBO & ADP weekly payroll, invoice validation, and audits.',
-    cta: 'Explore Accounting',
+    title: 'DSP Accounting & Payroll',
+    description: 'Weekly payroll, invoice audits, and financial reporting.',
     path: '/dsp-accounting-payroll',
     icon: Calculator,
-    imageBase: '/images/services/dsp-accounting',
-    imageAlt: 'DSP Accounting & Payroll Background',
   },
   {
-    title: 'DSP HR & Recruitment Services',
-    description: 'SmartRecruiters automation & bilingual AI voicebot driver hiring.',
-    cta: 'Explore Recruitment',
-    path: '/dsp-hr-recruitment',
-    icon: Users,
-    imageBase: '/images/services/dsp-hr-recruitment',
-    imageAlt: 'DSP HR & Recruitment Background',
-  },
-  {
-    title: 'AFP Dispatch Support Services',
-    description: 'Amazon Relay load booking, shift oversight & live HOS monitoring.',
-    cta: 'Explore AFP Dispatch',
+    title: 'AFP Dispatch & Fleet Support',
+    description: 'Amazon Relay load booking, HOS tracking, and dispatch.',
     path: '/afp-dispatch-support',
     icon: Truck,
-    imageBase: '/images/services/afp-dispatch',
-    imageAlt: 'AFP Dispatch Support Background',
   },
   {
-    title: 'AFP Accounting & TMS Management',
-    description: 'Per-load profitability, IFTA filing & Alvys / AscendTMS books.',
-    cta: 'Explore AFP Accounting',
-    path: '/afp-accounting-tms',
-    icon: BarChart3,
-    imageBase: '/images/services/afp-accounting',
-    imageAlt: 'AFP Accounting & TMS Reconciliation Background',
+    title: 'HR & Recruitment',
+    description: 'Driver sourcing, onboarding, and everyday HR support.',
+    path: '/dsp-hr-recruitment',
+    icon: Users,
   },
   {
-    title: 'Dedicated Lane Services',
-    description: 'Complete 12-step POD lifecycle dispatch and BOL verification.',
-    cta: 'Explore Dedicated Lanes',
-    path: '/dedicated-lane-services',
-    icon: MapPin,
-    imageBase: '/images/services/dedicated-lanes',
-    imageAlt: 'Dedicated Lane POD Lifecycle Background',
+    title: 'Procurement Operations',
+    description: 'Purchase orders, supplier coordination, and vendor admin.',
+    path: '/services/procurement-operations-support',
+    icon: ClipboardList,
   },
   {
-    title: 'All BPO & Growth Services',
-    description: 'HR BPO, Virtual Assistants, Digital Marketing, and full service catalog.',
-    cta: 'View All Services',
-    path: '/services',
-    icon: Globe,
-    accent: true,
+    title: 'Website Design & Development',
+    description: 'Business websites, custom portals, and SEO-ready builds.',
+    path: '/website-design-development',
+    icon: Monitor,
   },
 ];
 
@@ -178,88 +137,53 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
       {/* PROVEN ECOSYSTEM FLUENCY — Continuous Right-to-Left Authentic Brand Logo Marquee */}
       <EcosystemFluencySection />
 
-      {/* CORE SERVICES GRID */}
-      <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Our Core <span className="gold-text italic font-serif">Services</span>
-            </h2>
-            <p className="text-sm text-slate-400 font-normal">
-              Specialized backend operations and web solutions for Amazon DSPs, AFPs, and fleets.
-            </p>
+      {/* CORE SERVICES */}
+      <MotionSection className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000]">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                Our Core <span className="text-[#ff7700]">Services</span>
+              </h2>
+              <p className="text-sm sm:text-base text-slate-400">
+                Dedicated teams for fleet operations, back-office support, and digital growth.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/services')}
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#ff7700] hover:text-[#ff8f2e] transition-colors cursor-pointer whitespace-nowrap shrink-0 group"
+            >
+              <span>View all services</span>
+              <ArrowRight className="w-4 h-4 accent-icon transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {CORE_SERVICES.map((service) => {
               const Icon = service.icon;
               return (
-                <motion.div
+                <button
                   key={service.path}
-                  whileHover={{ y: -2 }}
-                  transition={{ duration: 0.2 }}
+                  type="button"
                   onClick={() => navigate(service.path)}
-                  className={`service-card relative p-5 border transition-colors flex flex-col justify-between group cursor-pointer overflow-hidden rounded-xl ${
-                    service.accent
-                      ? 'bg-[#0f1624]/85 border-[#ff7700]/35 hover:border-[#ff7700]'
-                      : 'bg-[#0b101b]/85 border-white/10 hover:border-[#ff7700]/60'
-                  }`}
+                  className="service-card group p-6 rounded-2xl bg-[#0b0b0d] border border-white/10 hover:border-[#ff7700]/60 transition-colors flex items-start justify-between gap-4 text-left cursor-pointer"
                 >
-                  {service.imageBase && (
-                    <div className="service-card-bg absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-xl">
-                      <picture>
-                        <source
-                          srcSet={`${service.imageBase}-400.avif 400w, ${service.imageBase}-800.avif 800w`}
-                          type="image/avif"
-                          sizes="(max-width: 768px) 100vw, 320px"
-                        />
-                        <source
-                          srcSet={`${service.imageBase}-400.webp 400w, ${service.imageBase}-800.webp 800w`}
-                          type="image/webp"
-                          sizes="(max-width: 768px) 100vw, 320px"
-                        />
-                        <img
-                          src={`${service.imageBase}.jpg`}
-                          alt={service.imageAlt || ''}
-                          aria-hidden="true"
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          decoding="async"
-                          width={800}
-                          height={600}
-                          className="w-full h-full object-cover object-center opacity-15 group-hover:opacity-25 transition-opacity duration-300"
-                        />
-                      </picture>
-                      <div className="service-card-overlay absolute inset-0 bg-gradient-to-b from-[#080d17]/75 via-[#05080f]/82 to-[#020408]/92" />
-                    </div>
-                  )}
-
-                  <div className="relative z-10 space-y-2.5">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-[#ff7700] flex items-center justify-center">
-                        <Icon className="w-4 h-4 accent-icon" />
-                      </div>
-                      <h3 className="text-sm sm:text-[15px] font-bold text-white leading-snug">
+                  <div className="flex items-start gap-4 min-w-0">
+                    <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-0.5" />
+                    <div className="space-y-1.5 min-w-0">
+                      <h3 className="text-base font-bold text-white leading-snug">
                         {service.title}
                       </h3>
+                      <p className="text-sm text-slate-400 leading-relaxed">
+                        {service.description}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                      {service.description}
-                    </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(service.path);
-                    }}
-                    className="relative z-10 mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#ff7700] cursor-pointer"
-                  >
-                    <span>{service.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </motion.div>
+                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-1 transition-all duration-200 group-hover:translate-x-1" />
+                </button>
               );
             })}
           </div>
