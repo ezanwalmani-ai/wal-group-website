@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { useBooking } from '../context/BookingContext';
 import { Motion1CinematicBackground } from '../components/Motion1CinematicBackground';
+import { EcosystemFluencySection } from '../components/EcosystemFluencySection';
 import { StatsCounter } from '../components/StatsCounter';
 import { MotionSection } from '../components/MotionSection';
 import { AnimatedImage } from '../components/AnimatedImage';
@@ -110,14 +111,6 @@ const CORE_SERVICES: CoreServiceItem[] = [
   },
 ];
 
-const ECOSYSTEM_BADGES = [
-  'Amazon Cortex',
-  'Netradyne',
-  'SmartRecruiters',
-  'Amazon Relay',
-  'QuickBooks & ADP',
-];
-
 export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
   const { openBookDemo } = useBooking();
 
@@ -178,24 +171,12 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             </div>
-
-            {/* Single-line ecosystem fluency strip */}
-            <div className="pt-6 border-t border-white/10 flex flex-wrap lg:flex-nowrap items-center gap-2 text-[11px] xl:text-xs text-slate-400">
-              <span className="font-bold text-[#ff7700] uppercase tracking-wider whitespace-nowrap shrink-0">
-                PROVEN ECOSYSTEM FLUENCY:
-              </span>
-              {ECOSYSTEM_BADGES.map((badge) => (
-                <span
-                  key={badge}
-                  className="bg-white/5 px-2.5 py-1 rounded-md border border-white/10 whitespace-nowrap"
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </section>
+
+      {/* PROVEN ECOSYSTEM FLUENCY — Continuous Right-to-Left Authentic Brand Logo Marquee */}
+      <EcosystemFluencySection />
 
       {/* CORE SERVICES GRID */}
       <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">

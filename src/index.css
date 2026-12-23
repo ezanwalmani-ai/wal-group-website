@@ -501,6 +501,31 @@ html.light main section:not(:first-of-type) .service-card:hover .accent-icon {
   mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
 }
 
+@keyframes ecosystem-marquee-left {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-ecosystem-marquee-left {
+  animation: ecosystem-marquee-left 48s linear infinite;
+  will-change: transform;
+}
+
+.ecosystem-marquee-viewport:hover .animate-ecosystem-marquee-left {
+  animation-play-state: paused;
+}
+
+@media (max-width: 640px) {
+  .animate-ecosystem-marquee-left {
+    animation-duration: 36s;
+  }
+}
+
+.ecosystem-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
