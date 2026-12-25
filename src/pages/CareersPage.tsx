@@ -66,11 +66,6 @@ const OPEN_ROLES = [
     team: 'Web Engineering',
     mode: 'Remote / Hybrid',
   },
-  {
-    role: 'Virtual Assistant',
-    team: 'Executive Support',
-    mode: 'Remote · Full-time',
-  },
 ];
 
 export const CareersPage: React.FC<Props> = ({ navigate }) => {
@@ -534,7 +529,6 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                           Digital Marketing Specialist
                         </option>
                         <option value="Website Developer">Website Developer</option>
-                        <option value="Virtual Assistant">Virtual Assistant</option>
                         <option value="Team Lead">Operations Team Lead</option>
                         <option value="Operations Manager">Operations Manager</option>
                       </select>

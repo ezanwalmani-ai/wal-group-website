@@ -12,10 +12,7 @@ import {
   Calculator,
   Users,
   Truck,
-  MapPin,
   Globe,
-  BarChart3,
-  Bot,
   Calendar,
   Sun,
   Moon,
@@ -54,14 +51,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
     { title: 'DSP Accounting & Payroll', path: '/dsp-accounting-payroll', icon: Calculator, desc: 'Weekly payroll & scorecard audits' },
     { title: 'DSP HR & Recruitment', path: '/dsp-hr-recruitment', icon: Users, desc: 'Driver hiring & AI screening' },
     { title: 'AFP Dispatch Support', path: '/afp-dispatch-support', icon: Truck, desc: 'Amazon Relay & HOS oversight' },
-    { title: 'AFP Accounting & TMS', path: '/afp-accounting-tms', icon: BarChart3, desc: 'Per-load P&L & IFTA filing' },
-    { title: 'Dedicated Lane Services', path: '/dedicated-lane-services', icon: MapPin, desc: '12-step POD lifecycle management' },
   ];
 
   const growthServices = [
     { title: 'Website Design & Development', path: '/website-design-development', icon: Monitor, desc: 'Fast websites & custom portals' },
-    { title: 'HR BPO Services', path: '/hr-bpo-services', icon: Users, desc: 'Payroll, benefits & compliance' },
-    { title: 'Virtual Assistants', path: '/virtual-assistants', icon: Bot, desc: 'Dedicated remote back-office staff' },
     { title: 'Digital Marketing Ops', path: '/digital-marketing', icon: Globe, desc: 'SEO, ads & lead generation' },
     { title: 'Procurement Operations Support', path: '/services/procurement-operations-support', icon: ClipboardList, desc: 'POs, sourcing & vendor admin' },
   ];
@@ -77,9 +70,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
       currentPath.startsWith('/services') ||
       currentPath.includes('/dsp-') ||
       currentPath.includes('/afp-') ||
-      currentPath === '/dedicated-lane-services' ||
-      currentPath.includes('/hr-bpo') ||
-      currentPath.includes('/virtual-assistants') ||
       currentPath === '/digital-marketing' ||
       currentPath === '/website-design-development' ||
       currentPath === '/gig-projects'
@@ -179,11 +169,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                         })}
                       </div>
 
-                      {/* Web, BPO & Growth Group */}
+                      {/* Web, Operations & Growth Group */}
                       <div className="flex flex-col justify-between space-y-3">
                         <div className="space-y-1">
                           <div className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#ff7700] border-b border-white/10">
-                            Web, BPO &amp; Growth
+                            Web, Operations &amp; Growth
                           </div>
                           {growthServices.map((item) => {
                             const Icon = item.icon;

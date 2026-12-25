@@ -73,12 +73,6 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
       icon: Truck 
     },
     { 
-      id: 'Dedicated Lane Freight & Logistics', 
-      label: 'Dedicated Lane Freight', 
-      desc: 'Over-the-road dispatch & carrier ops', 
-      icon: Briefcase 
-    },
-    { 
       id: 'Towing & Specialty Fleet Services', 
       label: 'Specialty Fleets & Towing', 
       desc: 'Roadside dispatch, emergency & tow fleets', 

@@ -7,15 +7,15 @@ export interface NavTabItem {
   label: string;
   path: string;
   hasDropdown?: boolean;
-  dropdownType?: 'services' | 'dsp' | 'afp' | 'bpo';
+  dropdownType?: 'services' | 'dsp' | 'afp';
 }
 
 export interface AnimatedTabsHoverProps {
   currentPath?: string;
   navigate?: (path: string) => void;
   className?: string;
-  onDropdownHover?: (type: 'services' | 'dsp' | 'afp' | 'bpo' | null) => void;
-  activeDropdown?: 'services' | 'dsp' | 'afp' | 'bpo' | null;
+  onDropdownHover?: (type: 'services' | 'dsp' | 'afp' | null) => void;
+  activeDropdown?: 'services' | 'dsp' | 'afp' | null;
 }
 
 export const WAL_NAV_TABS: NavTabItem[] = [
@@ -24,7 +24,6 @@ export const WAL_NAV_TABS: NavTabItem[] = [
   { id: 'services', label: 'Services', path: '/services', hasDropdown: true, dropdownType: 'services' },
   { id: 'dsp', label: 'DSP Solutions', path: '/dsp-dispatch-support', hasDropdown: true, dropdownType: 'dsp' },
   { id: 'afp', label: 'AFP Solutions', path: '/afp-dispatch-support', hasDropdown: true, dropdownType: 'afp' },
-  { id: 'bpo', label: 'BPO Services', path: '/hr-bpo-services', hasDropdown: true, dropdownType: 'bpo' },
   { id: 'webdev', label: 'Website Development', path: '/website-design-development' },
   { id: 'contact', label: 'Contact', path: '/contact' },
 ];
@@ -52,20 +51,12 @@ export function AnimatedTabsHover({
       return 'dsp';
     }
 
-    // AFP / Dedicated Lane paths
+    // AFP paths
     if (
-      (currentPath.includes('/afp-') || currentPath === '/dedicated-lane-services') && 
+      currentPath.includes('/afp-') && 
       currentPath !== '/services'
     ) {
       return 'afp';
-    }
-
-    // BPO / VA paths
-    if (
-      (currentPath.includes('/hr-bpo') || currentPath.includes('/virtual-assistants')) && 
-      currentPath !== '/services'
-    ) {
-      return 'bpo';
     }
 
     // Services overview or other service pages

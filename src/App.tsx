@@ -11,36 +11,99 @@ import { JsonLdHead } from './components/JsonLdHead';
 import { SmoothScrollProvider, useSmoothScroll } from './components/SmoothScrollProvider';
 import { MOTION_EASE } from './components/RevealMask';
 
-const BookDemoModal = lazy(() => import('./components/BookDemoModal').then(m => ({ default: m.BookDemoModal })));
+import { HomePage } from './pages/HomePage';
 
-// Code-split pages for instant initial bundle loading
-const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
-const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
-const ServicesOverviewPage = lazy(() => import('./pages/ServicesOverviewPage').then(m => ({ default: m.ServicesOverviewPage })));
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    try {
+      return await factory();
+    } catch (err) {
+      // One automatic retry handles transient dev-server restarts / stale chunks
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      return await factory();
+    }
+  });
+}
 
-const WebsiteDesignPage = lazy(() => import('./pages/WebsiteDesignPage').then(m => ({ default: m.WebsiteDesignPage })));
-const DspDispatchPage = lazy(() => import('./pages/DspDispatchPage').then(m => ({ default: m.DspDispatchPage })));
-const DspAccountingPage = lazy(() => import('./pages/DspAccountingPage').then(m => ({ default: m.DspAccountingPage })));
-const DspHrPage = lazy(() => import('./pages/DspHrPage').then(m => ({ default: m.DspHrPage })));
-const AfpDispatchPage = lazy(() => import('./pages/AfpDispatchPage').then(m => ({ default: m.AfpDispatchPage })));
-const AfpAccountingPage = lazy(() => import('./pages/AfpAccountingPage').then(m => ({ default: m.AfpAccountingPage })));
-const DedicatedLanePage = lazy(() => import('./pages/DedicatedLanePage').then(m => ({ default: m.DedicatedLanePage })));
-const HrBpoPage = lazy(() => import('./pages/HrBpoPage').then(m => ({ default: m.HrBpoPage })));
-const VirtualAssistantsPage = lazy(() => import('./pages/VirtualAssistantsPage').then(m => ({ default: m.VirtualAssistantsPage })));
-const DigitalMarketingPage = lazy(() => import('./pages/DigitalMarketingPage').then(m => ({ default: m.DigitalMarketingPage })));
-const ProcurementOperationsPage = lazy(() => import('./pages/ProcurementOperationsPage').then(m => ({ default: m.ProcurementOperationsPage })));
+class RouteErrorBoundary extends React.Component<
+  { children: React.ReactNode; resetKey: string },
+  { hasError: boolean }
+> {
+  declare props: { children: React.ReactNode; resetKey: string };
+  declare state: { hasError: boolean };
+  declare setState: (state: Partial<{ hasError: boolean }>) => void;
 
-const GigProjectsPage = lazy(() => import('./pages/GigProjectsPage').then(m => ({ default: m.GigProjectsPage })));
-const SuccessStoriesPage = lazy(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
-const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
-const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
-const RaiseTicketPage = lazy(() => import('./pages/RaiseTicketPage').then(m => ({ default: m.RaiseTicketPage })));
-const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
-const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+  constructor(props: { children: React.ReactNode; resetKey: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center p-8 text-center">
+          <div className="max-w-md space-y-4">
+            <p className="uppercase font-mono text-[10px] tracking-[0.28em] text-[#ff7700]">
+              Connection Interrupted
+            </p>
+            <h2 className="text-2xl font-light text-white">
+              This page couldn&apos;t finish loading.
+            </h2>
+            <p className="text-sm text-slate-400">
+              A recent update may have refreshed the app. Reload to continue.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-medium text-sm px-6 py-3 rounded-xl transition-colors cursor-pointer"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const BookDemoModal = lazyWithRetry(() => import('./components/BookDemoModal').then(m => ({ default: m.BookDemoModal })));
+
+// Code-split secondary pages for fast initial bundle loading
+const AboutPage = lazyWithRetry(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const ServicesOverviewPage = lazyWithRetry(() => import('./pages/ServicesOverviewPage').then(m => ({ default: m.ServicesOverviewPage })));
+
+const WebsiteDesignPage = lazyWithRetry(() => import('./pages/WebsiteDesignPage').then(m => ({ default: m.WebsiteDesignPage })));
+const DspDispatchPage = lazyWithRetry(() => import('./pages/DspDispatchPage').then(m => ({ default: m.DspDispatchPage })));
+const DspAccountingPage = lazyWithRetry(() => import('./pages/DspAccountingPage').then(m => ({ default: m.DspAccountingPage })));
+const DspHrPage = lazyWithRetry(() => import('./pages/DspHrPage').then(m => ({ default: m.DspHrPage })));
+const AfpDispatchPage = lazyWithRetry(() => import('./pages/AfpDispatchPage').then(m => ({ default: m.AfpDispatchPage })));
+const DigitalMarketingPage = lazyWithRetry(() => import('./pages/DigitalMarketingPage').then(m => ({ default: m.DigitalMarketingPage })));
+const ProcurementOperationsPage = lazyWithRetry(() => import('./pages/ProcurementOperationsPage').then(m => ({ default: m.ProcurementOperationsPage })));
+
+const GigProjectsPage = lazyWithRetry(() => import('./pages/GigProjectsPage').then(m => ({ default: m.GigProjectsPage })));
+const SuccessStoriesPage = lazyWithRetry(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
+const CareersPage = lazyWithRetry(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const RaiseTicketPage = lazyWithRetry(() => import('./pages/RaiseTicketPage').then(m => ({ default: m.RaiseTicketPage })));
+const TermsPage = lazyWithRetry(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
+const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 
 // Admin Pages
-const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
+const AdminLoginPage = lazyWithRetry(() => import('./pages/admin/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
+const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
 
 
 const PageFallback = () => (
@@ -109,7 +172,7 @@ function AppContent() {
           title = 'About Us | Wal Group - Relationships First. Business Follows.';
           break;
         case '/services':
-          title = 'Services Overview | Wal Group Logistics & BPO Solutions';
+          title = 'Services Overview | Wal Group Operations & Digital Solutions';
           break;
         case '/website-design-development':
           title = 'Website Design & Development | WAL GROUPS';
@@ -125,19 +188,6 @@ function AppContent() {
           break;
         case '/afp-dispatch-support':
           title = 'Amazon AFP Freight Dispatch Support | Wal Group';
-          break;
-        case '/afp-accounting-tms':
-          title = 'AFP Accounting & TMS Management | Wal Group';
-          break;
-        case '/dedicated-lane-services':
-          title = 'Dedicated Lane Services & 12-Step POD | Wal Group';
-          break;
-        case '/hr-bpo-services':
-        case '/bpo-services':
-          title = 'HR BPO Outsourcing Services | Wal Group';
-          break;
-        case '/virtual-assistants':
-          title = 'Dedicated Remote Virtual Assistants | Wal Group';
           break;
         case '/digital-marketing':
           title = 'Digital Marketing Operations | Wal Group';
@@ -207,15 +257,6 @@ function AppContent() {
         return <DspHrPage navigate={navigate} />;
       case '/afp-dispatch-support':
         return <AfpDispatchPage navigate={navigate} />;
-      case '/afp-accounting-tms':
-        return <AfpAccountingPage navigate={navigate} />;
-      case '/dedicated-lane-services':
-        return <DedicatedLanePage navigate={navigate} />;
-      case '/hr-bpo-services':
-      case '/bpo-services':
-        return <HrBpoPage navigate={navigate} />;
-      case '/virtual-assistants':
-        return <VirtualAssistantsPage navigate={navigate} />;
       case '/digital-marketing':
         return <DigitalMarketingPage navigate={navigate} />;
       case '/services/procurement-operations-support':
@@ -259,9 +300,11 @@ function AppContent() {
             transition={{ duration: 0.34, ease: MOTION_EASE }}
             onAnimationComplete={() => resize()}
           >
-            <Suspense fallback={<PageFallback />}>
-              {renderPage()}
-            </Suspense>
+            <RouteErrorBoundary resetKey={currentPath}>
+              <Suspense fallback={<PageFallback />}>
+                {renderPage()}
+              </Suspense>
+            </RouteErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>

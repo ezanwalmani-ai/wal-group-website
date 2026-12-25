@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'motion/react';
 import { useBooking } from '../context/BookingContext';
-import { Motion1CinematicBackground } from '../components/Motion1CinematicBackground';
+import { SpaceGlobeHero } from '../components/SpaceGlobeHero';
 import { EcosystemFluencySection } from '../components/EcosystemFluencySection';
 import { TimelineSection } from '../components/TimelineSection';
 import { WhyPartnerSection } from '../components/WhyPartnerSection';
@@ -10,8 +10,8 @@ import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollKineticBand } from '../components/ScrollKineticBand';
 import { BaselineRow, BaselineSegment } from '../components/BaselineText';
 import { LineSyncGroup, LineSyncItem } from '../components/LineSyncGrid';
-import homeHeroBg from '../assets/images/home_hero_ops_backdrop_1798041571245.jpg';
 import {
+  ArrowDown,
   ArrowRight,
   Monitor,
   Headphones,
@@ -75,6 +75,7 @@ const CORE_SERVICES: CoreServiceItem[] = [
 
 export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
   const { openBookDemo } = useBooking();
+  const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
@@ -84,10 +85,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
   });
   const smoothHeroScroll = useSpring(heroScroll, { stiffness: 120, damping: 28, mass: 0.35 });
 
-  const heroImageY = useTransform(smoothHeroScroll, [0, 1], ['0%', '16%']);
-  const heroImageScale = useTransform(smoothHeroScroll, [0, 1], [1, 1.09]);
-  const heroTextY = useTransform(smoothHeroScroll, [0, 1], ['0%', '-12%']);
-  const heroTextOpacity = useTransform(smoothHeroScroll, [0, 0.85], [1, 0.4]);
+  const heroTextY = useTransform(smoothHeroScroll, [0, 1], ['0%', '-10%']);
+  const heroTextOpacity = useTransform(smoothHeroScroll, [0, 0.85], [1, 0.35]);
 
   const { scrollYProgress: ctaScroll } = useScroll({
     target: ctaRef,
@@ -98,49 +97,51 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
   const ctaIconRotate = useTransform(smoothCtaScroll, [0, 1], [-16, 0]);
   const ctaIconY = useTransform(smoothCtaScroll, [0, 1], [32, 0]);
 
+  const handleScrollDown = () => {
+    const nextSection = heroRef.current?.nextElementSibling as HTMLElement | null;
+    if (nextSection) {
+      nextSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div className="font-sans text-slate-100 bg-[#000000]">
-      {/* HERO SECTION */}
+      {/* HERO SECTION — Generative 3D Fibonacci Dot-Sphere & Orbital System */}
       <section
         ref={heroRef}
-        className="dark-surface-hero relative min-h-[82vh] flex items-center justify-center bg-[#000000] text-white overflow-hidden py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10"
+        className="dark-surface-hero relative min-h-[88vh] flex flex-col justify-between bg-[#000000] text-white overflow-hidden pt-20 sm:pt-28 pb-10 px-4 sm:px-6 lg:px-8 border-b border-white/10"
       >
-        <motion.div
-          style={{ y: heroImageY, scale: heroImageScale }}
-          className="absolute inset-0 z-0 will-change-transform"
-        >
-          <img
-            src={homeHeroBg}
-            alt="WAL GROUPS Operations Center at dusk"
-            className="w-full h-full object-cover object-center opacity-55"
-            width={1920}
-            height={1080}
-            fetchPriority="high"
-            decoding="async"
+        {/* Retina-sharp right-side 220-node 3D dot-sphere, starfield, rings & satellites */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
+          <SpaceGlobeHero scrollMotionValue={prefersReduced ? undefined : smoothHeroScroll} />
+          {/* Gentle vertical scrim on mobile only so upper copy stays razor sharp above the lower sphere */}
+          <div
+            aria-hidden="true"
+            className="md:hidden absolute inset-0 bg-gradient-to-b from-[#000000]/75 via-[#000000]/40 to-transparent"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/95 via-[#000000]/75 to-[#000000]/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#000000]/70 via-transparent to-[#000000]/40" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(255,119,0,0.08),transparent_65%)] pointer-events-none" />
-          <Motion1CinematicBackground />
-        </motion.div>
+        </div>
 
+        {/* Hero Narrative — left-aligned on clean dark space opposite the right-side dot-sphere */}
         <motion.div
-          style={{ y: heroTextY, opacity: heroTextOpacity }}
-          className="relative z-10 max-w-7xl mx-auto w-full will-change-transform"
+          style={prefersReduced ? undefined : { y: heroTextY, opacity: heroTextOpacity }}
+          className="relative z-10 max-w-7xl mx-auto w-full my-auto py-8 sm:py-12 will-change-transform"
         >
-          <div className="max-w-5xl space-y-6 text-left">
+          <div className="max-w-lg md:max-w-[430px] lg:max-w-[520px] xl:max-w-[580px] space-y-6 text-left">
             <RevealMask as="div" immediate delay={0.04} duration={0.6}>
-              <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
+              <p className="uppercase text-[#ff6a00]">
                 Backend Operations &amp; Outsourcing
               </p>
             </RevealMask>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
-              <RevealMask immediate delay={0.12} duration={0.75}>
+            <h1
+              className="text-white !text-[clamp(1.95rem,3.6vw,3.55rem)] !leading-[1.06] tracking-[-0.03em]"
+              style={{ textWrap: 'balance' }}
+            >
+              <RevealMask immediate delay={0.12} duration={0.75} className="block">
                 We Run the Backend.
               </RevealMask>{' '}
-              <RevealMask immediate delay={0.26} duration={0.78}>
-                <span className="text-[#ff7700]">So You Can Run the Business.</span>
+              <RevealMask immediate delay={0.26} duration={0.78} className="block mt-1">
+                <span className="text-[#ff6a00]">So You Can Run the Business.</span>
               </RevealMask>
             </h1>
 
@@ -148,7 +149,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.36, ease: MOTION_EASE }}
-              className="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl leading-relaxed font-normal"
+              className="text-slate-300 max-w-md leading-relaxed"
             >
               From daily operations to business growth, we bring the people, expertise and solutions to move your business forward.
             </motion.p>
@@ -158,7 +159,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.46, ease: MOTION_EASE }}
-              className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4"
+              className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3.5 sm:gap-4"
             >
               <motion.button
                 type="button"
@@ -166,9 +167,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 onClick={openBookDemo}
-                className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-base px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+                className="bg-[#ff6a00] hover:bg-[#ff7d1f] text-slate-950 font-medium text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-5 h-5 shrink-0" />
+                <Calendar className="w-4 h-4 shrink-0" />
                 <span>Schedule a Meeting</span>
               </motion.button>
 
@@ -178,7 +179,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 onClick={() => navigate('/services')}
-                className="hero-secondary-btn bg-white/5 hover:bg-white/10 text-white font-semibold text-base px-7 py-3.5 rounded-xl border border-white/25 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="hero-secondary-btn bg-black/50 backdrop-blur-xs hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Solutions</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -186,6 +187,31 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             </motion.div>
           </div>
         </motion.div>
+
+        {/* Quiet bottom scroll cue */}
+        <div className="relative z-10 max-w-7xl mx-auto w-full flex items-center justify-between pt-6">
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            className="group inline-flex items-center gap-3 text-slate-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#ff6a00] rounded-sm py-1"
+            aria-label="Scroll to explore WAL GROUPS"
+          >
+            <span className="font-mono text-[9px] uppercase tracking-[0.26em] whitespace-nowrap">
+              Scroll
+            </span>
+            <motion.span
+              animate={prefersReduced ? undefined : { y: [0, 4, 0] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="inline-flex items-center text-[#ff6a00]"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </motion.span>
+          </button>
+
+          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.26em] text-slate-400">
+            Logistics · Operations · Digital
+          </span>
+        </div>
       </section>
 
       {/* PROVEN ECOSYSTEM FLUENCY — Continuous Right-to-Left Authentic Brand Logo Marquee */}

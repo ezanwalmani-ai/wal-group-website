@@ -47,6 +47,6 @@ describe('Animated Tabs Hover & Navigation Integration', () => {
     expect(servicesTab?.hasDropdown).toBe(true);
     expect(dspTab?.hasDropdown).toBe(true);
     expect(afpTab?.hasDropdown).toBe(true);
-    expect(bpoTab?.hasDropdown).toBe(true);
+    expect(bpoTab).toBeUndefined();
   });
 });

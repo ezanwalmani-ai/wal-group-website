@@ -28,16 +28,6 @@ const services = [
     name: 'afp-dispatch',
     url: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80',
     desc: 'AFP Dispatch - Semi truck freight hauler on highway'
-  },
-  {
-    name: 'afp-accounting',
-    url: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1000&q=80',
-    desc: 'AFP Accounting & TMS - Freight load profitability analytics'
-  },
-  {
-    name: 'dedicated-lanes',
-    url: 'https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=1000&q=80',
-    desc: 'Dedicated Lanes - Interstate highway transport lane'
   }
 ];
 

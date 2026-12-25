@@ -24,7 +24,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
       logo: `${origin}/logo.png`,
       email: 'thewalgroupinfo@gmail.com',
       telephone: '+91 9481078663',
-      description: 'Wal Group is a premier business operations and outsourcing company providing 24/7 dispatching, Amazon DSP & AFP support, BPO virtual assistants, and web development services globally.',
+      description: 'Wal Group is a premier business operations and outsourcing company providing 24/7 dispatching, Amazon DSP & AFP support, procurement, digital marketing, and web development services globally.',
       address: {
         '@type': 'PostalAddress',
         streetAddress: '55, 100 Feet Road, Indiranagar',
@@ -109,7 +109,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
             itemOffered: {
               '@type': 'Service',
               name: 'Amazon Freight Partner (AFP) Support',
-              description: 'Relay portal dispatching, 12-step POD management, dedicated lane optimization, 24/7 HOS monitoring.'
+              description: 'Relay portal dispatching, load monitoring, and transportation coordination.'
             }
           },
           {
@@ -126,14 +126,6 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
               '@type': 'Service',
               name: 'AI Driver Recruitment & HR Onboarding',
               description: 'High-volume driver recruitment, background screening, candidate funnel management.'
-            }
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'BPO & Dedicated Virtual Assistants',
-              description: '24/7 remote administrative support, customer care, data entry, and back-office operations.'
             }
           },
           {
@@ -159,7 +151,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
     // 3. Page-Specific WebPage or Service Schema
     let pageSpecificSchema: Record<string, any> | null = null;
 
-    if (currentPath.includes('dsp') || currentPath.includes('afp') || currentPath.includes('bpo') || currentPath.includes('virtual-assistants') || currentPath.includes('website-design') || currentPath.includes('marketing') || currentPath.includes('procurement')) {
+    if (currentPath.includes('dsp') || currentPath.includes('afp') || currentPath.includes('website-design') || currentPath.includes('marketing') || currentPath.includes('procurement')) {
       pageSpecificSchema = {
         '@context': 'https://schema.org',
         '@type': 'Service',
@@ -172,7 +164,7 @@ export const JsonLdHead: React.FC<JsonLdHeadProps> = ({ currentPath }) => {
           url: origin
         },
         areaServed: 'Worldwide',
-        serviceType: currentPath.includes('dsp') ? 'Amazon DSP Support' : currentPath.includes('afp') ? 'Amazon Freight Partner Support' : 'BPO & Web Services'
+        serviceType: currentPath.includes('dsp') ? 'Amazon DSP Support' : currentPath.includes('afp') ? 'Amazon Freight Partner Support' : 'Operations & Web Services'
       };
     } else {
       pageSpecificSchema = {

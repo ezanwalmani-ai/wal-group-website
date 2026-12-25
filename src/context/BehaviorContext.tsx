@@ -376,8 +376,8 @@ export const BehaviorProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (lastPageVisited.includes('/services/dsp-accounting') || servicesViewed.includes('DSP Accounting & Payroll')) {
       return "I see you're viewing our Amazon DSP Accounting & Payroll service. We specialize in 14-day Amazon scorecard reconciliations and automated driver payroll. What fleet size are you managing?";
     }
-    if (lastPageVisited.includes('/services/afp-dispatch') || lastPageVisited.includes('/services/dedicated-lane')) {
-      return "Looking to scale your Freight / AFP Linehaul or Dedicated Lanes? Our 12-Step POD management and 24/7 HOS monitoring ensure zero Amazon safety infractions. How can I help today?";
+    if (lastPageVisited.includes('/services/afp-dispatch') || lastPageVisited.includes('/afp-dispatch-support')) {
+      return "Looking to scale your Freight / AFP operations? We provide structured dispatch coordination, load monitoring, and driver communication. How can I help today?";
     }
     if (lastPageVisited.includes('/services/website-design') || servicesViewed.includes('Website Development')) {
       return "Hi there! Building an enterprise website for your logistics company or corporate brand? We build ultra-fast, high-converting digital platforms tailored for your market.";
@@ -385,7 +385,7 @@ export const BehaviorProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (lastPageVisited.includes('/careers')) {
       return "Welcome! Looking to join the Wal Group remote operations or tech team? I can help guide you through open positions and our interview process.";
     }
-    return "Welcome to Wal Group! I am your AI Business Consultant. Whether you need 24/7 Amazon DSP dispatch, payroll reconciliation, web development, or BPO Virtual Assistants, I'm here to assist!";
+    return "Welcome to Wal Group! Whether you need Amazon DSP or AFP dispatch, accounting and payroll, procurement, digital marketing, or web development, I'm here to assist!";
   }, [behavior]);
 
   const value = useMemo(() => ({

@@ -11,9 +11,6 @@ import {
   Calculator,
   Users,
   Truck,
-  BarChart3,
-  MapPin,
-  Bot,
   Globe,
   ArrowRight,
   Calendar,
@@ -24,7 +21,7 @@ interface ServicesOverviewPageProps {
   navigate: (path: string) => void;
 }
 
-type ServiceFilter = 'all' | 'dsp' | 'afp' | 'bpo' | 'web';
+type ServiceFilter = 'all' | 'dsp' | 'afp' | 'ops' | 'web';
 
 interface ServiceItem {
   title: string;
@@ -69,43 +66,11 @@ const SERVICES: ServiceItem[] = [
     desc: 'Amazon Relay shift oversight, load booking, route gap resolution, and live ELD/HOS monitoring.'
   },
   {
-    title: 'AFP Accounting & TMS Management',
-    path: '/afp-accounting-tms',
-    icon: BarChart3,
-    category: 'Amazon AFP',
-    group: 'afp',
-    desc: 'Per-load P&L tracking, IFTA filing, TMS administration (Alvys, AscendTMS), and factoring sync.'
-  },
-  {
-    title: 'Dedicated Lane Services',
-    path: '/dedicated-lane-services',
-    icon: MapPin,
-    category: 'Amazon AFP',
-    group: 'afp',
-    desc: 'Full load lifecycle execution using the 12-Step POD workflow with continuous shift tracking.'
-  },
-  {
-    title: 'HR BPO Services',
-    path: '/hr-bpo-services',
-    icon: Users,
-    category: 'Business Operations',
-    group: 'bpo',
-    desc: 'End-to-end HR operations covering payroll, benefits admin, compliance, and employee records.'
-  },
-  {
-    title: 'Virtual Assistants',
-    path: '/virtual-assistants',
-    icon: Bot,
-    category: 'Business Operations',
-    group: 'bpo',
-    desc: 'Dedicated remote support for inbox management, CRM upkeep, ticketing, and back-office admin.'
-  },
-  {
     title: 'Procurement Operations Support',
     path: '/services/procurement-operations-support',
     icon: ClipboardList,
     category: 'Business Operations',
-    group: 'bpo',
+    group: 'ops',
     desc: 'Purchase orders, supplier coordination, vendor administration, and procurement support.'
   },
   {
@@ -130,7 +95,7 @@ const FILTER_TABS: Array<{ id: ServiceFilter; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'dsp', label: 'Amazon DSP' },
   { id: 'afp', label: 'Amazon AFP' },
-  { id: 'bpo', label: 'Operations & BPO' },
+  { id: 'ops', label: 'Operations' },
   { id: 'web', label: 'Web & Digital' },
 ];
 

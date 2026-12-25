@@ -85,22 +85,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ff7700] group-hover:scale-125 transition-transform"></span>
                 <span>AFP Dispatch Support</span>
               </button>
-              <button onClick={() => handleNavClick('/afp-accounting-tms')} className="text-left text-slate-300 hover:text-[#ff7700] transition-colors py-1 flex items-center gap-1.5 group">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff7700] group-hover:scale-125 transition-transform"></span>
-                <span>AFP Accounting &amp; TMS</span>
-              </button>
-              <button onClick={() => handleNavClick('/dedicated-lane-services')} className="text-left text-slate-300 hover:text-[#ff7700] transition-colors py-1 flex items-center gap-1.5 group">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff7700] group-hover:scale-125 transition-transform"></span>
-                <span>Dedicated Lane Services</span>
-              </button>
-              <button onClick={() => handleNavClick('/hr-bpo-services')} className="text-left text-slate-300 hover:text-[#ff7700] transition-colors py-1 flex items-center gap-1.5 group">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff7700] group-hover:scale-125 transition-transform"></span>
-                <span>HR BPO Services</span>
-              </button>
-              <button onClick={() => handleNavClick('/virtual-assistants')} className="text-left text-slate-300 hover:text-[#ff7700] transition-colors py-1 flex items-center gap-1.5 group">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff7700] group-hover:scale-125 transition-transform"></span>
-                <span>Virtual Assistants</span>
-              </button>
               <button onClick={() => handleNavClick('/digital-marketing')} className="text-left text-slate-300 hover:text-[#ff7700] transition-colors py-1 flex items-center gap-1.5 group">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ff7700] group-hover:scale-125 transition-transform"></span>
                 <span>Digital Marketing Ops</span>
