@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @font-face {
   font-family: 'Montserrat';
   font-style: normal;
@@ -41,7 +46,11 @@
   body {
     background-color: #000000;
     color: #f1f5f9;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
@@ -50,6 +59,79 @@
     background-color: #f8fafc;
     color: #0f172a;
   }
+}
+
+/* ==========================================================================
+   EDITORIAL TYPOGRAPHY SYSTEM (Manrope + IBM Plex Mono)
+   ========================================================================== */
+
+main section h1 {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: clamp(1.875rem, 4.8vw, 4.32rem);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+main section h2:not(article h2):not(.text-base):not(.text-lg):not(.text-xl) {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: clamp(1.75rem, 4.17vw, 3.75rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+main section article h2,
+main section h2.text-base,
+main section h2.text-lg,
+main section h2.text-xl,
+main section h3,
+main section h4 {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+main section h4 {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Supporting body copy matching calm, generous editorial rhythm */
+main section p:not(.uppercase) {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+/* Uppercase eyebrows, metadata indices & mono section labels */
+main section p.uppercase,
+main section span.uppercase:not(button span):not(a span),
+main section div.uppercase:not(button div):not(a div) {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  line-height: 1.4;
+}
+
+/* Subtle header nav refinement */
+header nav {
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+
+header nav .uppercase {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+}
+
+/* Keep light-mode form labels crisp with Manrope */
+html.light label {
+  font-family: 'Manrope', system-ui, sans-serif;
 }
 
 /* ==========================================================================

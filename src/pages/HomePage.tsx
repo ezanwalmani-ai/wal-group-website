@@ -128,7 +128,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
           style={{ y: heroTextY, opacity: heroTextOpacity }}
           className="relative z-10 max-w-7xl mx-auto w-full will-change-transform"
         >
-          <div className="max-w-3xl space-y-6 text-left">
+          <div className="max-w-5xl space-y-6 text-left">
             <RevealMask as="div" immediate delay={0.04} duration={0.6}>
               <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
                 Backend Operations &amp; Outsourcing
@@ -285,7 +285,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 Ready to Streamline Your
               </BaselineSegment>{' '}
               <BaselineSegment index={1} total={2}>
-                <span className="gold-text italic font-serif">Backend Operations?</span>
+                <span className="gold-text">Backend Operations?</span>
               </BaselineSegment>
             </BaselineRow>
           </h2>
