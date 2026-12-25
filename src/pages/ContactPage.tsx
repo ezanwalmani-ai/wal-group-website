@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { MotionSection } from '../components/MotionSection';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import { DiscoveryCallWizard } from '../components/DiscoveryCallWizard';
 import { InteractiveOfficeLocations } from '../components/InteractiveOfficeLocations';
 import { EmailLink } from '../components/EmailLink';
@@ -141,56 +142,104 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans text-slate-100 bg-[#000000]">
       {/* Hero */}
-      <section className="bg-[#000000] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
+      <section className="bg-[#000000] text-white pt-20 pb-20 sm:py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(255,119,0,0.08),transparent_65%)] pointer-events-none" />
         <div className="max-w-7xl mx-auto text-center space-y-4 relative z-10">
-          <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
-            Get In Touch &amp; Consult
-          </p>
+          <RevealMask immediate tilt={0.8} duration={0.55}>
+            <p className="text-xs sm:text-sm font-bold text-[#ff7700] uppercase tracking-widest">
+              Get In Touch &amp; Consult
+            </p>
+          </RevealMask>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Contact <span className="text-[#ff7700]">Us</span>
+            <RevealMask immediate delay={0.08} tilt={1.4} duration={0.7}>
+              Contact <span className="text-[#ff7700]">Us</span>
+            </RevealMask>
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal">
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: MOTION_EASE }}
+            className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal"
+          >
             Schedule a Discovery Call or send a direct message to our operations team.
-          </p>
+          </motion.p>
 
           {/* Tab Switcher */}
-          <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/15 mt-4 gap-1.5">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease: MOTION_EASE }}
+            className="inline-flex p-1 rounded-xl bg-white/5 border border-white/15 mt-4 gap-1.5"
+          >
             <button
               type="button"
               onClick={() => setActiveTab('wizard')}
-              className={`px-4 sm:px-5 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+              className={`relative px-4 sm:px-5 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 activeTab === 'wizard'
-                  ? 'bg-[#ff7700] text-slate-950'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  ? 'text-slate-950'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Calendar className="w-4 h-4 shrink-0" />
-              <span>Discovery Call Wizard</span>
+              {activeTab === 'wizard' && (
+                <motion.span
+                  layoutId="contactTabPill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-lg bg-[#ff7700] -z-0"
+                />
+              )}
+              <Calendar className="w-4 h-4 shrink-0 relative z-10" />
+              <span className="relative z-10">Discovery Call Wizard</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('message')}
-              className={`px-4 sm:px-5 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+              className={`relative px-4 sm:px-5 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 activeTab === 'message'
-                  ? 'bg-[#ff7700] text-slate-950'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  ? 'text-slate-950'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Send className="w-4 h-4 shrink-0" />
-              <span>Direct Message</span>
+              {activeTab === 'message' && (
+                <motion.span
+                  layoutId="contactTabPill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-lg bg-[#ff7700] -z-0"
+                />
+              )}
+              <Send className="w-4 h-4 shrink-0 relative z-10" />
+              <span className="relative z-10">Direct Message</span>
             </button>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Main Form Section */}
-      <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
+      <MotionSection
+        className="z-[1] bg-[#000000] border-t border-white/10"
+        innerClassName="py-12 sm:py-16 px-4 sm:px-6 lg:px-8"
+        scaleInner={false}
+      >
         <div className="max-w-7xl mx-auto">
-          {activeTab === 'wizard' ? (
-            <DiscoveryCallWizard navigate={navigate} />
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <AnimatePresence mode="wait" initial={false}>
+            {activeTab === 'wizard' ? (
+              <motion.div
+                key="contact-wizard"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: MOTION_EASE }}
+              >
+                <DiscoveryCallWizard navigate={navigate} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="contact-message"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: MOTION_EASE }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-12"
+              >
               
               {/* Direct Message Form (7 cols) */}
               <div className="lg:col-span-7 glass-panel p-6 sm:p-8 shadow-2xl rounded-3xl border border-white/10">
@@ -430,8 +479,9 @@ export const ContactPage: React.FC<Props> = ({ navigate }) => {
                 </div>
               </div>
 
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </MotionSection>
 

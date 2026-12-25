@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 
 interface CinematicSectionProps {
   children: React.ReactNode;
@@ -14,36 +14,21 @@ export const CinematicSection: React.FC<CinematicSectionProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Track progress of this section through the viewport
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start end', 'end start'],
   });
 
-  // Entrance (0 to 0.2), Middle focus (0.2 to 0.75), Exit (0.75 to 1)
-  const opacity = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.75, 1],
-    [0.1, 1, 1, 0.88]
-  );
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.35,
+    restDelta: 0.001,
+  });
 
-  const scale = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.75, 1],
-    [0.97, 1, 1, 0.98]
-  );
-
-  const blur = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.75, 1],
-    ['blur(6px)', 'blur(0px)', 'blur(0px)', 'blur(3px)']
-  );
-
-  const y = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.75, 1],
-    [24, 0, 0, -16]
-  );
+  const opacity = useTransform(smooth, [0, 0.16, 0.82, 1], [0.85, 1, 1, 0.95]);
+  const scale = useTransform(smooth, [0, 0.18, 0.82, 1], [0.975, 1, 1, 0.985]);
+  const y = useTransform(smooth, [0, 0.18, 0.82, 1], [32, 0, 0, -18]);
 
   return (
     <motion.section
@@ -52,11 +37,10 @@ export const CinematicSection: React.FC<CinematicSectionProps> = ({
       style={{
         opacity,
         scale,
-        filter: blur,
         y,
-        willChange: 'opacity, transform, filter',
+        willChange: 'opacity, transform',
       }}
-      className={`relative transition-colors duration-700 ${className}`}
+      className={`scroll-sheet relative rounded-t-[28px] sm:rounded-t-[44px] -mt-6 sm:-mt-8 ${className}`}
     >
       {children}
     </motion.section>

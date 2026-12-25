@@ -1,4 +1,5 @@
 import React, { useState, Suspense, lazy } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,6 +12,9 @@ import {
   Phone,
 } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
+import { ScrollSheet } from '../components/ScrollSheet';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import type { WebsitePackageInfo } from '../components/WebsiteProjectModal';
 
 const WebsiteProjectModal = lazy(() =>
@@ -249,39 +253,64 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="bg-[#000000] text-slate-100 font-sans">
       {/* 1. FOCUSED HERO */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-5 space-y-6">
-            <p className="text-xs font-semibold text-[#ff7700] tracking-widest uppercase">
-              CUSTOM BUILT · TAILORED TO YOUR SECTOR
-            </p>
+            <RevealMask as="div" immediate delay={0.04} duration={0.55}>
+              <p className="text-xs font-semibold text-[#ff7700] tracking-widest uppercase">
+                CUSTOM BUILT · TAILORED TO YOUR SECTOR
+              </p>
+            </RevealMask>
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
-              Websites Engineered for Specific Business Requirements
+              <RevealMask immediate delay={0.12} duration={0.7}>
+                Websites Engineered for Specific Business Requirements
+              </RevealMask>
             </h1>
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.62, delay: 0.24, ease: MOTION_EASE }}
+              className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
+            >
               Fast, mobile-ready websites for logistics fleets and growing service businesses — with domain, hosting, and SSL included for year one.
-            </p>
+            </motion.p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.62, delay: 0.32, ease: MOTION_EASE }}
+              className="flex flex-wrap items-center gap-3 pt-1"
+            >
+              <motion.button
                 type="button"
                 onClick={() => openProjectForm()}
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 onClick={openBookDemo}
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-white/20 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <Calendar className="w-4 h-4 shrink-0" />
                 <span>Book a Discovery Call</span>
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
 
-            <div className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.38, ease: MOTION_EASE }}
+              className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400"
+            >
               <a
                 href="/brochures/wal-groups-website-services-brochure-2026.pdf?download=1"
                 download="wal-groups-website-services-brochure-2026.pdf"
@@ -294,27 +323,39 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               <span>Starting at $399</span>
               <span aria-hidden="true">·</span>
               <span>3–15 day delivery</span>
-            </div>
+            </motion.div>
           </div>
 
           {/* Right: Clean interactive site preview */}
-          <div className="lg:col-span-7 space-y-3">
+          <motion.div
+            initial={{ opacity: 0.9, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, ease: MOTION_EASE }}
+            className="lg:col-span-7 space-y-3"
+          >
             <a
               href={activeShowcase.url}
               target="_blank"
               rel="noopener noreferrer"
               className="block overflow-hidden rounded-xl border border-white/15 bg-[#0a0a0a] aspect-video group shadow-2xl shadow-black/60"
             >
-              <img
-                src={`${activeShowcase.image}?${PORTFOLIO_IMG_VERSION}`}
-                srcSet={`/images/portfolio/${activeShowcase.id}-1200.webp?${PORTFOLIO_IMG_VERSION} 1200w, /images/portfolio/${activeShowcase.id}.webp?${PORTFOLIO_IMG_VERSION} 1440w`}
-                sizes="(max-width: 1024px) 100vw, 720px"
-                alt={activeShowcase.title}
-                width={1440}
-                height={810}
-                decoding="async"
-                className="w-full h-full object-contain bg-[#0a0a0a] transition-transform duration-300 group-hover:scale-[1.015]"
-              />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={activeShowcase.id}
+                  src={`${activeShowcase.image}?${PORTFOLIO_IMG_VERSION}`}
+                  srcSet={`/images/portfolio/${activeShowcase.id}-1200.webp?${PORTFOLIO_IMG_VERSION} 1200w, /images/portfolio/${activeShowcase.id}.webp?${PORTFOLIO_IMG_VERSION} 1440w`}
+                  sizes="(max-width: 1024px) 100vw, 720px"
+                  alt={activeShowcase.title}
+                  width={1440}
+                  height={810}
+                  decoding="async"
+                  initial={{ opacity: 0.25, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.2, scale: 0.99 }}
+                  transition={{ duration: 0.34, ease: MOTION_EASE }}
+                  className="w-full h-full object-contain bg-[#0a0a0a] transition-transform duration-300 group-hover:scale-[1.015]"
+                />
+              </AnimatePresence>
             </a>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-4">
@@ -325,13 +366,20 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       key={item.id}
                       type="button"
                       onClick={() => setActivePortfolioId(item.id)}
-                      className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`relative pb-1 transition-colors cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'border-[#ff7700] text-white font-semibold'
-                          : 'border-transparent text-slate-400 hover:text-slate-200'
+                          ? 'text-white font-semibold'
+                          : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {item.shortTitle || item.title}
+                      {isActive && (
+                        <motion.span
+                          layoutId="portfolioTabUnderline"
+                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                          className="absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#ff7700] rounded-full"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -346,16 +394,18 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* 2. SELECTED WORK */}
-      <section id="portfolio" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#050505] border-b border-white/10 scroll-mt-20">
+      <ScrollSheet id="portfolio" className="z-[1] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10 scroll-mt-20">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Recent Work
+              <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
+                Recent Work
+              </ScrollTextReveal>
             </h2>
             <p className="text-sm text-slate-400">
               Live and concept builds across freight, roadside towing, healthcare, staffing, and operations.
@@ -363,8 +413,16 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PORTFOLIO_ITEMS.map((item) => (
-              <article key={item.id} className="group space-y-3">
+            {PORTFOLIO_ITEMS.map((item, idx) => (
+              <motion.article
+                key={item.id}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                whileHover={{ y: -5 }}
+                transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
+                className="group space-y-3"
+              >
                 <a
                   href={item.url}
                   target="_blank"
@@ -380,7 +438,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     decoding="async"
                     width={1440}
                     height={810}
-                    className="w-full h-full object-contain bg-[#0d0d0f] transition-transform duration-300 group-hover:scale-[1.015]"
+                    className="w-full h-full object-contain bg-[#0d0d0f] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 </a>
                 <div className="space-y-1">
@@ -404,19 +462,21 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     {item.summary}
                   </p>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* 3. PACKAGES & PRICING */}
-      <section id="packages" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10 scroll-mt-20">
+      <ScrollSheet id="packages" className="z-[2] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 scroll-mt-20">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Transparent Packages
+                <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
+                  Transparent Packages
+                </ScrollTextReveal>
               </h2>
               <p className="text-sm text-slate-400">
                 One-time build fees with domain, hosting, and SSL included for year one.
@@ -428,9 +488,14 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-            {PACKAGES.map((pkg) => (
-              <div
+            {PACKAGES.map((pkg, idx) => (
+              <motion.div
                 key={pkg.id}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.55, delay: idx * 0.06, ease: MOTION_EASE }}
                 className={`p-6 rounded-xl border flex flex-col justify-between gap-6 ${
                   pkg.featured
                     ? 'bg-[#0e0b08] border-[#ff7700]/60'
@@ -468,9 +533,12 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 </div>
 
                 <div className="space-y-2.5 pt-4 border-t border-white/10">
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => openProjectForm(pkg)}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                     className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                       pkg.featured
                         ? 'bg-[#ff7700] hover:bg-[#ff881a] text-slate-950'
@@ -478,7 +546,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     }`}
                   >
                     Choose {pkg.name.replace(' Website', '')}
-                  </button>
+                  </motion.button>
                   <div className="flex items-center justify-between text-xs text-slate-400">
                     <span>{pkg.renewal}</span>
                     <a
@@ -491,7 +559,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     </a>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -510,63 +578,84 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               )}
             </button>
 
-            {showComparison && (
-              <div className="mt-5 overflow-x-auto border border-white/10 rounded-xl bg-[#0a0a0c]">
-                <table className="w-full text-left text-xs sm:text-sm min-w-[640px]">
-                  <thead className="border-b border-white/10 text-slate-300">
-                    <tr>
-                      <th className="py-3.5 px-4 font-medium">Feature</th>
-                      {PACKAGES.map((pkg) => (
-                        <th key={pkg.id} className="py-3.5 px-4 font-semibold text-white">
-                          {pkg.name.replace(' Website', '')} ({pkg.price})
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5 text-slate-300">
-                    {COMPARISON_ROWS.map((row) => (
-                      <tr key={row.label}>
-                        <td className="py-3 px-4 text-slate-400">{row.label}</td>
-                        {row.values.map((val, i) => (
-                          <td key={`${row.label}-${i}`} className="py-3 px-4 tabular-nums">
-                            {val}
-                          </td>
+            <AnimatePresence initial={false}>
+              {showComparison && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.36, ease: MOTION_EASE }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-5 overflow-x-auto border border-white/10 rounded-xl bg-[#0a0a0c]">
+                    <table className="w-full text-left text-xs sm:text-sm min-w-[640px]">
+                      <thead className="border-b border-white/10 text-slate-300">
+                        <tr>
+                          <th className="py-3.5 px-4 font-medium">Feature</th>
+                          {PACKAGES.map((pkg) => (
+                            <th key={pkg.id} className="py-3.5 px-4 font-semibold text-white">
+                              {pkg.name.replace(' Website', '')} ({pkg.price})
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5 text-slate-300">
+                        {COMPARISON_ROWS.map((row) => (
+                          <tr key={row.label}>
+                            <td className="py-3 px-4 text-slate-400">{row.label}</td>
+                            {row.values.map((val, i) => (
+                              <td key={`${row.label}-${i}`} className="py-3 px-4 tabular-nums">
+                                {val}
+                              </td>
+                            ))}
+                          </tr>
                         ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                      </tbody>
+                    </table>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* 4. PROCESS (4 concise steps) */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#050505] border-b border-white/10">
+      <ScrollSheet className="z-[3] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            How It Works
+            <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
+              How It Works
+            </ScrollTextReveal>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {PROCESS_STEPS.map((step) => (
-              <div key={step.num} className="pt-4 border-t border-white/15 space-y-2">
+            {PROCESS_STEPS.map((step, idx) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.5, delay: idx * 0.06, ease: MOTION_EASE }}
+                className="pt-4 border-t border-white/15 space-y-2"
+              >
                 <span className="text-xs font-semibold text-[#ff7700] tabular-nums">
                   {step.num}
                 </span>
                 <h3 className="text-base font-bold text-white">{step.title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{step.desc}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* 5. ESSENTIAL FAQS */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
+      <ScrollSheet className="z-[4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-3xl mx-auto space-y-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Common Questions
+            <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
+              Common Questions
+            </ScrollTextReveal>
           </h2>
           <div className="divide-y divide-white/10 border-y border-white/10">
             {FAQS.map((faq, idx) => {
@@ -587,43 +676,61 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                       <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                   </button>
-                  {isOpen && (
-                    <p className="pb-4 text-sm text-slate-400 leading-relaxed">{faq.a}</p>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3, ease: MOTION_EASE }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-4 text-sm text-slate-400 leading-relaxed">{faq.a}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* 6. CLEAN FINAL CTA */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <ScrollSheet className="z-[5] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-            Ready to build your website?
+            <ScrollTextReveal shiftY={40} tilt={1.8}>
+              Ready to build your website?
+            </ScrollTextReveal>
           </h2>
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
             Share your requirements or schedule a quick call to confirm scope and timeline.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <button
+            <motion.button
               type="button"
               onClick={() => openProjectForm()}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>Start a Project</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
-            <a
+            </motion.button>
+            <motion.a
               href="https://wa.me/919481078663?text=Hello%20Wal%20Group%20Team%2C%20I%20am%20interested%20in%20a%20website%20design%20and%20development%20package."
               target="_blank"
               rel="noopener noreferrer"
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-white/20 transition-colors inline-flex items-center gap-2"
             >
               <MessageSquare className="w-4 h-4" />
               <span>WhatsApp Us</span>
-            </a>
+            </motion.a>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-xs sm:text-sm text-slate-400">
             <a
@@ -649,7 +756,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             </button>
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* Lazy-loaded Project Modal */}
       {isProjectModalOpen && (

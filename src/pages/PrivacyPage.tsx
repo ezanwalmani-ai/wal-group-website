@@ -1,5 +1,8 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { ScrollSheet } from '../components/ScrollSheet';
 
 interface Props {
   navigate: (path: string) => void;
@@ -9,22 +12,35 @@ export const PrivacyPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans text-slate-100 bg-black min-h-screen">
       {/* Hero */}
-      <section className="hero-section bg-black text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="hero-section bg-black text-white pt-24 pb-20 sm:py-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-3">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#ff7700]">
-            Data Governance
-          </span>
+          <RevealMask immediate tilt={0.8} duration={0.55}>
+            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#ff7700]">
+              Data Governance
+            </span>
+          </RevealMask>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Privacy Policy
+            <RevealMask immediate delay={0.08} tilt={1.2} duration={0.68}>
+              Privacy Policy
+            </RevealMask>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.18, ease: MOTION_EASE }}
+            className="text-xs sm:text-sm text-slate-300"
+          >
             Effective Date: July 24, 2026 | Wal Group
-          </p>
+          </motion.p>
         </div>
       </section>
 
       {/* Policy Content */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <ScrollSheet
+        className="z-[1] bg-[#050505] border-t border-white/10"
+        innerClassName="py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
+        scaleInner={false}
+      >
         <div className="max-w-4xl mx-auto space-y-8">
           <button
             onClick={() => navigate('/')}
@@ -103,7 +119,7 @@ export const PrivacyPage: React.FC<Props> = ({ navigate }) => {
             </section>
           </div>
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };

@@ -29,19 +29,19 @@ export const ScrollSheet: React.FC<ScrollSheetProps> = ({
 
   const { scrollYProgress } = useScroll({
     target: sheetRef,
-    offset: ['start end', 'start 28%'],
+    offset: ['start 98%', 'start 42%'],
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 28,
-    mass: 0.45,
+    stiffness: 115,
+    damping: 26,
+    mass: 0.4,
     restDelta: 0.001,
   });
 
-  const sheetY = useTransform(smooth, [0, 1], [38, 0]);
-  const contentScale = useTransform(smooth, [0, 1], scaleInner ? [0.965, 1] : [1, 1]);
-  const contentOpacity = useTransform(smooth, [0, 0.45, 1], [0.85, 0.96, 1]);
+  const sheetY = useTransform(smooth, [0, 1], [36, 0]);
+  const contentScale = useTransform(smooth, [0, 1], scaleInner ? [0.97, 1] : [1, 1]);
+  const contentOpacity = useTransform(smooth, [0, 0.35, 1], [0.9, 1, 1]);
 
   return (
     <motion.section

@@ -1,6 +1,9 @@
 import React, { useState, useRef } from 'react';
+import { motion } from 'motion/react';
 import { JobApplication } from '../types';
 import { EmailLink } from '../components/EmailLink';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { ScrollSheet } from '../components/ScrollSheet';
 import { 
   CheckCircle2, 
   Upload, 
@@ -153,22 +156,35 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans text-slate-100 bg-black min-h-screen">
       {/* Hero */}
-      <section className="hero-section bg-black text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="hero-section bg-black text-white pt-24 pb-20 sm:py-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#ff7700]">
-            Join Our Operational Team
-          </span>
+          <RevealMask immediate tilt={0.8} duration={0.55}>
+            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#ff7700]">
+              Join Our Operational Team
+            </span>
+          </RevealMask>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Build Your Career with Wal Group
+            <RevealMask immediate delay={0.08} tilt={1.4} duration={0.7}>
+              Build Your Career with Wal Group
+            </RevealMask>
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: MOTION_EASE }}
+            className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto"
+          >
             Remote-first culture, competitive compensation, continuous learning, and direct exposure to US logistics and corporate clients.
-          </p>
+          </motion.p>
         </div>
       </section>
 
       {/* Main Content & Form */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <ScrollSheet
+        className="z-[1] bg-[#050505] border-t border-white/10"
+        innerClassName="py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
+        scaleInner={false}
+      >
         <div className="max-w-4xl mx-auto space-y-10">
           {/* Back to Home Button */}
           <div className="flex justify-between items-center">
@@ -186,18 +202,33 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
           <div className="glass-panel p-6 sm:p-8 space-y-5">
             <h2 className="text-xl font-bold text-white">Why Work With Us?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
-              <div className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
-                <div className="font-bold text-[#ff7700] text-sm">Remote-First Flexibility</div>
-                <p className="text-slate-400 leading-relaxed">Work from anywhere with flexible scheduling, high-speed equipment allowance, and supportive leadership.</p>
-              </div>
-              <div className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
-                <div className="font-bold text-[#ff7700] text-sm">US Client Exposure</div>
-                <p className="text-slate-400 leading-relaxed">Gain hands-on expertise with Amazon DSP, Amazon Relay, QuickBooks, ADP, and enterprise BPO systems.</p>
-              </div>
-              <div className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
-                <div className="font-bold text-[#ff7700] text-sm">Rapid Career Growth</div>
-                <p className="text-slate-400 leading-relaxed">Quarterly performance reviews, skill certification stipends, and fast-track leadership promotions.</p>
-              </div>
+              {[
+                {
+                  title: 'Remote-First Flexibility',
+                  desc: 'Work from anywhere with flexible scheduling, high-speed equipment allowance, and supportive leadership.',
+                },
+                {
+                  title: 'US Client Exposure',
+                  desc: 'Gain hands-on expertise with Amazon DSP, Amazon Relay, QuickBooks, ADP, and enterprise BPO systems.',
+                },
+                {
+                  title: 'Rapid Career Growth',
+                  desc: 'Quarterly performance reviews, skill certification stipends, and fast-track leadership promotions.',
+                },
+              ].map((perk, idx) => (
+                <motion.div
+                  key={perk.title}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: idx * 0.08, ease: MOTION_EASE }}
+                  whileHover={{ y: -3 }}
+                  className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5 transition-shadow"
+                >
+                  <div className="font-bold text-[#ff7700] text-sm">{perk.title}</div>
+                  <p className="text-slate-400 leading-relaxed">{perk.desc}</p>
+                </motion.div>
+              ))}
             </div>
 
             {/* Recruitment Email */}
@@ -518,7 +549,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };

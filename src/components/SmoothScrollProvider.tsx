@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 interface SmoothScrollContextValue {
   scrollTo: (target: number | string | HTMLElement, options?: { immediate?: boolean; offset?: number }) => void;
   getLenis: () => Lenis | null;
+  resize: () => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
@@ -13,6 +14,7 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
     }
   },
   getLenis: () => null,
+  resize: () => {},
 });
 
 export const useSmoothScroll = () => useContext(SmoothScrollContext);
@@ -30,10 +32,10 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.075,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.35,
       syncTouch: false,
       anchors: true,
     });
@@ -47,7 +49,28 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
     };
     rafId = requestAnimationFrame(raf);
 
+    // Keep Lenis scroll bounds synced when lazy routes load or tabs/accordions expand
+    let resizeTimer = 0;
+    const scheduleResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        lenis.resize();
+      }, 60);
+    };
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleResize);
+      resizeObserver.observe(document.body);
+    }
+    window.addEventListener('resize', scheduleResize, { passive: true });
+    window.addEventListener('load', scheduleResize);
+
     return () => {
+      window.clearTimeout(resizeTimer);
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', scheduleResize);
+      window.removeEventListener('load', scheduleResize);
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
@@ -71,9 +94,12 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
 
   const getLenis = useCallback(() => lenisRef.current, []);
+  const resize = useCallback(() => {
+    lenisRef.current?.resize();
+  }, []);
 
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo, getLenis }}>
+    <SmoothScrollContext.Provider value={{ scrollTo, getLenis, resize }}>
       {children}
     </SmoothScrollContext.Provider>
   );

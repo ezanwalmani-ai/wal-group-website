@@ -1,6 +1,9 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import bengaluruOfficeImg from '../assets/images/bengaluru_office_interior_1798018885940.jpg';
+import { ScrollSheet } from './ScrollSheet';
+import { ScrollTextReveal } from './ScrollTextReveal';
+import { AnimatedImage } from './AnimatedImage';
 
 const OFFICE = {
   eyebrow: 'Indiranagar, Bengaluru · India',
@@ -24,22 +27,22 @@ const OFFICE = {
 
 export const InteractiveOfficeLocations: React.FC = () => {
   return (
-    <section className="py-16 sm:py-24 bg-[#08080a] border-y border-white/10">
+    <ScrollSheet
+      className="z-[2] bg-[#08080a] border-y border-white/10"
+      innerClassName="py-16 sm:py-24"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Natural editorial office photograph */}
           <figure className="lg:col-span-6 space-y-3">
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#121215] aspect-[4/3]">
-              <img
-                src={bengaluruOfficeImg}
-                alt="Wal Group workspace in Indiranagar, Bengaluru"
-                width={1200}
-                height={900}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
+            <AnimatedImage
+              src={bengaluruOfficeImg}
+              alt="Wal Group workspace in Indiranagar, Bengaluru"
+              width={1200}
+              height={900}
+              className="rounded-xl border border-white/10 bg-[#121215] aspect-[4/3]"
+              imgClassName="w-full h-full object-cover object-center"
+            />
             <figcaption className="text-xs text-slate-400">
               100 Feet Road, Indiranagar · Bengaluru
             </figcaption>
@@ -52,7 +55,9 @@ export const InteractiveOfficeLocations: React.FC = () => {
                 {OFFICE.eyebrow}
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-                {OFFICE.title}
+                <ScrollTextReveal tilt={1.2}>
+                  {OFFICE.title}
+                </ScrollTextReveal>
               </h2>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
                 {OFFICE.description}
@@ -125,6 +130,6 @@ export const InteractiveOfficeLocations: React.FC = () => {
           </div>
         </div>
       </div>
-    </section>
+    </ScrollSheet>
   );
 };

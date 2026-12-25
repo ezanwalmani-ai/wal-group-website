@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 import { getResponsiveSrcSet, getOptimizedImageUrl } from '../lib/imageOptimizer';
+import { MOTION_EASE } from './RevealMask';
 
 export interface AnimatedImageProps {
   src: string;
@@ -39,6 +40,22 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
 }) => {
   const [isLoaded, setIsLoaded] = useState(priority);
   const imgRef = useRef<HTMLImageElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.35,
+    restDelta: 0.001,
+  });
+
+  const parallaxY = useTransform(smoothScroll, [0, 1], [-14, 14]);
+  const parallaxScale = useTransform(smoothScroll, [0, 0.5, 1], [1.08, 1.03, 1.06]);
 
   // Compute optimized default fallback WebP URL with dynamic resizing
   const computedSrc = getOptimizedImageUrl(src, priority ? 1200 : width, 80, 'webp');
@@ -63,28 +80,28 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
       case 'fadeIn':
         return {
           hidden: { opacity: 0 },
-          visible: { opacity: 1, transition: { duration: 0.35, ease: 'easeOut' } },
+          visible: { opacity: 1, transition: { duration: 0.5, ease: MOTION_EASE } },
         };
       case 'slideUp':
         return {
-          hidden: { opacity: 0, y: 16 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+          hidden: { opacity: 0, y: 20 },
+          visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: MOTION_EASE } },
         };
       case 'slideLeft':
         return {
-          hidden: { opacity: 0, x: -16 },
-          visible: { opacity: 1, x: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+          hidden: { opacity: 0, x: -20 },
+          visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: MOTION_EASE } },
         };
       case 'slideRight':
         return {
-          hidden: { opacity: 0, x: 16 },
-          visible: { opacity: 1, x: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+          hidden: { opacity: 0, x: 20 },
+          visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: MOTION_EASE } },
         };
       case 'scaleUp':
       default:
         return {
-          hidden: { opacity: 0, scale: 0.98, y: 8 },
-          visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+          hidden: { opacity: 0, scale: 0.96, y: 14 },
+          visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.68, ease: MOTION_EASE } },
         };
     }
   };
@@ -110,7 +127,13 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
 
   if (priority) {
     return (
-      <div className={`relative overflow-hidden group bg-[#080d17] ${containerClassName}`}>
+      <motion.div
+        ref={frameRef}
+        initial={{ opacity: 1, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.85, ease: MOTION_EASE }}
+        className={`relative overflow-hidden group bg-[#080d17] ${containerClassName}`}
+      >
         <picture className="w-full h-full block">
           {computedAvifSrcSet && (
             <source
@@ -142,15 +165,16 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
           />
         </picture>
         {overlay}
-      </div>
+      </motion.div>
     );
   }
 
   return (
     <motion.div
+      ref={frameRef}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: '300px 0px 100px 0px' }}
+      viewport={{ once: true, margin: '200px 0px 80px 0px' }}
       variants={entranceVariants}
       whileHover={getHoverAnimation()}
       animate={
@@ -172,45 +196,49 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
         <div className="absolute inset-0 bg-[#080d17]/80 transition-opacity duration-300 pointer-events-none" />
       )}
 
-      {/* Picture wrapper with responsive AVIF and WebP sources */}
-      <picture className="w-full h-full block">
-        {computedAvifSrcSet && (
-          <source
-            type="image/avif"
-            srcSet={computedAvifSrcSet}
+      {/* Picture wrapper with continuous scroll-linked subtle parallax */}
+      <motion.div
+        style={{ y: parallaxY, scale: parallaxScale }}
+        className="w-full h-full will-change-transform"
+      >
+        <picture className="w-full h-full block">
+          {computedAvifSrcSet && (
+            <source
+              type="image/avif"
+              srcSet={computedAvifSrcSet}
+              sizes={computedSizes}
+            />
+          )}
+          {computedWebpSrcSet && (
+            <source
+              type="image/webp"
+              srcSet={computedWebpSrcSet}
+              sizes={computedSizes}
+            />
+          )}
+          <motion.img
+            ref={imgRef}
+            src={computedSrc}
+            srcSet={computedSrcSet}
             sizes={computedSizes}
+            width={width}
+            height={height}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            // @ts-ignore fetchpriority is valid in HTML5 and React 18.2+
+            fetchPriority="auto"
+            onLoad={() => setIsLoaded(true)}
+            animate={{ opacity: isLoaded ? 1 : 0 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+            className={`w-full h-full object-cover ${
+              hoverEffect === 'zoom'
+                ? 'transition-transform duration-700 ease-out group-hover:scale-105'
+                : ''
+            } ${className}`}
           />
-        )}
-        {computedWebpSrcSet && (
-          <source
-            type="image/webp"
-            srcSet={computedWebpSrcSet}
-            sizes={computedSizes}
-          />
-        )}
-        <motion.img
-          ref={imgRef}
-          src={computedSrc}
-          srcSet={computedSrcSet}
-          sizes={computedSizes}
-          width={width}
-          height={height}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          // @ts-ignore fetchpriority is valid in HTML5 and React 18.2+
-          fetchPriority="auto"
-          onLoad={() => setIsLoaded(true)}
-          animate={{ opacity: isLoaded ? 1 : 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          whileHover={
-            hoverEffect === 'zoom'
-              ? { scale: 1.06, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }
-              : undefined
-          }
-          className={`w-full h-full object-cover transition-transform duration-500 ${className}`}
-        />
-      </picture>
+        </picture>
+      </motion.div>
 
       {/* Subtle Shine Reflection on Hover */}
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />

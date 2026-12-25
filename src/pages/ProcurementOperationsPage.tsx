@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   BarChart3,
@@ -17,6 +18,9 @@ import {
   Warehouse,
 } from 'lucide-react';
 import procurementHeroImg from '../assets/images/procurement_hero_clean_1798032411233.jpg';
+import { ScrollSheet } from '../components/ScrollSheet';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 
 interface Props {
   navigate: (path: string) => void;
@@ -178,41 +182,71 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans bg-[#000000] text-slate-100">
       {/* SECTION 1: HERO */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
-              Business Operations Support
-            </p>
+            <RevealMask as="div" immediate delay={0.04} duration={0.55}>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
+                Business Operations Support
+              </p>
+            </RevealMask>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-              Procurement Operations Support
+              <RevealMask immediate delay={0.12} duration={0.7}>
+                Procurement Operations Support
+              </RevealMask>
             </h1>
-            <p className="text-lg sm:text-xl font-semibold text-slate-200">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.58, delay: 0.2, ease: MOTION_EASE }}
+              className="text-lg sm:text-xl font-semibold text-slate-200"
+            >
               Simplifying Purchasing. Supporting Your Business.
-            </p>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.62, delay: 0.26, ease: MOTION_EASE }}
+              className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl"
+            >
               We help businesses manage purchasing, supplier coordination and purchase orders so their teams can focus on daily operations.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.62, delay: 0.34, ease: MOTION_EASE }}
+              className="flex flex-wrap items-center gap-3 pt-2"
+            >
+              <motion.button
                 type="button"
                 onClick={() => navigate('/contact')}
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Talk to Our Team</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 onClick={() => navigate('/services')}
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Explore Our Services
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           </div>
 
-          <div className="lg:col-span-6">
+          <motion.div
+            initial={{ opacity: 0.92, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, ease: MOTION_EASE }}
+            className="lg:col-span-6"
+          >
             <div className="rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0c] aspect-[3/2]">
               <img
                 src={procurementHeroImg}
@@ -223,41 +257,50 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                 className="w-full h-full object-cover object-center"
               />
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* SECTION 2: WHAT WE DO */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#050505] border-b border-white/10">
+      <ScrollSheet className="z-[1] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
             What We Do
           </p>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
-            Your Purchasing Operations, Supported by Our Team.
+            <ScrollTextReveal shiftY={38} tilt={1.8}>
+              Your Purchasing Operations, Supported by Our Team.
+            </ScrollTextReveal>
           </h2>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
             WAL GROUPS helps businesses handle everyday procurement activities, from finding suppliers and comparing quotations to managing purchase orders and tracking deliveries.
           </p>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* SECTION 3: OUR SERVICES */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
+      <ScrollSheet className="z-[2] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               Our Services
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              How We Support Your Procurement Operations
+              <ScrollTextReveal shiftX={-12} shiftY={36} tilt={1.6}>
+                How We Support Your Procurement Operations
+              </ScrollTextReveal>
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {SUPPORT_SERVICES.map(({ icon: Icon, title, points }) => (
-              <div
+            {SUPPORT_SERVICES.map(({ icon: Icon, title, points }, idx) => (
+              <motion.div
                 key={title}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                whileHover={{ y: -5 }}
+                transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
                 className="glass-panel p-6 sm:p-7 hover:border-[#ff7700]/45 transition-colors flex flex-col gap-4"
               >
                 <div className="w-10 h-10 rounded-xl bg-white/5 text-[#ff7700] border border-white/10 flex items-center justify-center shrink-0">
@@ -275,21 +318,23 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* SECTION 4: INDUSTRIES WE SUPPORT */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#050505] border-b border-white/10">
+      <ScrollSheet className="z-[3] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               Sectors
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Industries We Support
+              <ScrollTextReveal shiftX={-12} shiftY={36} tilt={1.6}>
+                Industries We Support
+              </ScrollTextReveal>
             </h2>
             <p className="text-sm text-slate-400">
               Our procurement support services can be adapted to different business requirements and purchasing needs.
@@ -297,9 +342,14 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {INDUSTRIES.map(({ icon: Icon, title, desc }) => (
-              <div
+            {INDUSTRIES.map(({ icon: Icon, title, desc }, idx) => (
+              <motion.div
                 key={title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                whileHover={{ y: -5 }}
+                transition={{ duration: 0.52, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
                 className="glass-panel p-6 hover:border-[#ff7700]/45 transition-colors flex flex-col gap-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-white/5 text-[#ff7700] border border-white/10 flex items-center justify-center shrink-0">
@@ -307,56 +357,70 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                 </div>
                 <h3 className="text-base font-bold text-white">{title}</h3>
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{desc}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* SECTION 5: HOW IT WORKS */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
+      <ScrollSheet className="z-[4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
               How It Works
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Simple. Structured. Reliable.
+              <ScrollTextReveal shiftX={-12} shiftY={36} tilt={1.6}>
+                Simple. Structured. Reliable.
+              </ScrollTextReveal>
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {PROCESS_STEPS.map((step) => (
-              <div key={step.num} className="pt-4 border-t border-white/15 space-y-2">
+            {PROCESS_STEPS.map((step, idx) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.5, delay: idx * 0.06, ease: MOTION_EASE }}
+                className="pt-4 border-t border-white/15 space-y-2"
+              >
                 <span className="text-xs font-bold text-[#ff7700] tabular-nums">
                   {step.num}
                 </span>
                 <h3 className="text-base font-bold text-white">{step.title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{step.desc}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* SECTION 6: FINAL CALL TO ACTION */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <ScrollSheet className="z-[5] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
-            Need Help Managing Your Purchasing Operations?
+            <ScrollTextReveal shiftY={40} tilt={1.8}>
+              Need Help Managing Your Purchasing Operations?
+            </ScrollTextReveal>
           </h2>
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed">
             Let&apos;s discuss how WAL GROUPS can support your procurement requirements and day-to-day purchasing activities.
           </p>
           <div className="pt-1">
-            <button
+            <motion.button
               type="button"
               onClick={() => navigate('/contact')}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>Talk to Our Team</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
+            </motion.button>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-xs sm:text-sm text-slate-400">
             <a
@@ -375,7 +439,7 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
             </a>
           </div>
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, AnimatePresence, motion } from 'motion/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { ScrollProgress } from './components/ScrollProgress';
@@ -9,6 +9,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { JsonLdHead } from './components/JsonLdHead';
 import { SmoothScrollProvider, useSmoothScroll } from './components/SmoothScrollProvider';
+import { MOTION_EASE } from './components/RevealMask';
 
 const BookDemoModal = lazy(() => import('./components/BookDemoModal').then(m => ({ default: m.BookDemoModal })));
 
@@ -56,7 +57,7 @@ function AppContent() {
   const { isBookDemoOpen, closeBookDemo } = useBooking();
   const { trackPageView } = useBehavior();
   const { user, loading: authLoading } = useAuth();
-  const { scrollTo } = useSmoothScroll();
+  const { scrollTo, resize } = useSmoothScroll();
 
   const isAdminRoute = currentPath.startsWith('/admin');
 
@@ -79,8 +80,9 @@ function AppContent() {
       window.history.pushState({}, '', path);
       setCurrentPath(path);
       scrollTo(0, { immediate: true });
+      window.setTimeout(() => resize(), 120);
     }
-  }, [scrollTo]);
+  }, [scrollTo, resize]);
 
   // Admin route protection & auto-redirects
   useEffect(() => {
@@ -238,7 +240,7 @@ function AppContent() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-black text-slate-100 selection:bg-[#ff7700] selection:text-black font-sans overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col bg-black text-slate-100 selection:bg-[#ff7700] selection:text-black font-sans overflow-x-clip">
       {/* Dynamic JSON-LD Structured Data Injection */}
       <JsonLdHead currentPath={currentPath} />
 
@@ -248,11 +250,20 @@ function AppContent() {
       <Header currentPath={currentPath} navigate={navigate} />
 
       <main className="flex-grow relative z-10">
-        <div key={currentPath}>
-          <Suspense fallback={<PageFallback />}>
-            {renderPage()}
-          </Suspense>
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={currentPath}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.34, ease: MOTION_EASE }}
+            onAnimationComplete={() => resize()}
+          >
+            <Suspense fallback={<PageFallback />}>
+              {renderPage()}
+            </Suspense>
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <Footer navigate={navigate} />

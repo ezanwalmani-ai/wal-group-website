@@ -1,6 +1,10 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { AnimatedImage } from '../components/AnimatedImage';
+import { ScrollSheet } from '../components/ScrollSheet';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import { useBooking } from '../context/BookingContext';
 
 interface Props {
@@ -27,27 +31,41 @@ export const DedicatedLanePage: React.FC<Props> = ({ navigate }) => {
 
   return (
     <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
-      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="pt-28 pb-20 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
-              Logistics Operations
-            </span>
+            <RevealMask as="div" immediate delay={0.04} duration={0.55}>
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
+                Logistics Operations
+              </span>
+            </RevealMask>
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-              Dedicated Lane Services
+              <RevealMask immediate delay={0.12} duration={0.7}>
+                Dedicated Lane Services
+              </RevealMask>
             </h1>
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.62, delay: 0.22, ease: MOTION_EASE }}
+              className="text-base sm:text-lg text-slate-300 leading-relaxed"
+            >
               Complete oversight from pickup to final proof of delivery. Executing Amazon&apos;s 12-Step POD lifecycle with 100% shift visibility.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.62, delay: 0.3, ease: MOTION_EASE }}
+              className="flex flex-wrap gap-3 pt-2"
+            >
+              <motion.button onClick={openBookDemo} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">
                 <span>Book a Discovery Call</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
-              <button onClick={() => navigate('/contact')} className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer">
+              </motion.button>
+              <motion.button onClick={() => navigate('/contact')} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer">
                 Schedule Process Review
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           </div>
           <div className="lg:col-span-5">
             <AnimatedImage
@@ -65,40 +83,58 @@ export const DedicatedLanePage: React.FC<Props> = ({ navigate }) => {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <ScrollSheet className="z-[1] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="text-center max-w-3xl mx-auto space-y-2">
-            <h2 className="text-3xl font-extrabold text-white">The 12-Step POD Management Process</h2>
+            <h2 className="text-3xl font-extrabold text-white">
+              <ScrollTextReveal shiftY={38} tilt={1.8}>
+                The 12-Step POD Management Process
+              </ScrollTextReveal>
+            </h2>
             <p className="text-slate-300 text-sm sm:text-base">Structured lifecycle management leaving zero steps to chance.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {STEPS.map((st) => (
-              <div key={st.num} className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-2">
+            {STEPS.map((st, idx) => (
+              <motion.div
+                key={st.num}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                whileHover={{ y: -5 }}
+                transition={{ duration: 0.52, delay: Math.min(idx * 0.03, 0.2), ease: MOTION_EASE }}
+                className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-2"
+              >
                 <div className="flex justify-between items-center">
                   <span className="text-2xl font-black text-[#ff7700]">{st.num}</span>
                   <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                 </div>
                 <h3 className="text-base font-bold text-white">{st.title}</h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{st.desc}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
-      <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/10 text-center space-y-4">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Lock in clean PODs on every run.</h2>
-        <div className="flex flex-wrap justify-center gap-3">
-          <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
-            <span>Book a Discovery Call</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          <button onClick={() => navigate('/services')} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
-            All Services
-          </button>
+      <ScrollSheet className="z-[2] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
+        <div className="space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <ScrollTextReveal shiftY={38} tilt={1.8}>
+              Lock in clean PODs on every run.
+            </ScrollTextReveal>
+          </h2>
+          <div className="flex flex-wrap justify-center gap-3">
+            <motion.button onClick={openBookDemo} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
+              <span>Book a Discovery Call</span>
+              <ArrowRight className="w-4 h-4" />
+            </motion.button>
+            <motion.button onClick={() => navigate('/services')} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
+              All Services
+            </motion.button>
+          </div>
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };

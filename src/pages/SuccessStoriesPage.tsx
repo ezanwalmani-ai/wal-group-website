@@ -1,6 +1,10 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, Quote, TrendingUp } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { ScrollSheet } from '../components/ScrollSheet';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
 
 interface Props {
   navigate: (path: string) => void;
@@ -45,28 +49,45 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
       {/* Hero */}
-      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="pt-28 pb-20 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
-            <TrendingUp className="w-4 h-4 accent-icon" />
-            <span>Proven Operational Track Record</span>
-          </div>
+          <RevealMask immediate tilt={0.8} duration={0.55}>
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
+              <TrendingUp className="w-4 h-4 accent-icon" />
+              <span>Proven Operational Track Record</span>
+            </div>
+          </RevealMask>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
-            Client Success Stories
+            <RevealMask immediate delay={0.08} tilt={1.4} duration={0.7}>
+              Client Success Stories
+            </RevealMask>
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: MOTION_EASE }}
+            className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed"
+          >
             Real operational turnarounds and measurable savings for Amazon DSPs and logistics teams across the United States.
-          </p>
+          </motion.p>
         </div>
       </section>
 
       {/* Case Studies */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <ScrollSheet
+        className="z-[1] bg-[#000000] border-t border-white/10"
+        innerClassName="py-16 sm:py-24 px-4 sm:px-6 lg:px-8"
+      >
         <div className="max-w-6xl mx-auto space-y-8">
-          {CASE_STUDIES.map((study) => (
-            <div
+          {CASE_STUDIES.map((study, idx) => (
+            <motion.div
               key={study.title}
-              className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.62, delay: idx * 0.08, ease: MOTION_EASE }}
+              whileHover={{ y: -4 }}
+              className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center transition-shadow"
             >
               <div className="lg:col-span-8 space-y-4">
                 <span className="text-xs font-bold text-[#ff7700] uppercase tracking-wider block">
@@ -94,37 +115,48 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* Bottom CTA */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+      <ScrollSheet
+        className="z-[2] bg-[#050505] border-t border-white/10"
+        innerClassName="py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
+      >
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Ready to write your turnaround story?
+            <ScrollTextReveal tilt={1.2}>
+              Ready to write your turnaround story?
+            </ScrollTextReveal>
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
             Book a Discovery Call to walk through your station metrics and see where we can recover time and margin.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={openBookDemo}
               className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer"
             >
               <span>Book a Discovery Call</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={() => navigate('/contact')}
               className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer"
             >
               Contact Our Team
-            </button>
+            </motion.button>
           </div>
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };

@@ -1,5 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { MotionSection } from '../components/MotionSection';
+import { motion } from 'motion/react';
+import { ScrollSheet } from '../components/ScrollSheet';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import { useBooking } from '../context/BookingContext';
 import {
   Monitor,
@@ -142,22 +145,39 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
   return (
     <div className="font-sans text-slate-100 bg-[#000000]">
       {/* HEADER */}
-      <section className="bg-[#000000] text-white pt-16 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="bg-[#000000] text-white pt-16 sm:pt-20 pb-14 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-6xl mx-auto space-y-5">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-bold text-[#ff7700] uppercase tracking-[0.2em]">
-              Services
-            </p>
+            <RevealMask as="div" immediate delay={0.04} duration={0.55}>
+              <p className="text-xs font-bold text-[#ff7700] uppercase tracking-[0.2em]">
+                Services
+              </p>
+            </RevealMask>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
-              Focused Support for Every Part of Your <span className="text-[#ff7700]">Operation</span>
+              <RevealMask immediate delay={0.12} duration={0.68}>
+                Focused Support for Every Part of Your{' '}
+              </RevealMask>
+              <RevealMask immediate delay={0.22} duration={0.68}>
+                <span className="text-[#ff7700]">Operation</span>
+              </RevealMask>
             </h1>
-            <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.28, ease: MOTION_EASE }}
+              className="text-sm sm:text-base text-slate-400 leading-relaxed"
+            >
               Choose a single specialized function or build a coordinated team behind your business.
-            </p>
+            </motion.p>
           </div>
 
-          {/* Minimal Underline Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3">
+          {/* Minimal Sliding Underline Filter Tabs */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.34, ease: MOTION_EASE }}
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3"
+          >
             {FILTER_TABS.map((tab) => {
               const isActive = activeFilter === tab.id;
               return (
@@ -165,35 +185,48 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`pb-2 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  className={`relative pb-2.5 text-sm font-semibold transition-colors cursor-pointer ${
                     isActive
-                      ? 'text-[#ff7700] border-[#ff7700]'
-                      : 'text-slate-400 border-transparent hover:text-white'
+                      ? 'text-[#ff7700]'
+                      : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   {tab.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="serviceFilterUnderline"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#ff7700] rounded-full"
+                    />
+                  )}
                 </button>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* MINIMAL HAIRLINE SERVICE DIRECTORY */}
-      <MotionSection className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
+      <ScrollSheet className="z-[1] py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-0 border-t border-white/10">
-            {filteredServices.map((s) => {
+            {filteredServices.map((s, idx) => {
               const Icon = s.icon;
               return (
-                <button
+                <motion.button
                   key={s.path}
+                  layout
                   type="button"
                   onClick={() => navigate(s.path)}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  whileHover={{ x: 4 }}
+                  transition={{ duration: 0.48, delay: Math.min(idx * 0.035, 0.25), ease: MOTION_EASE }}
                   className="group py-7 border-b border-white/10 flex items-start justify-between gap-5 text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-start gap-4 min-w-0">
-                    <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-1" />
+                    <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-1 transition-transform duration-300 group-hover:scale-110" />
                     <div className="space-y-1.5 min-w-0">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                         {s.category}
@@ -207,42 +240,50 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
                     </div>
                   </div>
 
-                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-2 transition-all duration-200 group-hover:translate-x-1" />
-                </button>
+                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-2 transition-all duration-300 group-hover:translate-x-1.5" />
+                </motion.button>
               );
             })}
           </div>
         </div>
-      </MotionSection>
+      </ScrollSheet>
 
       {/* CTA */}
-      <MotionSection className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
+      <ScrollSheet className="z-[2] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
         <div className="max-w-2xl mx-auto space-y-5">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Not sure where to start?
+            <ScrollTextReveal shiftY={38} tilt={1.8}>
+              Not sure where to start?
+            </ScrollTextReveal>
           </h2>
           <p className="text-slate-400 text-sm sm:text-base">
             Tell us what your team handles today and we will shape a practical plan around your workflow.
           </p>
           <div className="pt-1 flex flex-col sm:flex-row justify-center items-center gap-3">
-            <button
+            <motion.button
               type="button"
               onClick={openBookDemo}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Book a Discovery Call</span>
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
               onClick={() => navigate('/gig-projects')}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
             >
               Fixed-Scope Gig Projects
-            </button>
+            </motion.button>
           </div>
         </div>
-      </MotionSection>
+      </ScrollSheet>
     </div>
   );
 };

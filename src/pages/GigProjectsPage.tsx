@@ -1,6 +1,10 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { ScrollSheet } from '../components/ScrollSheet';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
 
 interface Props {
   navigate: (path: string) => void;
@@ -12,25 +16,44 @@ export const GigProjectsPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
       {/* Hero */}
-      <section className="pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="pt-28 pb-20 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center space-y-5">
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
-            One-Time Fixed Scope Engagements
-          </span>
+          <RevealMask immediate tilt={0.8} duration={0.55}>
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
+              One-Time Fixed Scope Engagements
+            </span>
+          </RevealMask>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Gig Projects for DSPs &amp; Trucking Companies
+            <RevealMask immediate delay={0.08} tilt={1.4} duration={0.7}>
+              Gig Projects for DSPs &amp; Trucking Companies
+            </RevealMask>
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: MOTION_EASE }}
+            className="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed"
+          >
             Targeted expertise for specific operational challenges. Fixed timeline, fixed price, immediate impact without long-term commitment.
-          </p>
+          </motion.p>
         </div>
       </section>
 
       {/* Main Breakdown */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <ScrollSheet
+        className="z-[1] bg-[#000000] border-t border-white/10"
+        innerClassName="py-16 sm:py-24 px-4 sm:px-6 lg:px-8"
+      >
         <div className="max-w-5xl mx-auto space-y-8">
           {/* Gig 1 */}
-          <div className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.6, ease: MOTION_EASE }}
+            whileHover={{ y: -4 }}
+            className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 space-y-6 transition-shadow"
+          >
             <div className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-white/10">
               <div>
                 <span className="text-xs font-extrabold text-[#ff7700] uppercase tracking-wider">Gig Project 01</span>
@@ -66,15 +89,28 @@ export const GigProjectsPage: React.FC<Props> = ({ navigate }) => {
               <div className="text-xs font-bold text-emerald-400">
                 Key Benefit: $50K+ Annual Platform Cost Reduction
               </div>
-              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-2.5 px-5 cursor-pointer">
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                onClick={openBookDemo}
+                className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-2.5 px-5 cursor-pointer"
+              >
                 <span>Book a Discovery Call</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Gig 2 */}
-          <div className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.6, delay: 0.06, ease: MOTION_EASE }}
+            whileHover={{ y: -4 }}
+            className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 space-y-6 transition-shadow"
+          >
             <div className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-white/10">
               <div>
                 <span className="text-xs font-extrabold text-[#ff7700] uppercase tracking-wider">Gig Project 02</span>
@@ -104,15 +140,28 @@ export const GigProjectsPage: React.FC<Props> = ({ navigate }) => {
               <div className="text-xs font-bold text-emerald-400">
                 Key Benefit: Walk into any Amazon audit 100% confident
               </div>
-              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-2.5 px-5 cursor-pointer">
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                onClick={openBookDemo}
+                className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-2.5 px-5 cursor-pointer"
+              >
                 <span>Book a Discovery Call</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Gig 3 */}
-          <div className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: MOTION_EASE }}
+            whileHover={{ y: -4 }}
+            className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 space-y-6 transition-shadow"
+          >
             <div className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-white/10">
               <div>
                 <span className="text-xs font-extrabold text-[#ff7700] uppercase tracking-wider">Gig Project 03</span>
@@ -142,28 +191,53 @@ export const GigProjectsPage: React.FC<Props> = ({ navigate }) => {
               <div className="text-xs font-bold text-emerald-400">
                 Key Benefit: 100% timecard compliance before payroll deadlines
               </div>
-              <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-2.5 px-5 cursor-pointer">
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                onClick={openBookDemo}
+                className="btn-primary inline-flex items-center gap-2 text-xs font-bold py-2.5 px-5 cursor-pointer"
+              >
                 <span>Book a Discovery Call</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* CTA */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/10 text-center space-y-4">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Have a custom fixed-scope project?</h2>
+      <ScrollSheet
+        className="z-[2] bg-[#050505] border-t border-white/10"
+        innerClassName="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 text-center space-y-5"
+      >
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <ScrollTextReveal tilt={1.2}>
+            Have a custom fixed-scope project?
+          </ScrollTextReveal>
+        </h2>
         <div className="flex flex-wrap justify-center gap-3">
-          <button onClick={openBookDemo} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+            onClick={openBookDemo}
+            className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer"
+          >
             <span>Book a Discovery Call</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
-          <button onClick={() => navigate('/contact')} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+            onClick={() => navigate('/contact')}
+            className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer"
+          >
             Contact Us
-          </button>
+          </motion.button>
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };
