@@ -103,7 +103,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               <li><button onClick={() => handleNavClick('/')} className="text-slate-300 hover:text-white transition-colors">Home</button></li>
               <li><button onClick={() => handleNavClick('/about')} className="text-slate-300 hover:text-white transition-colors">About Us</button></li>
               <li><button onClick={() => handleNavClick('/services')} className="text-slate-300 hover:text-white transition-colors">Services Overview</button></li>
-              <li><button onClick={() => handleNavClick('/gig-projects')} className="text-slate-300 hover:text-white transition-colors">Gig Projects</button></li>
               <li><button onClick={() => handleNavClick('/success-stories')} className="text-slate-300 hover:text-white transition-colors">Success Stories</button></li>
               <li><button onClick={() => handleNavClick('/careers')} className="text-slate-300 hover:text-white transition-colors">Careers</button></li>
               <li><button onClick={() => handleNavClick('/contact')} className="text-slate-300 hover:text-white transition-colors">Contact</button></li>

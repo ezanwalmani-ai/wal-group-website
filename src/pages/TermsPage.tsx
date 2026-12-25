@@ -58,7 +58,7 @@ const TERMS_SECTIONS = [
   {
     num: '10',
     title: 'Termination',
-    body: 'Either party may terminate standard operational engagements with 30 days written notice unless specific gig project terms state otherwise.',
+    body: 'Either party may terminate standard operational engagements with 30 days written notice unless specific project terms state otherwise.',
   },
   {
     num: '11',

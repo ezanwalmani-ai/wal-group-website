@@ -1780,7 +1780,6 @@ app.get('/sitemap.xml', (req, res) => {
     '/services/afp-dispatch',
     '/services/digital-marketing',
     '/services/procurement-operations-support',
-    '/gig-projects',
     '/success-stories',
     '/careers',
     '/contact',

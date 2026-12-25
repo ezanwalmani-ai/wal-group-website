@@ -239,16 +239,6 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>
             </motion.button>
-            <motion.button
-              type="button"
-              onClick={() => navigate('/gig-projects')}
-              whileHover={{ y: -2, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
-            >
-              Fixed-Scope Gig Projects
-            </motion.button>
           </div>
         </div>
       </ScrollSheet>

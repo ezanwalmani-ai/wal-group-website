@@ -93,7 +93,6 @@ const AfpDispatchPage = lazyWithRetry(() => import('./pages/AfpDispatchPage').th
 const DigitalMarketingPage = lazyWithRetry(() => import('./pages/DigitalMarketingPage').then(m => ({ default: m.DigitalMarketingPage })));
 const ProcurementOperationsPage = lazyWithRetry(() => import('./pages/ProcurementOperationsPage').then(m => ({ default: m.ProcurementOperationsPage })));
 
-const GigProjectsPage = lazyWithRetry(() => import('./pages/GigProjectsPage').then(m => ({ default: m.GigProjectsPage })));
 const SuccessStoriesPage = lazyWithRetry(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
 const CareersPage = lazyWithRetry(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
@@ -195,9 +194,6 @@ function AppContent() {
         case '/services/procurement-operations-support':
           title = 'Procurement Operations Support | WAL GROUPS';
           break;
-        case '/gig-projects':
-          title = 'Gig Projects for DSPs & Freight Fleets | Wal Group';
-          break;
         case '/success-stories':
           title = 'Client Success Stories & Turnarounds | Wal Group';
           break;
@@ -261,8 +257,6 @@ function AppContent() {
         return <DigitalMarketingPage navigate={navigate} />;
       case '/services/procurement-operations-support':
         return <ProcurementOperationsPage navigate={navigate} />;
-      case '/gig-projects':
-        return <GigProjectsPage navigate={navigate} />;
       case '/success-stories':
         return <SuccessStoriesPage navigate={navigate} />;
       case '/careers':
