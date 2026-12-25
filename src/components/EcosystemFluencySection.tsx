@@ -38,7 +38,7 @@ export const EcosystemFluencySection: React.FC = () => {
   return (
     <section
       aria-label="Proven Ecosystem Fluency"
-      className="py-12 sm:py-16 bg-[#000000] border-b border-white/10 overflow-hidden"
+      className="ecosystem-fluency-section py-12 sm:py-16 bg-[#000000] border-b border-white/10 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10 text-center">
         <h2 className="text-sm sm:text-base font-extrabold tracking-[0.2em] uppercase text-[#ff7700]">

@@ -48,12 +48,28 @@ html.light main {
   background-color: #f8fafc !important;
 }
 
+html.light main > div {
+  background-color: transparent !important;
+}
+
 html.light section {
   background-color: #ffffff;
 }
 
 html.light section:nth-of-type(even) {
   background-color: #f1f5f9;
+}
+
+/* Keep the Proven Ecosystem Fluency logo marquee on deep navy in day mode
+   so official white-wordmark brand logos stay crisp and authentic */
+html.light .ecosystem-fluency-section {
+  background-color: #041e42 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html.light main section.ecosystem-fluency-section h2.text-\[\#ff7700\] {
+  color: #ffb300 !important;
 }
 
 /* 2. Header Navigation (Deep Navy Surface) */
@@ -117,48 +133,47 @@ html.light header nav .bg-\[\#0a0c10\] button:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* 3. Hero Section (Dark Navy Hero Surface for crisp contrast) */
-html.light section:first-of-type,
-html.light .hero-section {
+/* 3. Dark-Surface Hero (Homepage full-bleed photo hero only) */
+html.light .dark-surface-hero {
   background-color: #041e42 !important;
   color: #ffffff !important;
 }
 
-html.light section:first-of-type h1,
-html.light section:first-of-type h2,
-html.light section:first-of-type h3 {
+html.light .dark-surface-hero h1,
+html.light .dark-surface-hero h2,
+html.light .dark-surface-hero h3 {
   color: #ffffff !important;
 }
 
-html.light section:first-of-type h1 span.text-\[\#ff7700\],
-html.light section:first-of-type .text-\[\#ff7700\] {
+html.light .dark-surface-hero h1 span.text-\[\#ff7700\],
+html.light .dark-surface-hero .text-\[\#ff7700\] {
   color: #ffb300 !important;
 }
 
-html.light section:first-of-type p,
-html.light section:first-of-type .text-slate-200,
-html.light section:first-of-type .text-slate-300 {
+html.light .dark-surface-hero p,
+html.light .dark-surface-hero .text-slate-200,
+html.light .dark-surface-hero .text-slate-300 {
   color: #e2e8f0 !important;
 }
 
-html.light section:first-of-type .text-slate-400 {
+html.light .dark-surface-hero .text-slate-400 {
   color: #cbd5e1 !important;
 }
 
-html.light section:first-of-type .bg-white\/5 {
+html.light .dark-surface-hero .bg-white\/5 {
   background-color: rgba(255, 255, 255, 0.1) !important;
   border-color: rgba(255, 255, 255, 0.25) !important;
   color: #f8fafc !important;
 }
 
-html.light section:first-of-type .hero-secondary-btn,
-html.light section:first-of-type .hero-secondary-btn * {
+html.light .dark-surface-hero .hero-secondary-btn,
+html.light .dark-surface-hero .hero-secondary-btn * {
   background-color: rgba(255, 255, 255, 0.1) !important;
   border-color: rgba(255, 255, 255, 0.4) !important;
   color: #ffffff !important;
 }
 
-html.light section:first-of-type .hero-secondary-btn:hover {
+html.light .dark-surface-hero .hero-secondary-btn:hover {
   background-color: rgba(255, 255, 255, 0.18) !important;
 }
 
@@ -211,114 +226,230 @@ html.light footer .bg-white\/5 {
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* 5. General Typography on Light Sections */
-html.light main section:not(:first-of-type) h1,
-html.light main section:not(:first-of-type) h2,
-html.light main section:not(:first-of-type) h3,
-html.light main section:not(:first-of-type) h4,
-html.light main section:not(:first-of-type) h5,
-html.light main section:not(:first-of-type) h6 {
+/* 5. General Typography on Light Sections (including inner page heroes) */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) h1,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) h2,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) h3,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) h4,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) h5,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) h6 {
   color: #041e42 !important;
 }
 
-html.light main section:not(:first-of-type) p {
-  color: #334155 !important;
+/* Keep supporting descriptions, subtitles, and body text dark charcoal (#1f2937) */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) p:where(:not(.text-\[\#ff7700\], .text-\[\#ff6600\], .text-amber-400, .text-amber-500, .text-yellow-400)) {
+  color: #1f2937 !important;
 }
 
-html.light main section:not(:first-of-type) .text-white,
-html.light main section:not(:first-of-type) .text-slate-100,
-html.light main section:not(:first-of-type) .text-slate-200 {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-white,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-slate-100,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-slate-200 {
   color: #0f172a !important;
 }
 
-html.light main section:not(:first-of-type) .text-slate-300,
-html.light main section:not(:first-of-type) .text-slate-400 {
-  color: #334155 !important;
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-slate-300,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-slate-400 {
+  color: #1f2937 !important;
 }
 
-html.light main section:not(:first-of-type) .text-slate-500,
-html.light main section:not(:first-of-type) .text-slate-600 {
-  color: #475569 !important;
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-slate-500,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-slate-600 {
+  color: #374151 !important;
 }
 
 /* Keep white captions inside dark-overlay images readable */
-html.light main section:not(:first-of-type) .image-caption-overlay,
-html.light main section:not(:first-of-type) .image-caption-overlay h3,
-html.light main section:not(:first-of-type) .image-caption-overlay p,
-html.light main section:not(:first-of-type) .image-caption-overlay span,
-html.light main section:not(:first-of-type) .image-caption-overlay .text-white,
-html.light main section:not(:first-of-type) .image-caption-overlay div {
+html.light main section:not(.dark-surface-hero) .image-caption-overlay,
+html.light main section:not(.dark-surface-hero) .image-caption-overlay h3,
+html.light main section:not(.dark-surface-hero) .image-caption-overlay p,
+html.light main section:not(.dark-surface-hero) .image-caption-overlay span,
+html.light main section:not(.dark-surface-hero) .image-caption-overlay .text-white,
+html.light main section:not(.dark-surface-hero) .image-caption-overlay div {
   color: #ffffff !important;
 }
 
-html.light main section:not(:first-of-type) .image-caption-overlay .text-slate-200,
-html.light main section:not(:first-of-type) .image-caption-overlay .text-slate-300 {
+html.light main section:not(.dark-surface-hero) .image-caption-overlay .text-slate-200,
+html.light main section:not(.dark-surface-hero) .image-caption-overlay .text-slate-300 {
   color: #e2e8f0 !important;
 }
 
-html.light main section:not(:first-of-type) .image-caption-overlay .text-\[\#ff7700\] {
+html.light main section:not(.dark-surface-hero) .image-caption-overlay .text-\[\#ff7700\] {
   color: #ffb300 !important;
 }
 
 /* 6. Links on Light Surfaces */
-html.light main section:not(:first-of-type) a:not(.btn) {
+html.light main section:not(.dark-surface-hero) a:not(.btn) {
   color: #0369a1;
 }
 
-html.light main section:not(:first-of-type) a:not(.btn):hover {
+html.light main section:not(.dark-surface-hero) a:not(.btn):hover {
   color: #075985;
   text-decoration: underline;
 }
 
-/* 7. Cards & Panels on Light Surfaces (including Core Services cards!) */
-html.light main section:not(:first-of-type) .service-card,
-html.light main section:not(:first-of-type) .glass-panel,
-html.light main section:not(:first-of-type) .stat-card,
-html.light main section:not(:first-of-type) .bg-\[\#0b101b\]\/85,
-html.light main section:not(:first-of-type) .bg-\[\#0f1624\]\/85,
-html.light main section:not(:first-of-type) .bg-\[\#0f1624\]\/80,
-html.light main section:not(:first-of-type) .bg-\[\#0a0a0a\],
-html.light main section:not(:first-of-type) .bg-\[\#000000\],
-html.light main section:not(:first-of-type) .bg-\[\#050b14\],
-html.light main section:not(:first-of-type) .bg-\[\#080d18\],
-html.light main section:not(:first-of-type) .bg-\[\#0d1527\],
-html.light main section:not(:first-of-type) .bg-\[\#0d0d10\],
-html.light main section:not(:first-of-type) .bg-\[\#121217\],
-html.light main section:not(:first-of-type) .bg-\[\#121212\],
-html.light main section:not(:first-of-type) .bg-\[\#0a0f1d\],
-html.light main section:not(:first-of-type) .bg-slate-950,
-html.light main section:not(:first-of-type) .bg-slate-900,
-html.light main section:not(:first-of-type) .bg-slate-900\/90,
-html.light main section:not(:first-of-type) .bg-slate-900\/80,
-html.light main section:not(:first-of-type) .bg-slate-900\/50,
-html.light main section:not(:first-of-type) .bg-slate-800,
-html.light main section:not(:first-of-type) .bg-slate-800\/50 {
+/* 7. Cards, Panels & Inner Dark Surfaces on Light Sections */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .service-card,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .glass-panel,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .stat-card,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b101b\]\/85,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b101b\]\/90,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b101b\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0f1624\]\/85,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0f1624\]\/80,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0f1b26\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0e1628\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0e0e14\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0d1527\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0d121e\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0d0d10\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0d0d0f\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0c1220\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0c121e\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b172a\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b1424\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b1220\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0b0b0d\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0a0f1d\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0a0c10\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0a0a0c\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0a0a0a\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#09101d\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#090d16\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#09090d\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#080d19\]\/90,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#080d19\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#080d18\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#080d17\]\/80,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#080d17\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#08080c\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#08080a\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#080808\]\/95,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#070b14\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#07070a\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#060912\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#050b14\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#050811\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#050505\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#050404\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#000000\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#10131a\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#111216\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#121215\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#121217\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#121218\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#121212\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#121929\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#141414\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#14141d\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-950,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-900,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-900\/90,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-900\/80,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-900\/50,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-800,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-slate-800\/50,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-zinc-800\/90 {
   background-color: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border-color: #cbd5e1 !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
   color: #0f172a !important;
 }
 
+/* Keep translucent black containers readable when used as cards/rows (not image scrims) */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black\/40:not(.pointer-events-none):not(.absolute),
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black\/50:not(.pointer-events-none):not(.absolute),
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black\/60:not(.pointer-events-none):not(.absolute),
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black\/70:not(.pointer-events-none):not(.absolute),
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black\/80:not(.pointer-events-none):not(.absolute),
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-black\/85:not(.pointer-events-none):not(.absolute) {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Warm-tinted featured cards (e.g. Most Popular pricing package) */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#0e0b08\] {
+  background-color: #fffbf5 !important;
+  border-color: #ea580c !important;
+  box-shadow: 0 10px 28px rgba(234, 88, 12, 0.12) !important;
+  color: #0f172a !important;
+}
+
+/* Remove nested box shadows from pure wrapper/media frames */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .aspect-video.bg-\[\#0a0a0a\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .aspect-video.bg-\[\#0d0d0f\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .aspect-\[16\/10\].bg-\[\#111216\] {
+  background-color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+
 /* Remove dark image overlay from Core Service cards in Light Mode */
-html.light main section:not(:first-of-type) .service-card .service-card-bg {
+html.light main section:not(.dark-surface-hero) .service-card .service-card-bg {
   opacity: 0.08 !important;
 }
 
-html.light main section:not(:first-of-type) .service-card .service-card-overlay {
+html.light main section:not(.dark-surface-hero) .service-card .service-card-overlay {
   display: none !important;
 }
 
-html.light main section:not(:first-of-type) .service-card:hover,
-html.light main section:not(:first-of-type) .glass-panel:hover,
-html.light main section:not(:first-of-type) .stat-card:hover {
+html.light main section:not(.dark-surface-hero) .service-card:hover,
+html.light main section:not(.dark-surface-hero) .glass-panel:hover,
+html.light main section:not(.dark-surface-hero) .stat-card:hover {
   border-color: #0073a8 !important;
   box-shadow: 0 10px 26px rgba(4, 30, 66, 0.1) !important;
 }
 
-/* Neutralize dark subtle inner badges on light surfaces */
-html.light main section:not(:first-of-type) .bg-white\/5 {
+/* Ensure subtle translucent white surfaces stay crisp & legible in day mode */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/5,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/\[0\.02\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/\[0\.03\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/\[0\.04\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/\[0\.06\] {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
+}
+
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-white\/15 {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.bg-white\/10:hover,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.bg-white\/10:hover,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.bg-white\/15:hover {
+  background-color: #cbd5e1 !important;
+  color: #041e42 !important;
+}
+
+/* Keep table headers & rows clean on light surfaces */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) table th {
+  color: #041e42 !important;
+}
+
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) table td {
+  color: #1f2937 !important;
+}
+
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .divide-white\/5 > :not(:first-child),
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .divide-white\/10 > :not(:first-child) {
+  border-color: #e2e8f0 !important;
+}
+
+/* Neutralize black gradient edge fades on sliders in light mode */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-gradient-to-r.from-black {
+  background-image: linear-gradient(to right, #f8fafc, rgba(248, 250, 252, 0.8), transparent) !important;
+}
+
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-gradient-to-l.from-black {
+  background-image: linear-gradient(to left, #f8fafc, rgba(248, 250, 252, 0.8), transparent) !important;
+}
+
+/* Light-mode section dividers (remove dark black blur fades) */
+html.light .bg-gradient-to-b.from-\[\#0a0a0a\],
+html.light .bg-gradient-to-t.from-\[\#0a0a0a\] {
+  background-image: none !important;
 }
 
 /* 8. High-Contrast Buttons in Light Mode */
@@ -352,48 +483,48 @@ html.light .btn-primary:hover {
 }
 
 html.light .btn-secondary,
-html.light main section:not(:first-of-type) button.border-white\/20,
-html.light main section:not(:first-of-type) a.border-white\/20,
-html.light main section:not(:first-of-type) button.border-white\/10,
-html.light main section:not(:first-of-type) a.border-white\/10,
-html.light main section:not(:first-of-type) button.border-slate-800,
-html.light main section:not(:first-of-type) a.border-slate-800 {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/20,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-slate-800,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-slate-800 {
   background-color: #ffffff !important;
   border: 1.5px solid #041e42 !important;
   color: #041e42 !important;
 }
 
 html.light .btn-secondary:hover,
-html.light main section:not(:first-of-type) button.border-white\/20:hover,
-html.light main section:not(:first-of-type) a.border-white\/20:hover {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20:hover,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/20:hover {
   background-color: #041e42 !important;
   color: #ffffff !important;
 }
 
 html.light .btn-secondary:hover *,
-html.light main section:not(:first-of-type) button.border-white\/20:hover * {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20:hover * {
   color: #ffffff !important;
 }
 
-/* 9. High-Contrast Accent Text on Light Surfaces (deep burnt orange >= 5.1:1 on white) */
-html.light main section:not(:first-of-type) .text-\[\#ff7700\],
-html.light main section:not(:first-of-type) .text-\[\#ff6600\],
-html.light main section:not(:first-of-type) .text-amber-400,
-html.light main section:not(:first-of-type) .text-amber-500,
-html.light main section:not(:first-of-type) .text-yellow-400,
-html.light main section:not(:first-of-type) .gold-text,
-html.light main section:not(:first-of-type) .accent-text {
-  color: #c2410c !important;
+/* 9. Keep orange headings exact on light surfaces (ensure body accent contrast on cards/links) */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-\[\#ff7700\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-\[\#ff6600\],
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-amber-400,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-amber-500,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-yellow-400,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .gold-text,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .accent-text {
+  color: #ff7700 !important;
 }
 
-html.light main section:not(:first-of-type) .text-emerald-400 {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .text-emerald-400 {
   color: #047857 !important;
 }
 
-html.light main section:not(:first-of-type) .bg-\[\#ff7700\]\/10,
-html.light main section:not(:first-of-type) .bg-\[\#ff6600\]\/10,
-html.light main section:not(:first-of-type) .bg-amber-400\/10,
-html.light main section:not(:first-of-type) .bg-yellow-400\/10 {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#ff7700\]\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-\[\#ff6600\]\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-amber-400\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .bg-yellow-400\/10 {
   background-color: #fff7ed !important;
   border-color: #fdba74 !important;
   color: #9a3412 !important;
@@ -427,25 +558,31 @@ html.light label {
 }
 
 /* 11. Borders & Dividers */
-html.light main section:not(:first-of-type) .border-white\/5,
-html.light main section:not(:first-of-type) .border-white\/10,
-html.light main section:not(:first-of-type) .border-white\/20,
-html.light main section:not(:first-of-type) .border-slate-800,
-html.light main section:not(:first-of-type) .border-slate-700,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-white\/5,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-white\/10,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-white\/15,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-white\/20,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-slate-800,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-slate-700,
 html.light hr {
   border-color: #cbd5e1 !important;
 }
 
+/* Keep orange accent border crisp on featured cards */
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .border-\[\#ff7700\]\/60 {
+  border-color: #ea580c !important;
+}
+
 /* 12. Icons */
-html.light main section:not(:first-of-type) svg:not(.accent-icon) {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) svg:not(.accent-icon) {
   color: #041e42;
 }
 
-html.light main section:not(:first-of-type) .accent-icon {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .accent-icon {
   color: #c2410c !important;
 }
 
-html.light main section:not(:first-of-type) .service-card:hover .accent-icon {
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .service-card:hover .accent-icon {
   color: #0073a8 !important;
 }
 

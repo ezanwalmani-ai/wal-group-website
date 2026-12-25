@@ -73,7 +73,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
   return (
     <div className="font-sans text-slate-100 bg-[#000000]">
       {/* HERO SECTION */}
-      <section className="relative min-h-[76vh] flex items-center justify-center bg-[#000000] text-white overflow-hidden py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="dark-surface-hero relative min-h-[76vh] flex items-center justify-center bg-[#000000] text-white overflow-hidden py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="absolute inset-0 z-0">
           <img
             src={homeHeroBg}

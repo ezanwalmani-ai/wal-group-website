@@ -15,7 +15,7 @@ export const MotionSection: React.FC<MotionSectionProps> = ({
   duration = 0.4,
 }) => {
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '200px 0px 50px 0px' }}
@@ -27,6 +27,6 @@ export const MotionSection: React.FC<MotionSectionProps> = ({
       className={className}
     >
       {children}
-    </motion.div>
+    </motion.section>
   );
 };
