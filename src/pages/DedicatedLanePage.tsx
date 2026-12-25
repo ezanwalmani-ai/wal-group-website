@@ -5,6 +5,7 @@ import { AnimatedImage } from '../components/AnimatedImage';
 import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
 import { useBooking } from '../context/BookingContext';
 
 interface Props {
@@ -32,8 +33,8 @@ export const DedicatedLanePage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
       <section className="pt-28 pb-20 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
+        <LineSyncGroup mode="split" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <LineSyncColumn role="anchor" className="lg:col-span-7 space-y-6">
             <RevealMask as="div" immediate delay={0.04} duration={0.55}>
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
                 Logistics Operations
@@ -66,8 +67,8 @@ export const DedicatedLanePage: React.FC<Props> = ({ navigate }) => {
                 Schedule Process Review
               </motion.button>
             </motion.div>
-          </div>
-          <div className="lg:col-span-5">
+          </LineSyncColumn>
+          <LineSyncColumn role="glide" intensity={0.85} className="lg:col-span-5">
             <AnimatedImage
               src="https://images.unsplash.com/photo-1519003722824-194d4455a60c"
               alt="Trucks on Highway Route Map Visualization"
@@ -79,8 +80,8 @@ export const DedicatedLanePage: React.FC<Props> = ({ navigate }) => {
               hoverEffect="zoom"
               priority={true}
             />
-          </div>
-        </div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
       <ScrollSheet className="z-[1] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
@@ -94,24 +95,28 @@ export const DedicatedLanePage: React.FC<Props> = ({ navigate }) => {
             <p className="text-slate-300 text-sm sm:text-base">Structured lifecycle management leaving zero steps to chance.</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {STEPS.map((st, idx) => (
-              <motion.div
-                key={st.num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.52, delay: Math.min(idx * 0.03, 0.2), ease: MOTION_EASE }}
-                className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-2"
+          <div className="space-y-6">
+            {Array.from({ length: Math.ceil(STEPS.length / 3) }, (_, rowIdx) => (
+              <LineSyncGroup
+                key={rowIdx}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
               >
-                <div className="flex justify-between items-center">
-                  <span className="text-2xl font-black text-[#ff7700]">{st.num}</span>
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                </div>
-                <h3 className="text-base font-bold text-white">{st.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{st.desc}</p>
-              </motion.div>
+                {STEPS.slice(rowIdx * 3, rowIdx * 3 + 3).map((st, colIdx) => (
+                  <LineSyncItem
+                    key={st.num}
+                    lane={colIdx}
+                    whileHover={{ y: -5 }}
+                    className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-2"
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="text-2xl font-black text-[#ff7700]">{st.num}</span>
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                    </div>
+                    <h3 className="text-base font-bold text-white">{st.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{st.desc}</p>
+                  </LineSyncItem>
+                ))}
+              </LineSyncGroup>
             ))}
           </div>
         </div>

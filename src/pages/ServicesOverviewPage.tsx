@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { LineSyncGroup, LineSyncItem } from '../components/LineSyncGrid';
 import { useBooking } from '../context/BookingContext';
 import {
   Monitor,
@@ -209,41 +210,43 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
       {/* MINIMAL HAIRLINE SERVICE DIRECTORY */}
       <ScrollSheet className="z-[1] py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-0 border-t border-white/10">
-            {filteredServices.map((s, idx) => {
-              const Icon = s.icon;
-              return (
-                <motion.button
-                  key={s.path}
-                  layout
-                  type="button"
-                  onClick={() => navigate(s.path)}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.08 }}
-                  whileHover={{ x: 4 }}
-                  transition={{ duration: 0.48, delay: Math.min(idx * 0.035, 0.25), ease: MOTION_EASE }}
-                  className="group py-7 border-b border-white/10 flex items-start justify-between gap-5 text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-start gap-4 min-w-0">
-                    <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-1 transition-transform duration-300 group-hover:scale-110" />
-                    <div className="space-y-1.5 min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        {s.category}
-                      </p>
-                      <h2 className="text-lg font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
-                        {s.title}
-                      </h2>
-                      <p className="text-sm text-slate-400 leading-relaxed max-w-md">
-                        {s.desc}
-                      </p>
-                    </div>
-                  </div>
+          <div className="border-t border-white/10">
+            {Array.from({ length: Math.ceil(filteredServices.length / 2) }, (_, rowIdx) => (
+              <LineSyncGroup
+                key={`${activeFilter}-${rowIdx}`}
+                className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-0"
+              >
+                {filteredServices.slice(rowIdx * 2, rowIdx * 2 + 2).map((s, colIdx) => {
+                  const Icon = s.icon;
+                  return (
+                    <LineSyncItem key={s.path} lane={colIdx} whileHover={{ x: 4 }}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(s.path)}
+                        className="group w-full h-full py-7 border-b border-white/10 flex items-start justify-between gap-5 text-left transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-start gap-4 min-w-0">
+                          <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-1 transition-transform duration-300 group-hover:scale-110" />
+                          <div className="space-y-1.5 min-w-0">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                              {s.category}
+                            </p>
+                            <h2 className="text-lg font-bold text-white group-hover:text-[#ff7700] transition-colors leading-snug">
+                              {s.title}
+                            </h2>
+                            <p className="text-sm text-slate-400 leading-relaxed max-w-md">
+                              {s.desc}
+                            </p>
+                          </div>
+                        </div>
 
-                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-2 transition-all duration-300 group-hover:translate-x-1.5" />
-                </motion.button>
-              );
-            })}
+                        <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-2 transition-all duration-300 group-hover:translate-x-1.5" />
+                      </button>
+                    </LineSyncItem>
+                  );
+                })}
+              </LineSyncGroup>
+            ))}
           </div>
         </div>
       </ScrollSheet>

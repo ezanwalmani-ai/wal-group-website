@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { MOTION_EASE } from './RevealMask';
-import { ScrollTextReveal } from './ScrollTextReveal';
 import { ScrollSheet } from './ScrollSheet';
+import { BaselineRow, BaselineSegment } from './BaselineText';
+import { LineSyncGroup, LineSyncItem } from './LineSyncGrid';
 
 interface PartnerPillar {
   number: string;
@@ -53,9 +54,14 @@ export const WhyPartnerSection: React.FC = () => {
             className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            <ScrollTextReveal shiftX={-16} shiftY={44} tilt={2.0}>
-              Why Partner With <span className="text-[#ff7700]">WAL GROUPS?</span>
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>
+                Why Partner With
+              </BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>
+                <span className="text-[#ff7700]">WAL GROUPS?</span>
+              </BaselineSegment>
+            </BaselineRow>
           </h2>
           <p className="text-base sm:text-lg font-medium text-slate-200">
             One Business. Multiple Moving Parts. One Team Behind It All.
@@ -66,15 +72,13 @@ export const WhyPartnerSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Clean 2x2 Hairline Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+        {/* Clean 2x2 Hairline Pillars — Left stays calm on line, Right glides beside it */}
+        <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
           {PARTNER_PILLARS.map((pillar, index) => (
-            <motion.div
+            <LineSyncItem
               key={pillar.number}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: index * 0.08, ease: MOTION_EASE }}
+              lane={index % 2}
+              row={Math.floor(index / 2)}
               className="pt-5 border-t border-white/10 space-y-2 group transition-transform duration-200 hover:-translate-y-0.5"
             >
               <span className="font-mono tabular-nums text-xs font-bold text-[#ff7700]">
@@ -84,9 +88,9 @@ export const WhyPartnerSection: React.FC = () => {
                 {pillar.title}
               </h3>
               <p className="text-sm text-slate-400 leading-relaxed">{pillar.description}</p>
-            </motion.div>
+            </LineSyncItem>
           ))}
-        </div>
+        </LineSyncGroup>
 
         {/* Simple Closing Line */}
         <motion.div

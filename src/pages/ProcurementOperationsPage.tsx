@@ -21,6 +21,7 @@ import procurementHeroImg from '../assets/images/procurement_hero_clean_17980324
 import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
 
 interface Props {
   navigate: (path: string) => void;
@@ -183,8 +184,8 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
     <div className="font-sans bg-[#000000] text-slate-100">
       {/* SECTION 1: HERO */}
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-5">
+        <LineSyncGroup mode="split" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <LineSyncColumn role="anchor" className="lg:col-span-6 space-y-5">
             <RevealMask as="div" immediate delay={0.04} duration={0.55}>
               <p className="text-xs font-bold uppercase tracking-widest text-[#ff7700]">
                 Business Operations Support
@@ -239,15 +240,15 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                 Explore Our Services
               </motion.button>
             </motion.div>
-          </div>
+          </LineSyncColumn>
 
-          <motion.div
-            initial={{ opacity: 0.92, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.85, ease: MOTION_EASE }}
-            className="lg:col-span-6"
-          >
-            <div className="rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0c] aspect-[3/2]">
+          <LineSyncColumn role="glide" intensity={0.85} className="lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0.92, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, ease: MOTION_EASE }}
+              className="rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0c] aspect-[3/2]"
+            >
               <img
                 src={procurementHeroImg}
                 alt="Procurement operations specialists reviewing supplier folders and shipment boxes in a modern logistics office"
@@ -256,9 +257,9 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                 decoding="async"
                 className="w-full h-full object-cover object-center"
               />
-            </div>
-          </motion.div>
-        </div>
+            </motion.div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
       {/* SECTION 2: WHAT WE DO */}
@@ -292,15 +293,13 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {SUPPORT_SERVICES.map(({ icon: Icon, title, points }, idx) => (
-              <motion.div
+              <LineSyncItem
                 key={title}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
+                lane={idx % 3}
+                row={Math.floor(idx / 3)}
                 whileHover={{ y: -5 }}
-                transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
                 className="glass-panel p-6 sm:p-7 hover:border-[#ff7700]/45 transition-colors flex flex-col gap-4"
               >
                 <div className="w-10 h-10 rounded-xl bg-white/5 text-[#ff7700] border border-white/10 flex items-center justify-center shrink-0">
@@ -318,9 +317,9 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 
@@ -341,15 +340,13 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <LineSyncGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {INDUSTRIES.map(({ icon: Icon, title, desc }, idx) => (
-              <motion.div
+              <LineSyncItem
                 key={title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
+                lane={idx % 3}
+                row={Math.floor(idx / 3)}
                 whileHover={{ y: -5 }}
-                transition={{ duration: 0.52, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
                 className="glass-panel p-6 hover:border-[#ff7700]/45 transition-colors flex flex-col gap-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-white/5 text-[#ff7700] border border-white/10 flex items-center justify-center shrink-0">
@@ -357,9 +354,9 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                 </div>
                 <h3 className="text-base font-bold text-white">{title}</h3>
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{desc}</p>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 
@@ -377,14 +374,11 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <LineSyncGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {PROCESS_STEPS.map((step, idx) => (
-              <motion.div
+              <LineSyncItem
                 key={step.num}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.5, delay: idx * 0.06, ease: MOTION_EASE }}
+                lane={idx}
                 className="pt-4 border-t border-white/15 space-y-2"
               >
                 <span className="text-xs font-bold text-[#ff7700] tabular-nums">
@@ -392,9 +386,9 @@ export const ProcurementOperationsPage: React.FC<Props> = ({ navigate }) => {
                 </span>
                 <h3 className="text-base font-bold text-white">{step.title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{step.desc}</p>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 

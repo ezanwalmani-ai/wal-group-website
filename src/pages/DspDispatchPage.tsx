@@ -5,6 +5,8 @@ import { AnimatedImage } from '../components/AnimatedImage';
 import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
+import { BaselineRow, BaselineSegment } from '../components/BaselineText';
 import { useBooking } from '../context/BookingContext';
 
 interface Props {
@@ -36,8 +38,8 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
     <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
       {/* Hero */}
       <section className="pt-28 pb-20 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
+        <LineSyncGroup mode="split" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <LineSyncColumn role="anchor" className="lg:col-span-7 space-y-6">
             <RevealMask as="div" immediate delay={0.04} duration={0.55}>
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
                 Amazon DSP Operations
@@ -82,8 +84,8 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
                 Contact Dispatch Team
               </motion.button>
             </motion.div>
-          </div>
-          <div className="lg:col-span-5">
+          </LineSyncColumn>
+          <LineSyncColumn role="glide" intensity={0.85} className="lg:col-span-5">
             <AnimatedImage
               src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d"
               alt="Netradyne and Cortex Command Center Screen"
@@ -95,8 +97,8 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
               hoverEffect="zoom"
               priority={true}
             />
-          </div>
-        </div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
       {/* Overview & Key Features */}
@@ -113,47 +115,43 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {FEATURES.map(({ icon: Icon, title, desc }, idx) => (
-              <motion.div
+              <LineSyncItem
                 key={title}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
+                lane={idx % 3}
+                row={Math.floor(idx / 3)}
                 whileHover={{ y: -5 }}
-                transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
                 className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-3"
               >
                 <Icon className="w-7 h-7 text-[#ff7700] accent-icon" />
                 <h3 className="text-lg font-bold text-white">{title}</h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{desc}</p>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
 
           {/* Dispute Workflow */}
           <div className="service-card glass-panel p-7 sm:p-8 rounded-2xl border border-white/10 space-y-5">
             <h3 className="text-xl font-bold text-[#ff7700]">
-              <ScrollTextReveal shiftY={30} tilt={1.4}>
-                Violation Dispute Management Workflow
-              </ScrollTextReveal>
+              <BaselineRow>
+                <BaselineSegment index={0} total={2}>Violation Dispute</BaselineSegment>{' '}
+                <BaselineSegment index={1} total={2}>Management Workflow</BaselineSegment>
+              </BaselineRow>
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs font-semibold">
+            <LineSyncGroup className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs font-semibold">
               {WORKFLOW.map((step, idx) => (
-                <motion.div
+                <LineSyncItem
                   key={step}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
+                  lane={idx}
                   whileHover={{ y: -3 }}
-                  transition={{ duration: 0.45, delay: idx * 0.04, ease: MOTION_EASE }}
                   className="bg-white/5 text-slate-200 p-3.5 rounded-xl border border-white/10 flex items-center justify-center gap-1.5"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#ff7700] shrink-0" />
                   <span>{step}</span>
-                </motion.div>
+                </LineSyncItem>
               ))}
-            </div>
+            </LineSyncGroup>
           </div>
         </div>
       </ScrollSheet>

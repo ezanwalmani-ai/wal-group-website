@@ -4,7 +4,8 @@ import { ArrowRight, Quote, TrendingUp } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import { ScrollSheet } from '../components/ScrollSheet';
-import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { LineSyncGroup, LineSyncColumn } from '../components/LineSyncGrid';
+import { BaselineRow, BaselineSegment } from '../components/BaselineText';
 
 interface Props {
   navigate: (path: string) => void;
@@ -80,16 +81,12 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
       >
         <div className="max-w-6xl mx-auto space-y-8">
           {CASE_STUDIES.map((study, idx) => (
-            <motion.div
+            <LineSyncGroup
               key={study.title}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.62, delay: idx * 0.08, ease: MOTION_EASE }}
-              whileHover={{ y: -4 }}
+              mode="split"
               className="service-card glass-panel rounded-2xl p-7 sm:p-10 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center transition-shadow"
             >
-              <div className="lg:col-span-8 space-y-4">
+              <LineSyncColumn role="anchor" intensity={0.65} className="lg:col-span-8 space-y-4">
                 <span className="text-xs font-bold text-[#ff7700] uppercase tracking-wider block">
                   {study.tag}
                 </span>
@@ -103,9 +100,9 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
                   <Quote className="w-4 h-4 text-[#ff7700] inline mr-1.5" />
                   &ldquo;{study.quote}&rdquo; &mdash; {study.author}
                 </div>
-              </div>
+              </LineSyncColumn>
 
-              <div className="lg:col-span-4 bg-white/5 border border-white/10 p-6 rounded-xl space-y-3 text-center">
+              <LineSyncColumn role="glide" intensity={0.7 + idx * 0.1} className="lg:col-span-4 bg-white/5 border border-white/10 p-6 rounded-xl space-y-3 text-center">
                 <div className="text-2xl sm:text-3xl font-extrabold text-[#ff7700]">
                   {study.headlineMetric}
                 </div>
@@ -114,8 +111,8 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
                     {metric}
                   </div>
                 ))}
-              </div>
-            </motion.div>
+              </LineSyncColumn>
+            </LineSyncGroup>
           ))}
         </div>
       </ScrollSheet>
@@ -127,9 +124,10 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
       >
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            <ScrollTextReveal tilt={1.2}>
-              Ready to write your turnaround story?
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>Ready to write</BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>your turnaround story?</BaselineSegment>
+            </BaselineRow>
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
             Book a Discovery Call to walk through your station metrics and see where we can recover time and margin.

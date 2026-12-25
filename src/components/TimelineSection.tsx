@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 import { MOTION_EASE } from './RevealMask';
-import { ScrollTextReveal } from './ScrollTextReveal';
+import { BaselineRow, BaselineSegment } from './BaselineText';
+import { LineSyncGroup, LineSyncItem } from './LineSyncGrid';
 import {
   ScanSearch,
   Cpu,
@@ -220,10 +221,14 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
             className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.12]"
             style={{ textWrap: 'balance' }}
           >
-            <ScrollTextReveal shiftY={44} tilt={2.0}>
-              From Operational Challenges to{' '}
-              <span className="text-[#ff7700]">Scalable Logistics Operations.</span>
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>
+                From Operational Challenges to
+              </BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>
+                <span className="text-[#ff7700]">Scalable Logistics Operations.</span>
+              </BaselineSegment>
+            </BaselineRow>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
@@ -248,18 +253,15 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
             className="lg:hidden absolute top-6 bottom-6 left-[21px] w-px bg-white/15 pointer-events-none sm:hidden"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-4 relative z-10">
+          <LineSyncGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-4 relative z-10">
             {WORKFLOW_STEPS.map((step, index) => {
               const Icon = step.icon;
               const isReached = activeStep >= index;
 
               return (
-                <motion.div
+                <LineSyncItem
                   key={step.number}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.56, delay: index * 0.085, ease: MOTION_EASE }}
+                  lane={index}
                   className="relative flex flex-row sm:flex-col items-stretch gap-4 sm:gap-5 group"
                 >
                   {/* Step Node & Directional Connector */}
@@ -318,10 +320,10 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
                       <span className="text-slate-300">{step.statement}</span>
                     </div>
                   </div>
-                </motion.div>
+                </LineSyncItem>
               );
             })}
-          </div>
+          </LineSyncGroup>
         </div>
 
         {/* Company Metrics Strip */}
@@ -364,8 +366,14 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
             className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            You Focus on Growing Your Fleet.{' '}
-            <span className="text-[#ff7700]">We Handle the Operations Behind It.</span>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>
+                You Focus on Growing Your Fleet.
+              </BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>
+                <span className="text-[#ff7700]">We Handle the Operations Behind It.</span>
+              </BaselineSegment>
+            </BaselineRow>
           </h3>
 
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">

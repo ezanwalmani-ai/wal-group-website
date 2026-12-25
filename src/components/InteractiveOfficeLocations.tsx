@@ -4,6 +4,7 @@ import bengaluruOfficeImg from '../assets/images/bengaluru_office_interior_17980
 import { ScrollSheet } from './ScrollSheet';
 import { ScrollTextReveal } from './ScrollTextReveal';
 import { AnimatedImage } from './AnimatedImage';
+import { LineSyncGroup, LineSyncColumn } from './LineSyncGrid';
 
 const OFFICE = {
   eyebrow: 'Indiranagar, Bengaluru · India',
@@ -32,24 +33,26 @@ export const InteractiveOfficeLocations: React.FC = () => {
       innerClassName="py-16 sm:py-24"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <LineSyncGroup mode="split" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Natural editorial office photograph */}
-          <figure className="lg:col-span-6 space-y-3">
-            <AnimatedImage
-              src={bengaluruOfficeImg}
-              alt="Wal Group workspace in Indiranagar, Bengaluru"
-              width={1200}
-              height={900}
-              className="rounded-xl border border-white/10 bg-[#121215] aspect-[4/3]"
-              imgClassName="w-full h-full object-cover object-center"
-            />
-            <figcaption className="text-xs text-slate-400">
-              100 Feet Road, Indiranagar · Bengaluru
-            </figcaption>
-          </figure>
+          <LineSyncColumn role="glide" intensity={0.8} className="lg:col-span-6">
+            <figure className="space-y-3">
+              <AnimatedImage
+                src={bengaluruOfficeImg}
+                alt="Wal Group workspace in Indiranagar, Bengaluru"
+                width={1200}
+                height={900}
+                containerClassName="rounded-xl border border-white/10 bg-[#121215] aspect-[4/3]"
+                className="w-full h-full object-cover object-center"
+              />
+              <figcaption className="text-xs text-slate-400">
+                100 Feet Road, Indiranagar · Bengaluru
+              </figcaption>
+            </figure>
+          </LineSyncColumn>
 
           {/* Calm, typographic office details */}
-          <div className="lg:col-span-6 space-y-7">
+          <LineSyncColumn role="anchor" intensity={0.7} className="lg:col-span-6 space-y-7">
             <div className="space-y-3">
               <p className="text-xs font-medium text-[#ff7700] tracking-wide">
                 {OFFICE.eyebrow}
@@ -127,8 +130,8 @@ export const InteractiveOfficeLocations: React.FC = () => {
                 <ArrowUpRight className="w-4 h-4 shrink-0" />
               </a>
             </div>
-          </div>
-        </div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </div>
     </ScrollSheet>
   );

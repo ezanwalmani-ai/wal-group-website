@@ -6,9 +6,10 @@ import { EcosystemFluencySection } from '../components/EcosystemFluencySection';
 import { TimelineSection } from '../components/TimelineSection';
 import { WhyPartnerSection } from '../components/WhyPartnerSection';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
-import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollKineticBand } from '../components/ScrollKineticBand';
+import { BaselineRow, BaselineSegment } from '../components/BaselineText';
+import { LineSyncGroup, LineSyncItem } from '../components/LineSyncGrid';
 import homeHeroBg from '../assets/images/home_hero_ops_backdrop_1798041571245.jpg';
 import {
   ArrowRight,
@@ -196,9 +197,14 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                <ScrollTextReveal shiftX={-18} shiftY={44} tilt={2.2}>
-                  Our Core <span className="text-[#ff7700]">Services</span>
-                </ScrollTextReveal>
+                <BaselineRow>
+                  <BaselineSegment index={0} total={2}>
+                    Our Core
+                  </BaselineSegment>{' '}
+                  <BaselineSegment index={1} total={2}>
+                    <span className="text-[#ff7700]">Services</span>
+                  </BaselineSegment>
+                </BaselineRow>
               </h2>
               <p className="text-sm sm:text-base text-slate-400">
                 Dedicated teams for fleet operations, back-office support, and digital growth.
@@ -215,43 +221,41 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {CORE_SERVICES.map((service, index) => {
               const Icon = service.icon;
               return (
-                <motion.button
+                <LineSyncItem
                   key={service.path}
-                  type="button"
-                  initial={{ opacity: 0, y: 28, scale: 0.97 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.12 }}
+                  lane={index % 3}
+                  row={Math.floor(index / 3)}
                   whileHover={{ y: -5 }}
                   whileTap={{ scale: 0.985 }}
-                  transition={{
-                    duration: 0.58,
-                    delay: index * 0.055,
-                    ease: MOTION_EASE,
-                  }}
-                  onClick={() => navigate(service.path)}
-                  className="service-card group p-6 rounded-2xl bg-[#0b0b0d] border border-white/10 hover:border-[#ff7700]/60 transition-colors flex items-start justify-between gap-4 text-left cursor-pointer will-change-transform"
+                  className="flex"
                 >
-                  <div className="flex items-start gap-4 min-w-0">
-                    <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-110" />
-                    <div className="space-y-1.5 min-w-0">
-                      <h3 className="text-base font-bold text-white leading-snug">
-                        {service.title}
-                      </h3>
-                      <p className="text-sm text-slate-400 leading-relaxed">
-                        {service.description}
-                      </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate(service.path)}
+                    className="service-card group w-full h-full p-6 rounded-2xl bg-[#0b0b0d] border border-white/10 hover:border-[#ff7700]/60 transition-colors flex items-start justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <div className="flex items-start gap-4 min-w-0">
+                      <Icon className="w-5 h-5 text-[#ff7700] accent-icon shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-110" />
+                      <div className="space-y-1.5 min-w-0">
+                        <h3 className="text-base font-bold text-white leading-snug">
+                          {service.title}
+                        </h3>
+                        <p className="text-sm text-slate-400 leading-relaxed">
+                          {service.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-1 transition-all duration-200 group-hover:translate-x-1" />
-                </motion.button>
+                    <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#ff7700] accent-icon shrink-0 mt-1 transition-all duration-200 group-hover:translate-x-1" />
+                  </button>
+                </LineSyncItem>
               );
             })}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 
@@ -276,10 +280,14 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
           </motion.div>
 
           <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.1]">
-            <ScrollTextReveal shiftY={48} tilt={2.0}>
-              Ready to Streamline Your{' '}
-              <span className="gold-text italic font-serif">Backend Operations?</span>
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>
+                Ready to Streamline Your
+              </BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>
+                <span className="gold-text italic font-serif">Backend Operations?</span>
+              </BaselineSegment>
+            </BaselineRow>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">

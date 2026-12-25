@@ -5,6 +5,7 @@ import { AnimatedImage } from '../components/AnimatedImage';
 import { ScrollSheet } from '../components/ScrollSheet';
 import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
 import { useBooking } from '../context/BookingContext';
 
 interface Props {
@@ -24,8 +25,8 @@ export const AfpAccountingPage: React.FC<Props> = ({ navigate }) => {
   return (
     <div className="font-sans bg-[#000000] text-slate-100 min-h-screen">
       <section className="pt-28 pb-20 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
+        <LineSyncGroup mode="split" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <LineSyncColumn role="anchor" className="lg:col-span-7 space-y-6">
             <RevealMask as="div" immediate delay={0.04} duration={0.55}>
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ff7700]">
                 Amazon Freight Operations
@@ -58,8 +59,8 @@ export const AfpAccountingPage: React.FC<Props> = ({ navigate }) => {
                 Request Financial Analysis
               </motion.button>
             </motion.div>
-          </div>
-          <div className="lg:col-span-5">
+          </LineSyncColumn>
+          <LineSyncColumn role="glide" intensity={0.85} className="lg:col-span-5">
             <AnimatedImage
               src="https://images.unsplash.com/photo-1551836022-d5d88e9218df"
               alt="Trucking TMS and Financial Profitability Dashboards"
@@ -71,28 +72,25 @@ export const AfpAccountingPage: React.FC<Props> = ({ navigate }) => {
               hoverEffect="zoom"
               priority={true}
             />
-          </div>
-        </div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
       <ScrollSheet className="z-[1] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <LineSyncGroup className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map(({ icon: Icon, title, desc }, idx) => (
-            <motion.div
+            <LineSyncItem
               key={title}
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
+              lane={idx}
               whileHover={{ y: -5 }}
-              transition={{ duration: 0.55, delay: idx * 0.05, ease: MOTION_EASE }}
               className="service-card glass-panel p-6 rounded-2xl border border-white/10 space-y-3"
             >
               <Icon className="w-7 h-7 text-[#ff7700] accent-icon" />
               <h3 className="text-lg font-bold text-white">{title}</h3>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{desc}</p>
-            </motion.div>
+            </LineSyncItem>
           ))}
-        </div>
+        </LineSyncGroup>
       </ScrollSheet>
 
       <ScrollSheet className="z-[2] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">

@@ -5,6 +5,8 @@ import { IndustriesSlider } from '../components/IndustriesSlider';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import { ScrollTextReveal } from '../components/ScrollTextReveal';
 import { ScrollSheet } from '../components/ScrollSheet';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
+import { BaselineRow, BaselineSegment } from '../components/BaselineText';
 import { useBooking } from '../context/BookingContext';
 import officeInteriorImg from '../assets/images/bengaluru_office_interior_1798018885940.jpg';
 
@@ -46,8 +48,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
     <div className="font-sans text-slate-100 bg-[#000000]">
       {/* HERO */}
       <section className="bg-[#000000] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-4">
+        <LineSyncGroup mode="split" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <LineSyncColumn role="anchor" className="lg:col-span-7 space-y-4">
             <RevealMask as="div" immediate delay={0.04} duration={0.55}>
               <p className="text-xs font-bold text-[#ff7700] uppercase tracking-[0.16em]">
                 OUR STORY · OUR PHILOSOPHY
@@ -81,15 +83,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
               WAL GROUPS was built around a simple belief: successful businesses are built on strong
               relationships, reliable people, and knowing someone has your back.
             </motion.p>
-          </div>
+          </LineSyncColumn>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.72, delay: 0.2, ease: MOTION_EASE }}
-            className="lg:col-span-5"
-          >
-            <div className="rounded-2xl overflow-hidden border border-white/10">
+          <LineSyncColumn role="glide" intensity={0.85} className="lg:col-span-5">
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.72, delay: 0.2, ease: MOTION_EASE }}
+              className="rounded-2xl overflow-hidden border border-white/10"
+            >
               <img
                 src={officeInteriorImg}
                 alt="WAL GROUPS team working inside our office"
@@ -99,9 +101,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
                 height={900}
                 className="w-full h-auto aspect-[4/3] object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
               />
-            </div>
-          </motion.div>
-        </div>
+            </motion.div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
       {/* STORY */}
@@ -137,49 +139,41 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
 
       {/* STATS */}
       <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+        <LineSyncGroup className="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
           {ABOUT_STATS.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.52, delay: index * 0.07, ease: MOTION_EASE }}
-              className="space-y-1"
-            >
+            <LineSyncItem key={stat.label} lane={index} className="space-y-1">
               <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums">
                 {stat.value}
               </div>
               <div className="text-xs sm:text-sm text-slate-400">{stat.label}</div>
-            </motion.div>
+            </LineSyncItem>
           ))}
-        </div>
+        </LineSyncGroup>
       </section>
 
       {/* CORE VALUES */}
       <ScrollSheet className="z-[2] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-5xl mx-auto space-y-8">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            <ScrollTextReveal shiftX={-14} shiftY={40} tilt={1.8}>
-              Our Core <span className="text-[#ff7700]">Values</span>
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>Our Core</BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}><span className="text-[#ff7700]">Values</span></BaselineSegment>
+            </BaselineRow>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
             {CORE_VALUES.map((value, index) => (
-              <motion.div
+              <LineSyncItem
                 key={value.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: index * 0.08, ease: MOTION_EASE }}
+                lane={index % 2}
+                row={Math.floor(index / 2)}
                 className="pt-4 border-t border-white/10 space-y-1.5 transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <h3 className="text-base sm:text-lg font-bold text-white">{value.title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{value.description}</p>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 
@@ -190,10 +184,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
             className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            <ScrollTextReveal shiftY={44} tilt={1.8}>
-              Your Business Is Your Vision.{' '}
-              <span className="text-[#ff7700]">Helping You Move It Forward Is Ours.</span>
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>
+                Your Business Is Your Vision.
+              </BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>
+                <span className="text-[#ff7700]">Helping You Move It Forward Is Ours.</span>
+              </BaselineSegment>
+            </BaselineRow>
           </h2>
           <p className="text-xs sm:text-sm text-slate-400">
             WAL GROUPS — Built on Relationships. Driven by Operations. Focused on Your Growth.

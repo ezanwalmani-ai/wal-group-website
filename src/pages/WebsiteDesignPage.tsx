@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
 import { ScrollSheet } from '../components/ScrollSheet';
-import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { BaselineRow, BaselineSegment } from '../components/BaselineText';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import type { WebsitePackageInfo } from '../components/WebsiteProjectModal';
 
@@ -254,8 +255,8 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
     <div className="bg-[#000000] text-slate-100 font-sans">
       {/* 1. FOCUSED HERO */}
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#000000] border-b border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-5 space-y-6">
+        <LineSyncGroup mode="split" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <LineSyncColumn role="anchor" className="lg:col-span-5 space-y-6">
             <RevealMask as="div" immediate delay={0.04} duration={0.55}>
               <p className="text-xs font-semibold text-[#ff7700] tracking-widest uppercase">
                 CUSTOM BUILT · TAILORED TO YOUR SECTOR
@@ -324,15 +325,16 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               <span aria-hidden="true">·</span>
               <span>3–15 day delivery</span>
             </motion.div>
-          </div>
+          </LineSyncColumn>
 
           {/* Right: Clean interactive site preview */}
-          <motion.div
-            initial={{ opacity: 0.9, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.85, ease: MOTION_EASE }}
-            className="lg:col-span-7 space-y-3"
-          >
+          <LineSyncColumn role="glide" intensity={0.8} className="lg:col-span-7">
+            <motion.div
+              initial={{ opacity: 0.9, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, ease: MOTION_EASE }}
+              className="space-y-3"
+            >
             <a
               href={activeShowcase.url}
               target="_blank"
@@ -394,8 +396,9 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
-          </motion.div>
-        </div>
+            </motion.div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
       {/* 2. SELECTED WORK */}
@@ -403,26 +406,26 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
-                Recent Work
-              </ScrollTextReveal>
+              <BaselineRow>
+                <BaselineSegment index={0} total={2}>Recent</BaselineSegment>{' '}
+                <BaselineSegment index={1} total={2}>Work</BaselineSegment>
+              </BaselineRow>
             </h2>
             <p className="text-sm text-slate-400">
               Live and concept builds across freight, roadside towing, healthcare, staffing, and operations.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {PORTFOLIO_ITEMS.map((item, idx) => (
-              <motion.article
+              <LineSyncItem
                 key={item.id}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
+                lane={idx % 3}
+                row={Math.floor(idx / 3)}
                 whileHover={{ y: -5 }}
-                transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.25), ease: MOTION_EASE }}
                 className="group space-y-3"
               >
+                <article className="space-y-3">
                 <a
                   href={item.url}
                   target="_blank"
@@ -462,9 +465,10 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     {item.summary}
                   </p>
                 </div>
-              </motion.article>
+                </article>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 
@@ -474,9 +478,10 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
-                  Transparent Packages
-                </ScrollTextReveal>
+                <BaselineRow>
+                  <BaselineSegment index={0} total={2}>Transparent</BaselineSegment>{' '}
+                  <BaselineSegment index={1} total={2}>Packages</BaselineSegment>
+                </BaselineRow>
               </h2>
               <p className="text-sm text-slate-400">
                 One-time build fees with domain, hosting, and SSL included for year one.
@@ -487,15 +492,12 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
             {PACKAGES.map((pkg, idx) => (
-              <motion.div
+              <LineSyncItem
                 key={pkg.id}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
+                lane={idx}
                 whileHover={{ y: -6 }}
-                transition={{ duration: 0.55, delay: idx * 0.06, ease: MOTION_EASE }}
                 className={`p-6 rounded-xl border flex flex-col justify-between gap-6 ${
                   pkg.featured
                     ? 'bg-[#0e0b08] border-[#ff7700]/60'
@@ -559,9 +561,9 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     </a>
                   </div>
                 </div>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
 
           {/* Collapsible Detailed Package Comparison */}
           <div className="pt-2">
@@ -624,18 +626,17 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       <ScrollSheet className="z-[3] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
-              How It Works
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={3}>How</BaselineSegment>{' '}
+              <BaselineSegment index={1} total={3}>It</BaselineSegment>{' '}
+              <BaselineSegment index={2} total={3}>Works</BaselineSegment>
+            </BaselineRow>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <LineSyncGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {PROCESS_STEPS.map((step, idx) => (
-              <motion.div
+              <LineSyncItem
                 key={step.num}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.5, delay: idx * 0.06, ease: MOTION_EASE }}
+                lane={idx}
                 className="pt-4 border-t border-white/15 space-y-2"
               >
                 <span className="text-xs font-semibold text-[#ff7700] tabular-nums">
@@ -643,9 +644,9 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 </span>
                 <h3 className="text-base font-bold text-white">{step.title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{step.desc}</p>
-              </motion.div>
+              </LineSyncItem>
             ))}
-          </div>
+          </LineSyncGroup>
         </div>
       </ScrollSheet>
 
@@ -653,9 +654,10 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       <ScrollSheet className="z-[4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-3xl mx-auto space-y-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            <ScrollTextReveal shiftX={-12} shiftY={34} tilt={1.6}>
-              Common Questions
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={2}>Common</BaselineSegment>{' '}
+              <BaselineSegment index={1} total={2}>Questions</BaselineSegment>
+            </BaselineRow>
           </h2>
           <div className="divide-y divide-white/10 border-y border-white/10">
             {FAQS.map((faq, idx) => {
@@ -700,9 +702,11 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
       <ScrollSheet className="z-[5] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-            <ScrollTextReveal shiftY={40} tilt={1.8}>
-              Ready to build your website?
-            </ScrollTextReveal>
+            <BaselineRow>
+              <BaselineSegment index={0} total={3}>Ready to</BaselineSegment>{' '}
+              <BaselineSegment index={1} total={3}>build your</BaselineSegment>{' '}
+              <BaselineSegment index={2} total={3}>website?</BaselineSegment>
+            </BaselineRow>
           </h2>
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
             Share your requirements or schedule a quick call to confirm scope and timeline.
