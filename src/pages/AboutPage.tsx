@@ -206,7 +206,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
               className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
-              <span>Book a Discovery Call</span>
+              <span>Schedule a Meeting</span>
             </motion.button>
             <motion.button
               type="button"

@@ -130,7 +130,7 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
             </BaselineRow>
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
-            Book a Discovery Call to walk through your station metrics and see where we can recover time and margin.
+            Schedule a Meeting to walk through your station metrics and see where we can recover time and margin.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <motion.button
@@ -140,7 +140,7 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
               onClick={openBookDemo}
               className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer"
             >
-              <span>Book a Discovery Call</span>
+              <span>Schedule a Meeting</span>
               <ArrowRight className="w-4 h-4" />
             </motion.button>
             <motion.button

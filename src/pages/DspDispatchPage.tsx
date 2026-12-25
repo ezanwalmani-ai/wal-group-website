@@ -71,7 +71,7 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer"
               >
-                <span>Book a Discovery Call</span>
+                <span>Schedule a Meeting</span>
                 <ArrowRight className="w-4 h-4" />
               </motion.button>
               <motion.button
@@ -172,7 +172,7 @@ export const DspDispatchPage: React.FC<Props> = ({ navigate }) => {
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer"
             >
-              <span>Book a Discovery Call</span>
+              <span>Schedule a Meeting</span>
               <ArrowRight className="w-4 h-4" />
             </motion.button>
             <motion.button

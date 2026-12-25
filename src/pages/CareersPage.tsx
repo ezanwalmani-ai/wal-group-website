@@ -4,22 +4,74 @@ import { JobApplication } from '../types';
 import { EmailLink } from '../components/EmailLink';
 import { RevealMask, MOTION_EASE } from '../components/RevealMask';
 import { ScrollSheet } from '../components/ScrollSheet';
-import { 
-  CheckCircle2, 
-  Upload, 
-  ArrowLeft, 
-  Briefcase, 
-  FileText, 
+import { BaselineRow, BaselineSegment } from '../components/BaselineText';
+import { LineSyncGroup, LineSyncItem, LineSyncColumn } from '../components/LineSyncGrid';
+import {
+  CheckCircle2,
+  Upload,
+  ArrowRight,
   AlertCircle,
   Loader2,
-  User,
-  X
+  FileText,
+  X,
 } from 'lucide-react';
 import { saveJobApplicationToSupabase, uploadResumeToSupabaseStorage } from '../lib/supabase';
+import officeInteriorImg from '../assets/images/bengaluru_office_interior_1798018885940.jpg';
 
 interface Props {
   navigate: (path: string) => void;
 }
+
+const CULTURE_PILLARS = [
+  {
+    num: '01',
+    title: 'Remote-First Flexibility',
+    desc: 'Work from anywhere with structured shifts, equipment support, and leadership that values ownership over micromanagement.',
+  },
+  {
+    num: '02',
+    title: 'US Client Exposure',
+    desc: 'Build hands-on expertise inside Amazon DSP, Amazon Relay, QuickBooks, ADP, and enterprise operations workflows.',
+  },
+  {
+    num: '03',
+    title: 'Clear Career Growth',
+    desc: 'Regular performance reviews, certification support, and a direct path from specialist to team lead and operations manager.',
+  },
+];
+
+const OPEN_ROLES = [
+  {
+    role: 'Dispatch Support Specialist',
+    team: 'DSP & AFP Operations',
+    mode: 'Remote · Full-time',
+  },
+  {
+    role: 'Accounting & Payroll Specialist',
+    team: 'Finance & Compliance',
+    mode: 'Remote · Full-time',
+  },
+  {
+    role: 'HR Recruitment Specialist',
+    team: 'People & Hiring',
+    mode: 'Remote · Full-time',
+  },
+  {
+    role: 'Digital Marketing Specialist',
+    team: 'Growth & Brand',
+    mode: 'Hybrid · Full-time',
+  },
+  {
+    role: 'Website Developer',
+    team: 'Web Engineering',
+    mode: 'Remote / Hybrid',
+  },
+  {
+    role: 'Virtual Assistant',
+    team: 'Executive Support',
+    mode: 'Remote · Full-time',
+  },
+];
 
 export const CareersPage: React.FC<Props> = ({ navigate }) => {
   const [uploading, setUploading] = useState(false);
@@ -27,6 +79,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
   const [submittedApp, setSubmittedApp] = useState<JobApplication | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -39,10 +92,12 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
     currentCompany: '',
     noticePeriod: 'Immediately available',
     expectedSalary: '',
-    coverLetter: ''
+    coverLetter: '',
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -59,11 +114,21 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
     }
   };
 
+  const handleSelectRole = (position: string) => {
+    setFormData((prev) => ({ ...prev, position }));
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const handleApplicationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (uploading) return;
 
-    if (!formData.fullName.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.expectedSalary.trim()) {
+    if (
+      !formData.fullName.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.expectedSalary.trim()
+    ) {
       setSubmitError('Please complete all required fields.');
       return;
     }
@@ -79,7 +144,6 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
     let resumeUrl = '';
     const resumeFileName = selectedFile.name;
 
-    // 1. Handle resume file upload
     try {
       const uploadRes = await uploadResumeToSupabaseStorage(selectedFile);
       if (!uploadRes.success) {
@@ -113,35 +177,37 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
       resumeFileName,
       coverLetter: formData.coverLetter,
       appliedAt: nowISO,
-      status: 'New'
+      status: 'New',
     };
 
     try {
-      // 2. Save directly to Supabase job_applications table
       const res = await saveJobApplicationToSupabase({
         ...app,
-        resumeUrl
+        resumeUrl,
       });
 
       if (!res.success) {
-        setSubmitError(res.error || 'Failed to submit job application to database. Please check your connection and try again.');
+        setSubmitError(
+          res.error ||
+            'Failed to submit job application to database. Please check your connection and try again.'
+        );
         setUploading(false);
         return;
       }
 
-      // Save to local storage for quick user review
-      const existing = JSON.parse(localStorage.getItem('wal_groups_careers') || localStorage.getItem('walmani_careers') || '[]');
+      const existing = JSON.parse(
+        localStorage.getItem('wal_groups_careers') || localStorage.getItem('walmani_careers') || '[]'
+      );
       existing.unshift(app);
       localStorage.setItem('wal_groups_careers', JSON.stringify(existing));
 
-      // Trigger backend server route for email notifications
       fetch('/api/careers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...app,
-          resumeUrl
-        })
+          resumeUrl,
+        }),
       }).catch((err) => console.error('Server email trigger error:', err));
 
       setSubmittedApp(app);
@@ -154,103 +220,200 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
   };
 
   return (
-    <div className="font-sans text-slate-100 bg-black min-h-screen">
-      {/* Hero */}
-      <section className="hero-section bg-black text-white pt-24 pb-20 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <RevealMask immediate tilt={0.8} duration={0.55}>
-            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#ff7700]">
-              Join Our Operational Team
-            </span>
-          </RevealMask>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            <RevealMask immediate delay={0.08} tilt={1.4} duration={0.7}>
-              Build Your Career with Wal Group
+    <div className="font-sans text-slate-100 bg-[#000000]">
+      {/* 1. SPLIT EDITORIAL HERO */}
+      <section className="bg-[#000000] text-white py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <LineSyncGroup
+          mode="split"
+          className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+        >
+          <LineSyncColumn role="anchor" className="lg:col-span-6 space-y-6">
+            <RevealMask as="div" immediate delay={0.04} duration={0.55}>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#ff7700]">
+                CAREERS · REMOTE &amp; HYBRID
+              </p>
             </RevealMask>
-          </h1>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.2, ease: MOTION_EASE }}
-            className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto"
-          >
-            Remote-first culture, competitive compensation, continuous learning, and direct exposure to US logistics and corporate clients.
-          </motion.p>
-        </div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08] text-balance">
+              <RevealMask immediate delay={0.1} duration={0.7}>
+                Build Your Career With
+              </RevealMask>{' '}
+              <RevealMask immediate delay={0.2} duration={0.72}>
+                <span className="text-[#ff7700]">WAL GROUP.</span>
+              </RevealMask>
+            </h1>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.28, ease: MOTION_EASE }}
+              className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
+            >
+              Join reliable operators supporting US logistics fleets, finance teams, and growing
+              service businesses — with room to take real ownership from day one.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.36, ease: MOTION_EASE }}
+              className="flex flex-wrap items-center gap-4 pt-1"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              >
+                <span>Apply Now</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+              <EmailLink
+                email="thewalgroupinfo@gmail.com"
+                label="HR &amp; Careers Desk"
+              />
+            </motion.div>
+          </LineSyncColumn>
+
+          <LineSyncColumn role="glide" intensity={0.85} className="lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.72, delay: 0.18, ease: MOTION_EASE }}
+              className="rounded-2xl overflow-hidden border border-white/10"
+            >
+              <img
+                src={officeInteriorImg}
+                alt="WAL GROUP operations team in Bengaluru"
+                loading="eager"
+                decoding="async"
+                width={1200}
+                height={900}
+                className="w-full h-auto aspect-[4/3] object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+              />
+            </motion.div>
+          </LineSyncColumn>
+        </LineSyncGroup>
       </section>
 
-      {/* Main Content & Form */}
+      {/* 2. WHY WORK WITH US (OPEN HAIRLINE COLUMNS) */}
       <ScrollSheet
-        className="z-[1] bg-[#050505] border-t border-white/10"
-        innerClassName="py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
+        className="z-[1] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10"
         scaleInner={false}
       >
-        <div className="max-w-4xl mx-auto space-y-10">
-          {/* Back to Home Button */}
-          <div className="flex justify-between items-center">
-            <button
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#ff7700] hover:text-[#ff9900] transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4 accent-icon" />
-              <span>Back to Home</span>
-            </button>
-            <span className="text-xs text-slate-400 font-medium">Remote &amp; Hybrid Positions Available</span>
+        <div className="max-w-7xl mx-auto space-y-12">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#ff7700]">
+              Why WAL GROUP
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
+              <BaselineRow>
+                <BaselineSegment index={0} total={3}>Good people,</BaselineSegment>{' '}
+                <BaselineSegment index={1} total={3}>clear standards,</BaselineSegment>{' '}
+                <BaselineSegment index={2} total={3}>real growth.</BaselineSegment>
+              </BaselineRow>
+            </h2>
           </div>
 
-          {/* Culture Overview */}
-          <div className="glass-panel p-6 sm:p-8 space-y-5">
-            <h2 className="text-xl font-bold text-white">Why Work With Us?</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
-              {[
-                {
-                  title: 'Remote-First Flexibility',
-                  desc: 'Work from anywhere with flexible scheduling, high-speed equipment allowance, and supportive leadership.',
-                },
-                {
-                  title: 'US Client Exposure',
-                  desc: 'Gain hands-on expertise with Amazon DSP, Amazon Relay, QuickBooks, ADP, and enterprise BPO systems.',
-                },
-                {
-                  title: 'Rapid Career Growth',
-                  desc: 'Quarterly performance reviews, skill certification stipends, and fast-track leadership promotions.',
-                },
-              ].map((perk, idx) => (
-                <motion.div
-                  key={perk.title}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.55, delay: idx * 0.08, ease: MOTION_EASE }}
-                  whileHover={{ y: -3 }}
-                  className="service-card p-5 rounded-xl bg-white/5 border border-white/10 space-y-1.5 transition-shadow"
-                >
-                  <div className="font-bold text-[#ff7700] text-sm">{perk.title}</div>
-                  <p className="text-slate-400 leading-relaxed">{perk.desc}</p>
-                </motion.div>
-              ))}
-            </div>
+          <LineSyncGroup className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+            {CULTURE_PILLARS.map((perk, idx) => (
+              <LineSyncItem
+                key={perk.num}
+                lane={idx}
+                className="pt-6 border-t border-white/15 space-y-3"
+              >
+                <span className="text-xs font-bold text-[#ff7700] tabular-nums">{perk.num}</span>
+                <h3 className="text-lg font-bold text-white">{perk.title}</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">{perk.desc}</p>
+              </LineSyncItem>
+            ))}
+          </LineSyncGroup>
+        </div>
+      </ScrollSheet>
 
-            {/* Recruitment Email */}
-            <div className="pt-1">
-              <EmailLink email="thewalgroupinfo@gmail.com" label="Direct HR &amp; Careers Desk" />
+      {/* 3. OPEN TRACKS (CLEAN EDITORIAL LIST) */}
+      <ScrollSheet
+        className="z-[2] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10"
+        scaleInner={false}
+      >
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-xl">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#ff7700]">
+                Current Openings
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <BaselineRow>
+                  <BaselineSegment index={0} total={2}>Roles We</BaselineSegment>{' '}
+                  <BaselineSegment index={1} total={2}>Hire For</BaselineSegment>
+                </BaselineRow>
+              </h2>
             </div>
+            <p className="text-sm text-slate-400">
+              Select a role to pre-fill your application below.
+            </p>
           </div>
 
-          {/* Standard Application Form */}
-          <div className="glass-panel p-6 sm:p-8 space-y-8">
-            {!submittedApp ? (
-              <form onSubmit={handleApplicationSubmit} className="space-y-8">
-                <div>
-                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-[#ff7700] accent-icon" />
-                    Job Application Form
+          <div className="divide-y divide-white/10 border-y border-white/10">
+            {OPEN_ROLES.map((item) => (
+              <button
+                key={item.role}
+                type="button"
+                onClick={() => handleSelectRole(item.role)}
+                className="w-full py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 text-left group cursor-pointer transition-colors"
+              >
+                <div className="sm:w-5/12">
+                  <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-[#ff7700] transition-colors">
+                    {item.role}
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Fill out your profile details below. Our recruitment team reviews candidate applications within 5–7 business days.
-                  </p>
                 </div>
+                <div className="text-sm text-slate-400 sm:w-4/12">{item.team}</div>
+                <div className="flex items-center justify-between sm:justify-end gap-4 sm:w-3/12 text-xs font-medium text-slate-400">
+                  <span>{item.mode}</span>
+                  <ArrowRight className="w-4 h-4 text-[#ff7700] transition-transform group-hover:translate-x-1 shrink-0" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </ScrollSheet>
 
+      {/* 4. APPLICATION FORM (SPLIT LAYOUT) */}
+      <ScrollSheet
+        className="z-[3] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#050505] border-t border-white/10 scroll-mt-20"
+        scaleInner={false}
+      >
+        <div
+          ref={formSectionRef}
+          className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
+        >
+          {/* Left Sticky Summary */}
+          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#ff7700]">
+              Submit Profile
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              <BaselineRow>
+                <BaselineSegment index={0} total={2}>Apply to</BaselineSegment>{' '}
+                <BaselineSegment index={1} total={2}>WAL GROUP</BaselineSegment>
+              </BaselineRow>
+            </h2>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Share your experience and attach your resume. Our hiring team reviews every
+              application and responds within 5–7 business days.
+            </p>
+            <div className="pt-4 border-t border-white/10 space-y-2 text-xs text-slate-400">
+              <p className="font-semibold text-white">Direct recruitment contact</p>
+              <EmailLink email="thewalgroupinfo@gmail.com" />
+              <p className="pt-2">Equal Opportunity Employer · Confidential review</p>
+            </div>
+          </div>
+
+          {/* Right Form */}
+          <div className="lg:col-span-8">
+            {!submittedApp ? (
+              <form
+                onSubmit={handleApplicationSubmit}
+                className="p-6 sm:p-10 rounded-2xl bg-[#0a0a0c] border border-white/10 space-y-8"
+              >
                 {submitError && (
                   <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-3 text-red-300 text-xs">
                     <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
@@ -258,12 +421,12 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                   </div>
                 )}
 
-                {/* Section 1: Personal Details */}
-                <div className="space-y-4 border-b border-white/10 pb-6">
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <User className="w-4 h-4 text-[#ff7700]" />
-                    1. Applicant Personal Details
-                  </h4>
+                {/* 01 Personal Details */}
+                <div className="space-y-4 border-b border-white/10 pb-8">
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-xs font-bold text-[#ff7700] tabular-nums">01</span>
+                    <h3 className="text-base font-bold text-white">Personal Details</h3>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-slate-300">
@@ -340,12 +503,14 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                   </div>
                 </div>
 
-                {/* Section 2: Position & Experience */}
-                <div className="space-y-4 border-b border-white/10 pb-6">
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-[#ff7700]" />
-                    2. Position &amp; Professional Experience
-                  </h4>
+                {/* 02 Position & Experience */}
+                <div className="space-y-4 border-b border-white/10 pb-8">
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-xs font-bold text-[#ff7700] tabular-nums">02</span>
+                    <h3 className="text-base font-bold text-white">
+                      Position &amp; Experience
+                    </h3>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
@@ -358,10 +523,16 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff7700] transition-colors"
                       >
-                        <option value="Dispatch Support Specialist">Dispatch Support Specialist</option>
-                        <option value="Accounting & Payroll Specialist">Accounting &amp; Payroll Specialist</option>
+                        <option value="Dispatch Support Specialist">
+                          Dispatch Support Specialist
+                        </option>
+                        <option value="Accounting & Payroll Specialist">
+                          Accounting &amp; Payroll Specialist
+                        </option>
                         <option value="HR Recruitment Specialist">HR Recruitment Specialist</option>
-                        <option value="Digital Marketing Specialist">Digital Marketing Specialist</option>
+                        <option value="Digital Marketing Specialist">
+                          Digital Marketing Specialist
+                        </option>
                         <option value="Website Developer">Website Developer</option>
                         <option value="Virtual Assistant">Virtual Assistant</option>
                         <option value="Team Lead">Operations Team Lead</option>
@@ -435,18 +606,19 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                   </div>
                 </div>
 
-                {/* Section 3: Resume & Notes */}
+                {/* 03 Resume & Notes */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#ff7700]" />
-                    3. Resume &amp; Candidate Notes
-                  </h4>
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-xs font-bold text-[#ff7700] tabular-nums">03</span>
+                    <h3 className="text-base font-bold text-white">Resume &amp; Notes</h3>
+                  </div>
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-300">
-                      Upload Resume / CV (PDF, DOC, DOCX up to 10MB) <span className="text-[#ff7700]">*</span>
+                      Upload Resume / CV (PDF, DOC, DOCX up to 10MB){' '}
+                      <span className="text-[#ff7700]">*</span>
                     </label>
-                    
+
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -456,9 +628,9 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                     />
 
                     {selectedFile ? (
-                      <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-[#ff7700]/50 text-xs">
-                        <div className="flex items-center gap-2.5">
-                          <FileText className="w-5 h-5 text-[#ff7700]" />
+                      <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-[#ff7700]/60 text-xs">
+                        <div className="flex items-center gap-3">
+                          <FileText className="w-5 h-5 text-[#ff7700] accent-icon" />
                           <div>
                             <span className="font-bold text-white block">{selectedFile.name}</span>
                             <span className="text-slate-400 text-[11px]">
@@ -469,7 +641,8 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                         <button
                           type="button"
                           onClick={() => setSelectedFile(null)}
-                          className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+                          aria-label="Remove resume file"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -477,11 +650,15 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                     ) : (
                       <div
                         onClick={() => fileInputRef.current?.click()}
-                        className="border-2 border-dashed border-white/20 hover:border-[#ff7700] rounded-xl p-6 text-center cursor-pointer transition-colors bg-white/[0.02] hover:bg-white/[0.04]"
+                        className="border border-dashed border-white/20 hover:border-[#ff7700] rounded-xl p-8 text-center cursor-pointer transition-colors bg-white/[0.02] hover:bg-white/[0.04]"
                       >
-                        <Upload className="w-8 h-8 text-[#ff7700] mx-auto mb-2" />
-                        <p className="text-xs font-bold text-white">Click to browse or drag and drop your resume here</p>
-                        <p className="text-[11px] text-slate-500 mt-1">Accepted: PDF, DOC, DOCX (Max 10MB)</p>
+                        <Upload className="w-7 h-7 text-[#ff7700] accent-icon mx-auto mb-2.5" />
+                        <p className="text-sm font-semibold text-white">
+                          Click to upload your resume
+                        </p>
+                        <p className="text-xs text-slate-400 mt-1">
+                          PDF, DOC, or DOCX — up to 10MB
+                        </p>
                       </div>
                     )}
                   </div>
@@ -495,51 +672,64 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                       rows={4}
                       value={formData.coverLetter}
                       onChange={handleChange}
-                      placeholder="Highlight relevant logistics software experience, certifications, or night-shift availability..."
+                      placeholder="Highlight relevant logistics software experience, certifications, or shift availability..."
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-[#ff7700] transition-colors resize-y"
-                    ></textarea>
+                    />
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-white/10">
+                <div className="pt-2 space-y-3">
                   <button
                     type="submit"
                     disabled={uploading}
-                    className="btn-primary w-full py-4 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff8800] text-black font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {uploading ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>Submitting Application &amp; Uploading Resume...</span>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Submitting Application...</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-5 h-5" />
-                        <span>Submit Job Application</span>
+                        <span>Submit Application</span>
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
-                  <p className="text-[11px] text-slate-500 text-center mt-2.5">
-                    Wal Group is an Equal Opportunity Employer. All candidate information is encrypted and treated with strict confidentiality.
+                  <p className="text-xs text-slate-400 text-center">
+                    All candidate details are kept strictly confidential.
                   </p>
                 </div>
               </form>
             ) : (
-              <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-8 text-center space-y-4">
-                <CheckCircle2 className="w-14 h-14 text-emerald-400 mx-auto" />
-                <h4 className="text-2xl font-bold text-white">Application Submitted Successfully!</h4>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
-                  Thank you, <span className="text-white font-bold">{submittedApp.fullName}</span>. Your application for <span className="text-[#ff7700] font-bold">{submittedApp.position}</span> has been dispatched to our recruitment directors.
+              <div className="p-8 sm:p-10 rounded-2xl bg-[#0a0a0c] border border-emerald-500/30 text-center space-y-5">
+                <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
+                <h3 className="text-2xl font-bold text-white">Application Received</h3>
+                <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+                  Thank you, <span className="text-white font-semibold">{submittedApp.fullName}</span>.
+                  Your application for{' '}
+                  <span className="text-[#ff7700] font-semibold">{submittedApp.position}</span> has
+                  been sent to our hiring team.
                 </p>
-                <div className="bg-black/50 p-4 rounded-xl border border-white/10 inline-block text-left text-xs space-y-1.5">
-                  <div><strong className="text-slate-400">Reference ID:</strong> <span className="text-[#ff7700] font-mono font-bold">{submittedApp.id}</span></div>
-                  <div><strong className="text-slate-400">Position:</strong> <span className="text-white">{submittedApp.position}</span></div>
-                  <div><strong className="text-slate-400">Applicant:</strong> <span className="text-white">{submittedApp.fullName} ({submittedApp.email})</span></div>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 inline-block text-left text-xs space-y-1.5">
+                  <div>
+                    <span className="text-slate-400">Reference ID:</span>{' '}
+                    <span className="text-[#ff7700] font-mono font-bold">{submittedApp.id}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Position:</span>{' '}
+                    <span className="text-white">{submittedApp.position}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Email:</span>{' '}
+                    <span className="text-white">{submittedApp.email}</span>
+                  </div>
                 </div>
-                <div className="pt-3">
+                <div className="pt-2">
                   <button
+                    type="button"
                     onClick={() => navigate('/')}
-                    className="bg-[#ff7700] hover:bg-[#ff8800] text-black text-xs font-extrabold py-3 px-6 rounded-xl shadow-lg transition-all cursor-pointer"
+                    className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 text-sm font-bold py-3 px-7 rounded-xl transition-colors cursor-pointer"
                   >
                     Back to Home
                   </button>
@@ -547,7 +737,6 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
               </div>
             )}
           </div>
-
         </div>
       </ScrollSheet>
     </div>

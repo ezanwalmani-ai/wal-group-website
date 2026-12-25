@@ -190,7 +190,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             style={{ y: wordmarkY, rotate: wordmarkRotate, opacity: wordmarkOpacity }}
             className="origin-left will-change-transform font-extrabold tracking-[-0.045em] leading-[0.86] text-[clamp(3.2rem,12.5vw,10.5rem)] text-white whitespace-nowrap"
           >
-            WAL GROUPS<span className="footer-accent-dot text-[#ff7700]">.</span>
+            WAL GROUP<span className="footer-accent-dot text-[#ff7700]">.</span>
           </motion.div>
         </div>
       </div>

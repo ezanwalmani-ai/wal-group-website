@@ -61,7 +61,7 @@ describe('WAL GROUPS Homepage Motion System Architecture', () => {
 
     // Focused Booking Call to Action
     expect(container.textContent).toContain('Ready to Streamline Your Backend Operations?');
-    expect(container.textContent).toContain('Book a Discovery Call');
+    expect(container.textContent).toContain('Schedule a Meeting');
     expect(container.textContent).toContain('Explore Our Solutions');
   });
 

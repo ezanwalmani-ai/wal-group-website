@@ -334,7 +334,7 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
       activities.push({
         id: `b-${b.id}`,
         type: 'booking',
-        title: `Discovery Booking: ${b.company_name}`,
+        title: `Meeting Booking: ${b.company_name}`,
         subtitle: `${b.full_name} (${b.email}) • ${b.preferred_date} @ ${b.preferred_time}`,
         timestamp: b.created_at ? new Date(b.created_at).toLocaleDateString() : 'Recent',
         rawDate: b.created_at ? new Date(b.created_at).getTime() : 0

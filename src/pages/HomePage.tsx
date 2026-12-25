@@ -169,7 +169,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-base px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 <Calendar className="w-5 h-5 shrink-0" />
-                <span>Book a Discovery Call</span>
+                <span>Schedule a Meeting</span>
               </motion.button>
 
               <motion.button
@@ -291,7 +291,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
           </h2>
 
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
-            Book a 30-minute Discovery Call to see how WAL GROUPS can support your daily operations and long-term growth.
+            Schedule a 30-minute meeting to see how WAL GROUPS can support your daily operations and long-term growth.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-3">
@@ -304,7 +304,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
-              <span>Book a Discovery Call</span>
+              <span>Schedule a Meeting</span>
             </motion.button>
             <motion.button
               type="button"

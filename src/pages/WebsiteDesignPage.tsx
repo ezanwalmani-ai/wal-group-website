@@ -302,7 +302,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-white/20 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <Calendar className="w-4 h-4 shrink-0" />
-                <span>Book a Discovery Call</span>
+                <span>Schedule a Meeting</span>
               </motion.button>
             </motion.div>
 

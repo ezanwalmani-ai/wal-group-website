@@ -229,7 +229,7 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
           // audio fallback
         }
       } else {
-        setErrorMsg(result.message || 'Failed to submit discovery call.');
+        setErrorMsg(result.message || 'Failed to schedule meeting.');
       }
     } catch (err: any) {
       console.error('[Booking Submit Error]', err);
@@ -641,7 +641,7 @@ export const DiscoveryCallWizard: React.FC<DiscoveryCallWizardProps> = ({ naviga
 
             <div className="space-y-2">
               <span className="px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                Discovery Session Confirmed
+                Meeting Confirmed
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
                 Demo Call Scheduled &amp; Submitted!

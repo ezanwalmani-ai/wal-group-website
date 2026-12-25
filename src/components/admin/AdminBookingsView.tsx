@@ -179,14 +179,14 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center gap-3">
             <div className="w-7 h-7 border-2 border-[#ff7700] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-slate-400 font-medium">Loading discovery call bookings from Supabase...</span>
+            <span className="text-xs text-slate-400 font-medium">Loading scheduled meetings from Supabase...</span>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center text-slate-500 text-xs">
             <Calendar className="w-8 h-8 text-slate-600 mx-auto mb-2 opacity-50" />
             <p className="font-semibold text-slate-400">No discovery bookings found.</p>
             <p className="text-[11px] text-slate-500 mt-1">
-              {searchTerm ? 'Try adjusting your search criteria.' : 'Bookings scheduled through the Discovery Call flow will appear here.'}
+              {searchTerm ? 'Try adjusting your search criteria.' : 'Bookings scheduled through the Schedule a Meeting flow will appear here.'}
             </p>
           </div>
         ) : (
@@ -365,7 +365,7 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
 
             <div className="flex items-center justify-between pt-3 border-t border-white/10">
               <a
-                href={`mailto:${selectedBooking.email}?subject=Confirmation: Wal Group Discovery Call`}
+                href={`mailto:${selectedBooking.email}?subject=Confirmation: Wal Group Meeting`}
                 className="px-4 py-2 rounded-xl bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Mail className="w-3.5 h-3.5" />

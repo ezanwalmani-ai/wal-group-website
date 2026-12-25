@@ -51,7 +51,7 @@ export const DspHrPage: React.FC<Props> = ({ navigate }) => {
               className="flex flex-wrap gap-3 pt-2"
             >
               <motion.button onClick={openBookDemo} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold cursor-pointer">
-                <span>Book a Discovery Call</span>
+                <span>Schedule a Meeting</span>
                 <ArrowRight className="w-4 h-4" />
               </motion.button>
               <motion.button onClick={() => navigate('/contact')} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-secondary px-6 py-3.5 text-sm font-semibold cursor-pointer">
@@ -125,7 +125,7 @@ export const DspHrPage: React.FC<Props> = ({ navigate }) => {
           </h2>
           <div className="flex flex-wrap justify-center gap-3">
             <motion.button onClick={openBookDemo} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold cursor-pointer">
-              <span>Book a Discovery Call</span>
+              <span>Schedule a Meeting</span>
               <ArrowRight className="w-4 h-4" />
             </motion.button>
             <motion.button onClick={() => navigate('/services')} whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 360, damping: 24 }} className="btn-secondary px-7 py-3.5 text-sm font-semibold cursor-pointer">

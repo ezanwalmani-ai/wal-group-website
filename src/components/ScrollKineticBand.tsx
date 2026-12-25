@@ -81,7 +81,7 @@ export const ScrollKineticBand: React.FC = () => {
             aria-hidden="true"
             className="text-[clamp(2.6rem,7.2vw,6.5rem)] font-extrabold tracking-[-0.038em] leading-[0.95] text-[#ff7700]"
           >
-            WAL GROUPS
+            WAL GROUP
           </span>
           <span className="text-[clamp(2.6rem,7.2vw,6.5rem)] font-extrabold tracking-[-0.038em] leading-[0.95] text-white">
             Operations Behind Your Growth.
@@ -90,7 +90,7 @@ export const ScrollKineticBand: React.FC = () => {
             aria-hidden="true"
             className="text-[clamp(2.6rem,7.2vw,6.5rem)] font-extrabold tracking-[-0.038em] leading-[0.95] text-[#ff7700]"
           >
-            WAL GROUPS
+            WAL GROUP
           </span>
         </motion.div>
       </motion.div>
