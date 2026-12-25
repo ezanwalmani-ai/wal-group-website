@@ -1,6 +1,10 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { IndustriesSlider } from '../components/IndustriesSlider';
+import { RevealMask, MOTION_EASE } from '../components/RevealMask';
+import { ScrollTextReveal } from '../components/ScrollTextReveal';
+import { ScrollSheet } from '../components/ScrollSheet';
 import { useBooking } from '../context/BookingContext';
 import officeInteriorImg from '../assets/images/bengaluru_office_interior_1798018885940.jpg';
 
@@ -44,26 +48,47 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
       <section className="bg-[#000000] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <p className="text-xs font-bold text-[#ff7700] uppercase tracking-[0.16em]">
-              OUR STORY · OUR PHILOSOPHY
-            </p>
+            <RevealMask as="div" immediate delay={0.04} duration={0.55}>
+              <p className="text-xs font-bold text-[#ff7700] uppercase tracking-[0.16em]">
+                OUR STORY · OUR PHILOSOPHY
+              </p>
+            </RevealMask>
             <h1
               className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]"
               style={{ textWrap: 'balance' }}
             >
-              We Believe in Relationships.{' '}
-              <span className="text-[#ff7700]">Business Follows.</span>
+              <RevealMask immediate delay={0.12} duration={0.7}>
+                We Believe in Relationships.
+              </RevealMask>{' '}
+              <RevealMask immediate delay={0.22} duration={0.72}>
+                <span className="text-[#ff7700]">Business Follows.</span>
+              </RevealMask>
             </h1>
-            <p className="text-base sm:text-lg font-medium text-slate-200">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.3, ease: MOTION_EASE }}
+              className="text-base sm:text-lg font-medium text-slate-200"
+            >
               Good Business Starts With Good People.
-            </p>
-            <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.38, ease: MOTION_EASE }}
+              className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl"
+            >
               WAL GROUPS was built around a simple belief: successful businesses are built on strong
               relationships, reliable people, and knowing someone has your back.
-            </p>
+            </motion.p>
           </div>
 
-          <div className="lg:col-span-5">
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.72, delay: 0.2, ease: MOTION_EASE }}
+            className="lg:col-span-5"
+          >
             <div className="rounded-2xl overflow-hidden border border-white/10">
               <img
                 src={officeInteriorImg}
@@ -72,16 +97,22 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
                 decoding="async"
                 width={1200}
                 height={900}
-                className="w-full h-auto aspect-[4/3] object-cover object-center"
+                className="w-full h-auto aspect-[4/3] object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
               />
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* STORY */}
-      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
-        <div className="max-w-3xl mx-auto space-y-5 text-sm sm:text-base text-slate-300 leading-relaxed">
+      <ScrollSheet className="z-[1] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: MOTION_EASE }}
+          className="max-w-3xl mx-auto space-y-5 text-sm sm:text-base text-slate-300 leading-relaxed"
+        >
           <p>
             With over five years of operational experience, WAL GROUPS supports logistics-driven
             businesses, Amazon DSPs, Amazon Freight Partners, and growing organizations across time
@@ -101,87 +132,115 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
             We don&apos;t believe in being just another vendor on your list. We believe in becoming
             the team you can count on.
           </p>
-        </div>
-      </section>
+        </motion.div>
+      </ScrollSheet>
 
       {/* STATS */}
       <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10">
         <div className="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-          {ABOUT_STATS.map((stat) => (
-            <div key={stat.label} className="space-y-1">
+          {ABOUT_STATS.map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.52, delay: index * 0.07, ease: MOTION_EASE }}
+              className="space-y-1"
+            >
               <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums">
                 {stat.value}
               </div>
               <div className="text-xs sm:text-sm text-slate-400">{stat.label}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
       {/* CORE VALUES */}
-      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000]">
+      <ScrollSheet className="z-[2] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-5xl mx-auto space-y-8">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Our Core <span className="text-[#ff7700]">Values</span>
+            <ScrollTextReveal shiftX={-14} shiftY={40} tilt={1.8}>
+              Our Core <span className="text-[#ff7700]">Values</span>
+            </ScrollTextReveal>
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
-            {CORE_VALUES.map((value) => (
-              <div key={value.title} className="pt-4 border-t border-white/10 space-y-1.5">
+            {CORE_VALUES.map((value, index) => (
+              <motion.div
+                key={value.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: index * 0.08, ease: MOTION_EASE }}
+                className="pt-4 border-t border-white/10 space-y-1.5 transition-transform duration-200 hover:-translate-y-0.5"
+              >
                 <h3 className="text-base sm:text-lg font-bold text-white">{value.title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{value.description}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* CLOSING MESSAGE & CTA */}
-      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
+      <ScrollSheet className="z-[3] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 text-center">
         <div className="max-w-2xl mx-auto space-y-4">
           <h2
             className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Your Business Is Your Vision.{' '}
-            <span className="text-[#ff7700]">Helping You Move It Forward Is Ours.</span>
+            <ScrollTextReveal shiftY={44} tilt={1.8}>
+              Your Business Is Your Vision.{' '}
+              <span className="text-[#ff7700]">Helping You Move It Forward Is Ours.</span>
+            </ScrollTextReveal>
           </h2>
           <p className="text-xs sm:text-sm text-slate-400">
             WAL GROUPS — Built on Relationships. Driven by Operations. Focused on Your Growth.
           </p>
           <div className="pt-3 flex flex-col sm:flex-row justify-center items-center gap-3">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={openBookDemo}
               className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Book a Discovery Call</span>
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={() => navigate('/services')}
               className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3 rounded-xl border border-white/20 transition-colors flex items-center gap-2 cursor-pointer"
             >
               <span>Explore Services</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </motion.button>
           </div>
         </div>
-      </section>
+      </ScrollSheet>
 
       {/* INDUSTRIES WE SERVE (Auto-swiping carousel) */}
-      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
+      <ScrollSheet className="z-[4] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Industries We Serve</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              <ScrollTextReveal shiftY={40} tilt={1.8}>
+                Industries We Serve
+              </ScrollTextReveal>
+            </h2>
             <p className="text-sm text-slate-300">
               Explore how our marketing operations adapt across diverse industry verticals.
             </p>
           </div>
           <IndustriesSlider />
         </div>
-      </section>
+      </ScrollSheet>
     </div>
   );
 };

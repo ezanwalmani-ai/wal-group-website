@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { ScrollProgress } from './components/ScrollProgress';
@@ -7,6 +8,7 @@ import { BehaviorProvider, useBehavior } from './context/BehaviorContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { JsonLdHead } from './components/JsonLdHead';
+import { SmoothScrollProvider, useSmoothScroll } from './components/SmoothScrollProvider';
 
 const BookDemoModal = lazy(() => import('./components/BookDemoModal').then(m => ({ default: m.BookDemoModal })));
 
@@ -54,6 +56,7 @@ function AppContent() {
   const { isBookDemoOpen, closeBookDemo } = useBooking();
   const { trackPageView } = useBehavior();
   const { user, loading: authLoading } = useAuth();
+  const { scrollTo } = useSmoothScroll();
 
   const isAdminRoute = currentPath.startsWith('/admin');
 
@@ -75,9 +78,9 @@ function AppContent() {
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
       setCurrentPath(path);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollTo(0, { immediate: true });
     }
-  }, []);
+  }, [scrollTo]);
 
   // Admin route protection & auto-redirects
   useEffect(() => {
@@ -270,15 +273,19 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BehaviorProvider>
-        <BookingProvider>
-          <AuthProvider>
-            <AppContent />
-          </AuthProvider>
-        </BookingProvider>
-      </BehaviorProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider>
+        <ThemeProvider>
+          <BehaviorProvider>
+            <BookingProvider>
+              <AuthProvider>
+                <AppContent />
+              </AuthProvider>
+            </BookingProvider>
+          </BehaviorProvider>
+        </ThemeProvider>
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 }
 

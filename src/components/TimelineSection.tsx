@@ -1,5 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import { MOTION_EASE } from './RevealMask';
+import { ScrollTextReveal } from './ScrollTextReveal';
 import {
   ScanSearch,
   Cpu,
@@ -199,15 +201,15 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
   return (
     <section
       ref={sectionRef}
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-y border-white/10 relative overflow-hidden"
+      className="scroll-sheet relative z-[2] -mt-6 sm:-mt-8 rounded-t-[28px] sm:rounded-t-[44px] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto space-y-12 sm:space-y-14 relative z-10">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: 0.55, ease: MOTION_EASE }}
           className="text-center max-w-3xl mx-auto space-y-4"
         >
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff7700]">
@@ -218,8 +220,10 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
             className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.12]"
             style={{ textWrap: 'balance' }}
           >
-            From Operational Challenges to{' '}
-            <span className="text-[#ff7700]">Scalable Logistics Operations.</span>
+            <ScrollTextReveal shiftY={44} tilt={2.0}>
+              From Operational Challenges to{' '}
+              <span className="text-[#ff7700]">Scalable Logistics Operations.</span>
+            </ScrollTextReveal>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
@@ -252,15 +256,17 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
               return (
                 <motion.div
                   key={step.number}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, delay: index * 0.08 }}
+                  transition={{ duration: 0.56, delay: index * 0.085, ease: MOTION_EASE }}
                   className="relative flex flex-row sm:flex-col items-stretch gap-4 sm:gap-5 group"
                 >
                   {/* Step Node & Directional Connector */}
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-center lg:justify-start relative shrink-0 z-10">
-                    <div
+                    <motion.div
+                      animate={{ scale: isReached ? 1.06 : 1 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 22 }}
                       className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-300 bg-[#000000] shrink-0 ${
                         isReached
                           ? 'border-[#ff7700] text-[#ff7700]'
@@ -268,7 +274,7 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
                       }`}
                     >
                       <Icon className="w-4 h-4 accent-icon" />
-                    </div>
+                    </motion.div>
 
                     {/* Desktop directional chevron between step columns */}
                     {index < WORKFLOW_STEPS.length - 1 && (
@@ -281,7 +287,7 @@ export const TimelineSection: React.FC<{ navigate: (path: string) => void }> = (
 
                   {/* Step Card */}
                   <div
-                    className={`service-card flex-1 rounded-2xl border p-5 sm:p-6 bg-[#0b0b0d] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
+                    className={`service-card flex-1 rounded-2xl border p-5 sm:p-6 bg-[#0b0b0d] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
                       isReached
                         ? 'border-[#ff7700]/45 group-hover:border-[#ff7700]/70'
                         : 'border-white/10 group-hover:border-[#ff7700]/55'

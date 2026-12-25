@@ -1,8 +1,9 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 import { Logo } from './Logo';
 import { SocialConnectButtons } from './SocialConnectButtons';
 import { useBehavior } from '../context/BehaviorContext';
+import { useSmoothScroll } from './SmoothScrollProvider';
 import { 
   MapPin, 
   Phone, 
@@ -15,14 +16,32 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ navigate }) => {
   const { trackContactClick } = useBehavior();
+  const { scrollTo } = useSmoothScroll();
+  const footerRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start 95%', 'center 60%'],
+  });
+  const smoothFooter = useSpring(scrollYProgress, {
+    stiffness: 115,
+    damping: 26,
+    mass: 0.35,
+  });
+  const wordmarkY = useTransform(smoothFooter, [0, 1], [100, 0]);
+  const wordmarkRotate = useTransform(smoothFooter, [0, 1], [2.2, 0]);
+  const wordmarkOpacity = useTransform(smoothFooter, [0, 0.4, 1], [0.25, 0.85, 1]);
 
   const handleNavClick = (path: string) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTo(0, { immediate: true });
   };
 
   return (
-    <footer className="bg-[#000000] text-slate-100 border-t border-white/10 pt-14 pb-10 font-sans relative overflow-hidden">
+    <footer
+      ref={footerRef}
+      className="relative z-[6] -mt-6 sm:-mt-8 rounded-t-[28px] sm:rounded-t-[44px] bg-[#000000] text-slate-100 border-t border-white/10 pt-16 sm:pt-20 pb-10 font-sans overflow-hidden shadow-[0_-20px_50px_rgba(0,0,0,0.28)]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-white/10">
           
@@ -162,6 +181,18 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             <span>Bengaluru, KA • Supporting US &amp; Global Businesses</span>
           </div>
         </motion.div>
+        {/* Oversized Scroll-Scrubbed Brand Wordmark Reveal */}
+        <div
+          aria-hidden="true"
+          className="pt-8 sm:pt-10 -mb-4 sm:-mb-6 overflow-hidden select-none pointer-events-none"
+        >
+          <motion.div
+            style={{ y: wordmarkY, rotate: wordmarkRotate, opacity: wordmarkOpacity }}
+            className="origin-left will-change-transform font-extrabold tracking-[-0.045em] leading-[0.86] text-[clamp(3.2rem,12.5vw,10.5rem)] text-white whitespace-nowrap"
+          >
+            WAL GROUPS<span className="footer-accent-dot text-[#ff7700]">.</span>
+          </motion.div>
+        </div>
       </div>
     </footer>
   );

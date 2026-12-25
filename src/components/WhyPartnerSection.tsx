@@ -1,4 +1,8 @@
 import React from 'react';
+import { motion } from 'motion/react';
+import { MOTION_EASE } from './RevealMask';
+import { ScrollTextReveal } from './ScrollTextReveal';
+import { ScrollSheet } from './ScrollSheet';
 
 interface PartnerPillar {
   number: string;
@@ -35,9 +39,9 @@ const PARTNER_PILLARS: PartnerPillar[] = [
 
 export const WhyPartnerSection: React.FC = () => {
   return (
-    <section
+    <ScrollSheet
       aria-label="Why Partner With WAL GROUPS"
-      className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10"
+      className="z-[3] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] border-t border-white/10"
     >
       <div className="max-w-5xl mx-auto space-y-12">
         {/* Simple Header */}
@@ -49,7 +53,9 @@ export const WhyPartnerSection: React.FC = () => {
             className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Why Partner With <span className="text-[#ff7700]">WAL GROUPS?</span>
+            <ScrollTextReveal shiftX={-16} shiftY={44} tilt={2.0}>
+              Why Partner With <span className="text-[#ff7700]">WAL GROUPS?</span>
+            </ScrollTextReveal>
           </h2>
           <p className="text-base sm:text-lg font-medium text-slate-200">
             One Business. Multiple Moving Parts. One Team Behind It All.
@@ -62,8 +68,15 @@ export const WhyPartnerSection: React.FC = () => {
 
         {/* Clean 2x2 Hairline Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
-          {PARTNER_PILLARS.map((pillar) => (
-            <div key={pillar.number} className="pt-5 border-t border-white/10 space-y-2">
+          {PARTNER_PILLARS.map((pillar, index) => (
+            <motion.div
+              key={pillar.number}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: index * 0.08, ease: MOTION_EASE }}
+              className="pt-5 border-t border-white/10 space-y-2 group transition-transform duration-200 hover:-translate-y-0.5"
+            >
               <span className="font-mono tabular-nums text-xs font-bold text-[#ff7700]">
                 {pillar.number}
               </span>
@@ -71,20 +84,26 @@ export const WhyPartnerSection: React.FC = () => {
                 {pillar.title}
               </h3>
               <p className="text-sm text-slate-400 leading-relaxed">{pillar.description}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* Simple Closing Line */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, delay: 0.12, ease: MOTION_EASE }}
+          className="pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+        >
           <p className="text-sm sm:text-base font-semibold text-white">
             More Than Outsourcing. A Partnership Built Around Your Growth.
           </p>
           <p className="text-xs sm:text-sm text-[#ff7700] font-medium whitespace-nowrap">
             WAL GROUPS — Operations Behind Your Growth.
           </p>
-        </div>
+        </motion.div>
       </div>
-    </section>
+    </ScrollSheet>
   );
 };

@@ -4,8 +4,9 @@ import { motion, useScroll, useSpring } from 'motion/react';
 export const ScrollProgress: React.FC = () => {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+    stiffness: 120,
+    damping: 28,
+    mass: 0.3,
     restDelta: 0.001
   });
 

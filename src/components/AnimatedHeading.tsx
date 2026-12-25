@@ -37,11 +37,11 @@ export const AnimatedHeading: React.FC<AnimatedHeadingProps> = ({
     .filter(Boolean);
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.03,
+        staggerChildren: 0.04,
         delayChildren: 0.02,
       },
     },
@@ -49,17 +49,17 @@ export const AnimatedHeading: React.FC<AnimatedHeadingProps> = ({
 
   const wordVariants = {
     hidden: {
-      opacity: 0,
-      y: 12,
-      scale: 0.99,
+      y: '108%',
+      rotate: 1.5,
+      opacity: 0.001,
     },
     visible: {
+      y: '0%',
+      rotate: 0,
       opacity: 1,
-      y: 0,
-      scale: 1,
       transition: {
-        duration: 0.35,
-        ease: [0.22, 1, 0.36, 1],
+        duration: 0.58,
+        ease: [0.19, 1, 0.22, 1],
       },
     },
   };
@@ -76,21 +76,25 @@ export const AnimatedHeading: React.FC<AnimatedHeadingProps> = ({
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: '200px 0px 50px 0px' }}
-      className={`inline-flex flex-wrap gap-x-[0.25em] gap-y-[0.1em] ${className}`}
+      viewport={{ once: true, amount: 0.15 }}
+      className={`inline-flex flex-wrap gap-x-[0.25em] gap-y-[0.08em] ${className}`}
     >
       {words.map((word, i) => {
         const cleanWord = word.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
         const isHighlighted = normalizedTargets.includes(cleanWord);
 
         return (
-          <motion.span
+          <span
             key={`${word}-${i}`}
-            variants={wordVariants}
-            className={`inline-block ${isHighlighted ? highlightClass : ''}`}
+            className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]"
           >
-            {word}
-          </motion.span>
+            <motion.span
+              variants={wordVariants}
+              className={`inline-block origin-left will-change-transform ${isHighlighted ? highlightClass : ''}`}
+            >
+              {word}
+            </motion.span>
+          </span>
         );
       })}
     </Component>

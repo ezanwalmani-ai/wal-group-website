@@ -18,7 +18,24 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
   }
 
   body {
@@ -213,6 +230,10 @@ html.light footer button {
 html.light footer a:hover,
 html.light footer button:hover {
   color: #ffb300 !important;
+}
+
+html.light footer .footer-accent-dot {
+  color: #ff7700 !important;
 }
 
 html.light footer .border-white\/10,
@@ -665,6 +686,15 @@ html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) 
 .ecosystem-marquee-mask {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.scroll-sheet {
+  box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.45);
+}
+
+html.light .scroll-sheet {
+  box-shadow: 0 -14px 36px rgba(15, 23, 42, 0.08);
+  border-top-color: #e2e8f0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
