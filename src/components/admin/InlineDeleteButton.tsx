@@ -10,8 +10,7 @@ interface InlineDeleteButtonProps {
 }
 
 /**
- * Reusable two-step inline delete control replacing native window.confirm() dialogs.
- * First click reveals Confirm/Cancel inline; auto-resets after 5 seconds.
+ * Editorial two-step inline delete control replacing native window.confirm() dialogs.
  */
 export const InlineDeleteButton: React.FC<InlineDeleteButtonProps> = ({
   onConfirm,
@@ -31,7 +30,7 @@ export const InlineDeleteButton: React.FC<InlineDeleteButtonProps> = ({
   if (confirming) {
     return (
       <div
-        className="inline-flex items-center gap-1"
+        className="inline-flex items-center gap-3"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -41,7 +40,7 @@ export const InlineDeleteButton: React.FC<InlineDeleteButtonProps> = ({
             setConfirming(false);
             onConfirm();
           }}
-          className="px-2 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+          className="font-mono text-[10px] uppercase tracking-[0.2em] text-red-400 hover:text-red-300 underline underline-offset-4 transition-colors cursor-pointer disabled:opacity-50"
         >
           Confirm
         </button>
@@ -49,7 +48,7 @@ export const InlineDeleteButton: React.FC<InlineDeleteButtonProps> = ({
           type="button"
           disabled={disabled}
           onClick={() => setConfirming(false)}
-          className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+          className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
         >
           Cancel
         </button>
@@ -67,9 +66,9 @@ export const InlineDeleteButton: React.FC<InlineDeleteButtonProps> = ({
           setConfirming(true);
         }}
         title={title}
-        className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-red-400 transition-colors cursor-pointer disabled:opacity-50 py-1"
       >
-        <Trash2 className="w-4 h-4" />
+        <Trash2 className="w-3.5 h-3.5" />
         <span>{label}</span>
       </button>
     );
@@ -85,7 +84,7 @@ export const InlineDeleteButton: React.FC<InlineDeleteButtonProps> = ({
       }}
       title={title}
       aria-label={title}
-      className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer disabled:opacity-50"
+      className="p-1.5 text-slate-500 hover:text-red-400 transition-colors cursor-pointer disabled:opacity-50"
     >
       <Trash2 className="w-3.5 h-3.5" />
     </button>

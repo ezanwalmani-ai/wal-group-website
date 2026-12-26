@@ -1,25 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  Calendar, 
-  Search, 
-  Trash2, 
-  Building2, 
-  Phone, 
-  Mail, 
-  Download, 
-  Filter, 
-  Eye, 
-  X,
-  Video,
-  Clock,
-  ExternalLink,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles
-} from 'lucide-react';
+import { Eye, Mail, Video } from 'lucide-react';
 import { updateBookingInSupabase, deleteBookingFromSupabase } from '../../lib/supabase';
 import { adminFetch } from '../../lib/adminApi';
 import { InlineDeleteButton } from './InlineDeleteButton';
+import {
+  AdminToolbar,
+  AdminFilterSelect,
+  AdminSkeletonRows,
+  AdminEmptyState,
+  AdminDrawer,
+  AdminMetaGrid,
+  AdminMetaField,
+  AdminSectionHeading,
+  StatusSelect,
+} from './AdminPrimitives';
 
 export interface BookingRecord {
   id: string;
@@ -56,10 +50,12 @@ interface BookingsViewProps {
   onRefresh: () => void;
 }
 
+const BOOKING_STATUSES = ['New', 'Pending', 'Confirmed', 'Completed', 'Cancelled'] as const;
+
 export const AdminBookingsView: React.FC<BookingsViewProps> = ({
   bookings,
   loading,
-  onRefresh
+  onRefresh,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -67,12 +63,12 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
   const [actionLoading, setActionLoading] = useState(false);
 
   const filtered = bookings.filter((b) => {
-    const matchesSearch = 
-      (b.company_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (b.full_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (b.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (b.preferred_date || '').toLowerCase().includes(searchTerm.toLowerCase());
-
+    const q = searchTerm.toLowerCase();
+    const matchesSearch =
+      (b.company_name || '').toLowerCase().includes(q) ||
+      (b.full_name || '').toLowerCase().includes(q) ||
+      (b.email || '').toLowerCase().includes(q) ||
+      (b.preferred_date || '').toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'All' || (b.status || 'New') === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -84,8 +80,8 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
       adminFetch(`/api/bookings/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus })
-      })
+        body: JSON.stringify({ status: newStatus }),
+      }),
     ]);
     setActionLoading(false);
     onRefresh();
@@ -98,7 +94,7 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       deleteBookingFromSupabase(id),
-      adminFetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     ]);
     setActionLoading(false);
     if (selectedBooking?.id === id) setSelectedBooking(null);
@@ -108,7 +104,7 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
   const exportCSV = () => {
     if (bookings.length === 0) return;
     const headers = ['Booking ID', 'Company', 'Contact Name', 'Email', 'Phone', 'Date', 'Time', 'Meeting Link', 'Status', 'Created At'];
-    const rows = bookings.map(b => [
+    const rows = bookings.map((b) => [
       b.id,
       `"${(b.company_name || '').replace(/"/g, '""')}"`,
       `"${(b.full_name || '').replace(/"/g, '""')}"`,
@@ -118,13 +114,13 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
       b.preferred_time,
       b.meet_link || '',
       b.status || 'New',
-      b.created_at || ''
+      b.created_at || '',
     ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', encodeURI(csvContent));
     link.setAttribute('download', `wal_group_bookings_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
@@ -133,255 +129,252 @@ export const AdminBookingsView: React.FC<BookingsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Controls Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search bookings by company, contact, email, or date..."
-            className="w-full pl-10 pr-4 py-2 bg-[#09101d] border border-white/10 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#ff7700]"
+      <AdminToolbar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search bookings by company, contact, email, or date..."
+        resultCount={filtered.length}
+        totalCount={bookings.length}
+        onExportCsv={exportCSV}
+        exportDisabled={bookings.length === 0}
+        filters={
+          <AdminFilterSelect
+            label="Status"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: 'All', label: 'All' },
+              ...BOOKING_STATUSES.map((s) => ({ value: s, label: s })),
+            ]}
           />
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#09101d] border border-white/10 text-xs text-slate-300">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs cursor-pointer"
-            >
-              <option value="All" className="bg-[#09101d]">All Statuses</option>
-              <option value="New" className="bg-[#09101d]">New</option>
-              <option value="Pending" className="bg-[#09101d]">Pending</option>
-              <option value="Confirmed" className="bg-[#09101d]">Confirmed</option>
-              <option value="Completed" className="bg-[#09101d]">Completed</option>
-              <option value="Cancelled" className="bg-[#09101d]">Cancelled</option>
-            </select>
-          </div>
-
-          <button
-            onClick={exportCSV}
-            disabled={bookings.length === 0}
-            className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 hover:text-white flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Table Container */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 overflow-hidden">
-        {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3">
-            <div className="w-7 h-7 border-2 border-[#ff7700] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-slate-400 font-medium">Loading scheduled meetings from Supabase...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-slate-500 text-xs">
-            <Calendar className="w-8 h-8 text-slate-600 mx-auto mb-2 opacity-50" />
-            <p className="font-semibold text-slate-400">No discovery bookings found.</p>
-            <p className="text-[11px] text-slate-500 mt-1">
-              {searchTerm ? 'Try adjusting your search criteria.' : 'Bookings scheduled through the Schedule a Meeting flow will appear here.'}
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-black/40 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3.5 px-4">Company & Client</th>
-                  <th className="py-3.5 px-4">Contact Info</th>
-                  <th className="py-3.5 px-4">Meeting Schedule</th>
-                  <th className="py-3.5 px-4">Video Link</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Booked</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+      {loading ? (
+        <AdminSkeletonRows rows={6} cols={6} />
+      ) : filtered.length === 0 ? (
+        <AdminEmptyState
+          title="No scheduled meetings found"
+          description={
+            searchTerm || statusFilter !== 'All'
+              ? 'Try clearing your search or switching the status filter.'
+              : 'Consultations booked through Schedule a Meeting will appear here.'
+          }
+          actionLabel={searchTerm || statusFilter !== 'All' ? 'Clear Filters' : undefined}
+          onAction={() => {
+            setSearchTerm('');
+            setStatusFilter('All');
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                <th className="py-3 pr-4 font-normal">Company</th>
+                <th className="py-3 px-4 font-normal">Contact</th>
+                <th className="py-3 px-4 font-normal">Schedule</th>
+                <th className="py-3 px-4 font-normal">Meeting Room</th>
+                <th className="py-3 px-4 font-normal">Status</th>
+                <th className="py-3 px-4 font-normal text-right">Booked</th>
+                <th className="py-3 pl-4 font-normal text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] text-sm">
+              {filtered.map((item) => (
+                <tr
+                  key={item.id}
+                  onClick={() => setSelectedBooking(item)}
+                  className="hover:bg-white/[0.025] transition-colors cursor-pointer group"
+                >
+                  <td className="py-4 pr-4">
+                    <div className="text-white font-medium">{item.company_name}</div>
+                    <div className="text-xs text-slate-500">
+                      {item.full_name} · {item.job_title || 'Executive'}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
+                    <a
+                      href={`mailto:${item.email}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs text-slate-300 hover:text-[#ff6a00] transition-colors block"
+                    >
+                      {item.email}
+                    </a>
+                    <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      {item.phone}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4 whitespace-nowrap">
+                    <div className="font-mono text-xs text-white tabular-nums">
+                      {item.preferred_date}
+                    </div>
+                    <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      {item.preferred_time} · {item.timezone || 'EST'}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4 whitespace-nowrap">
+                    {item.meet_link ? (
+                      <a
+                        href={item.meet_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#ff6a00] hover:text-white"
+                      >
+                        <Video className="w-3.5 h-3.5" />
+                        <span>Launch</span>
+                      </a>
+                    ) : (
+                      <span className="text-xs text-slate-600">—</span>
+                    )}
+                  </td>
+                  <td className="py-4 px-4 whitespace-nowrap">
+                    <StatusSelect
+                      value={item.status || 'New'}
+                      options={BOOKING_STATUSES}
+                      disabled={actionLoading}
+                      onChange={(next) => handleUpdateStatus(item.id, next)}
+                    />
+                  </td>
+                  <td className="py-4 px-4 text-right font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
+                    {item.created_at ? new Date(item.created_at).toLocaleDateString() : '—'}
+                  </td>
+                  <td
+                    className="py-4 pl-4 text-right whitespace-nowrap"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBooking(item)}
+                        title="Open booking"
+                        aria-label="Open booking"
+                        className="p-1.5 text-slate-500 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <InlineDeleteButton
+                        onConfirm={() => handleDelete(item.id)}
+                        disabled={actionLoading}
+                        title="Delete booking"
+                      />
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 text-slate-300 font-medium">
-                {filtered.map((item) => {
-                  const statusColors: Record<string, string> = {
-                    New: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                    Pending: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                    Confirmed: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                    Completed: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-                    Cancelled: 'bg-red-500/10 text-red-400 border-red-500/20',
-                  };
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-                  return (
-                    <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-white">{item.company_name}</div>
-                        <div className="text-slate-400 text-[11px]">{item.full_name} &bull; {item.job_title || 'Executive'}</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <a href={`mailto:${item.email}`} className="text-slate-300 hover:text-[#ff7700] block text-[11px]">
-                          {item.email}
-                        </a>
-                        <div className="text-slate-500 text-[11px]">{item.phone}</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-amber-300 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                          <span>{item.preferred_date}</span>
-                        </div>
-                        <div className="text-slate-400 text-[11px] font-mono">{item.preferred_time} ({item.timezone || 'EST'})</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {item.meet_link ? (
-                          <a
-                            href={item.meet_link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:text-blue-300 text-[11px] font-semibold"
-                          >
-                            <Video className="w-3 h-3" />
-                            <span>Launch Meet</span>
-                          </a>
-                        ) : (
-                          <span className="text-slate-600 text-[11px]">Google Meet</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <select
-                          value={item.status || 'New'}
-                          onChange={(e) => handleUpdateStatus(item.id, e.target.value)}
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border bg-black/40 focus:outline-none cursor-pointer ${statusColors[item.status || 'New'] || statusColors.New}`}
-                        >
-                          <option value="New" className="bg-[#09101d]">New</option>
-                          <option value="Pending" className="bg-[#09101d]">Pending</option>
-                          <option value="Confirmed" className="bg-[#09101d]">Confirmed</option>
-                          <option value="Completed" className="bg-[#09101d]">Completed</option>
-                          <option value="Cancelled" className="bg-[#09101d]">Cancelled</option>
-                        </select>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">
-                        {item.created_at ? new Date(item.created_at).toLocaleDateString() : 'N/A'}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => setSelectedBooking(item)}
-                            title="View Booking Details"
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                          <InlineDeleteButton
-                            onConfirm={() => handleDelete(item.id)}
-                            disabled={actionLoading}
-                            title="Delete Booking"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Modal Detail View */}
-      {selectedBooking && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-[#0b1220] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <div>
-                <h3 className="text-base font-bold text-white">{selectedBooking.company_name}</h3>
-                <span className="text-xs text-slate-400">Scheduled by {selectedBooking.full_name} ({selectedBooking.job_title || 'Lead'})</span>
-              </div>
-              <button 
-                onClick={() => setSelectedBooking(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+      <AdminDrawer
+        isOpen={Boolean(selectedBooking)}
+        onClose={() => setSelectedBooking(null)}
+        eyebrow="Scheduled Meeting"
+        title={selectedBooking?.company_name || 'Booking Details'}
+        subtitle={
+          selectedBooking
+            ? `${selectedBooking.full_name} · ${selectedBooking.job_title || 'Executive'}`
+            : undefined
+        }
+        headerRight={
+          selectedBooking ? (
+            <StatusSelect
+              value={selectedBooking.status || 'New'}
+              options={BOOKING_STATUSES}
+              disabled={actionLoading}
+              onChange={(next) => handleUpdateStatus(selectedBooking.id, next)}
+            />
+          ) : undefined
+        }
+        footer={
+          selectedBooking ? (
+            <>
+              <InlineDeleteButton
+                size="full"
+                label="Delete Booking"
+                disabled={actionLoading}
+                onConfirm={() => handleDelete(selectedBooking.id)}
+              />
+              <a
+                href={`mailto:${selectedBooking.email}?subject=Confirmation: WAL GROUPS Meeting`}
+                className="admin-underline-btn inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white py-1"
               >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs bg-black/40 p-3.5 rounded-xl border border-white/5">
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Email</span>
-                <a href={`mailto:${selectedBooking.email}`} className="text-[#ff7700] hover:underline font-mono">
+                <Mail className="w-3.5 h-3.5" />
+                <span>Email Client</span>
+              </a>
+            </>
+          ) : undefined
+        }
+      >
+        {selectedBooking && (
+          <>
+            <AdminMetaGrid columns={2}>
+              <AdminMetaField label="Email">
+                <a
+                  href={`mailto:${selectedBooking.email}`}
+                  className="font-mono text-xs text-[#ff6a00] hover:underline"
+                >
                   {selectedBooking.email}
                 </a>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Phone</span>
-                <span className="text-slate-200 font-mono">{selectedBooking.phone}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Preferred Schedule</span>
-                <span className="text-amber-300 font-bold">{selectedBooking.preferred_date} @ {selectedBooking.preferred_time}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Timezone</span>
-                <span className="text-slate-300">{selectedBooking.timezone || 'America/New_York'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Industry / Country</span>
-                <span className="text-slate-300">{selectedBooking.industry || 'Logistics & Tech'} ({selectedBooking.country || 'USA'})</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Team / Fleet Size</span>
-                <span className="text-slate-300">{selectedBooking.company_size || selectedBooking.expected_team_size || 'N/A'}</span>
-              </div>
-            </div>
+              </AdminMetaField>
+              <AdminMetaField label="Phone">
+                <span className="font-mono text-xs tabular-nums">{selectedBooking.phone}</span>
+              </AdminMetaField>
+              <AdminMetaField label="Preferred Schedule">
+                <span className="font-mono text-xs text-white tabular-nums">
+                  {selectedBooking.preferred_date} · {selectedBooking.preferred_time}
+                </span>
+              </AdminMetaField>
+              <AdminMetaField label="Timezone">
+                <span>{selectedBooking.timezone || 'America/New_York'}</span>
+              </AdminMetaField>
+              <AdminMetaField label="Industry / Country">
+                <span>
+                  {selectedBooking.industry || 'Logistics'} · {selectedBooking.country || 'USA'}
+                </span>
+              </AdminMetaField>
+              <AdminMetaField label="Team / Fleet Size">
+                <span>
+                  {selectedBooking.company_size || selectedBooking.expected_team_size || '—'}
+                </span>
+              </AdminMetaField>
+            </AdminMetaGrid>
 
             {selectedBooking.meet_link && (
-              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Video className="w-4 h-4 text-blue-400" />
-                  <div>
-                    <div className="text-xs font-bold text-blue-300">Google Meet Video Room</div>
-                    <div className="text-[11px] text-blue-400/80 font-mono truncate max-w-xs">{selectedBooking.meet_link}</div>
+              <div className="pb-6 border-b border-white/[0.08] flex items-center justify-between gap-4">
+                <div className="min-w-0 space-y-1">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                    Video Room
+                  </div>
+                  <div className="font-mono text-xs text-slate-300 truncate">
+                    {selectedBooking.meet_link}
                   </div>
                 </div>
                 <a
                   href={selectedBooking.meet_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-black text-xs font-bold transition-colors"
+                  className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white shrink-0 py-1"
                 >
-                  Join
+                  <Video className="w-3.5 h-3.5" />
+                  <span>Join</span>
                 </a>
               </div>
             )}
 
             {selectedBooking.project_description && (
-              <div>
-                <span className="text-slate-400 block text-xs font-bold uppercase mb-2">Project Scope / Challenge</span>
-                <div className="p-3.5 rounded-xl bg-black/50 border border-white/10 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
+              <div className="space-y-4">
+                <AdminSectionHeading index="01" title="Project Scope" />
+                <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
                   {selectedBooking.project_description}
-                </div>
+                </p>
               </div>
             )}
-
-            <div className="flex items-center justify-between pt-3 border-t border-white/10">
-              <a
-                href={`mailto:${selectedBooking.email}?subject=Confirmation: Wal Group Meeting`}
-                className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Email Client</span>
-              </a>
-
-              <button
-                onClick={() => setSelectedBooking(null)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AdminDrawer>
     </div>
   );
 };

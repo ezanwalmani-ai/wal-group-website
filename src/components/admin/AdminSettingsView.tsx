@@ -1,22 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  Settings, 
-  Database, 
-  ShieldCheck, 
-  Check, 
-  Copy, 
-  RefreshCw, 
-  AlertTriangle, 
-  Key, 
-  Lock, 
+import {
+  Check,
+  Copy,
+  RefreshCw,
   ExternalLink,
-  FileCode,
-  Layers,
-  Terminal,
-  UserCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { supabase, supabaseUrl, DashboardMetricsResult } from '../../lib/supabase';
+import { DashboardMetricsResult } from '../../lib/supabase';
 
 const FULL_SQL_SCHEMA_AND_RLS = `-- ====================================================================
 -- WAL GROUP SUPABASE PRODUCTION DATABASE SCHEMA & RLS POLICIES
@@ -373,202 +363,219 @@ export const AdminSettingsView: React.FC<SettingsViewProps> = ({
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-12">
       {/* System & Operations Connection Overview */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 p-6 space-y-4">
-        <div className="flex items-center justify-between pb-4 border-b border-white/5">
-          <div className="flex items-center gap-2.5">
-            <Database className="w-5 h-5 text-[#ff7700]" />
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 pb-3 border-b border-white/[0.08]">
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-[10px] tracking-[0.22em] text-[#ff6a00] tabular-nums">
+              01
+            </span>
+            <h3 className="text-sm font-medium text-white tracking-[-0.01em]">
               System &amp; Database Infrastructure
             </h3>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Active &amp; Operational</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-400">
+            Operational
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-1">
-            <span className="text-slate-500 uppercase font-bold text-[10px] block">Database Environment</span>
-            <div className="font-semibold text-slate-200 truncate">Cloud PostgreSQL Instance (Synchronized)</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-b border-white/[0.08] divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+          <div className="py-5 md:pr-5 space-y-1.5 min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 block">
+              Database Environment
+            </span>
+            <div className="text-sm text-white truncate">Cloud PostgreSQL</div>
           </div>
-          <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-1">
-            <span className="text-slate-500 uppercase font-bold text-[10px] block">Active Administrator Session</span>
-            <div className="font-mono text-amber-300 truncate">{user?.email || 'Authorized Administrator'}</div>
-          </div>
-          <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-1">
-            <span className="text-slate-500 uppercase font-bold text-[10px] block">Authentication Method</span>
-            <div className="font-semibold text-slate-300 truncate">Encrypted JWT Session</div>
-          </div>
-          <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-1">
-            <span className="text-slate-500 uppercase font-bold text-[10px] block">Access Security Context</span>
-            <div className="text-emerald-400 font-semibold flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Row Level Security (RLS) Active</span>
+          <div className="py-5 md:px-5 space-y-1.5 min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 block">
+              Active Session
+            </span>
+            <div className="font-mono text-xs text-[#ff6a00] truncate">
+              {user?.email || 'Authorized Administrator'}
             </div>
           </div>
+          <div className="py-5 md:px-5 space-y-1.5 min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 block">
+              Authentication
+            </span>
+            <div className="text-sm text-slate-200 truncate">Encrypted JWT Session</div>
+          </div>
+          <div className="py-5 md:pl-5 space-y-1.5 min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 block">
+              Access Security
+            </span>
+            <div className="text-sm text-emerald-400 truncate">Row Level Security (RLS)</div>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Database Tables Health Check */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 p-6 space-y-4">
-        <div className="flex items-center justify-between pb-4 border-b border-white/5">
-          <div className="flex items-center gap-2.5">
-            <Layers className="w-5 h-5 text-blue-400" />
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 pb-3 border-b border-white/[0.08]">
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-[10px] tracking-[0.22em] text-[#ff6a00] tabular-nums">
+              02
+            </span>
+            <h3 className="text-sm font-medium text-white tracking-[-0.01em]">
               Data Collections Health &amp; Schema Status
             </h3>
           </div>
           <button
+            type="button"
             onClick={onRefresh}
-            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-300 hover:text-[#ff6a00] py-1 cursor-pointer"
           >
-            <RefreshCw className="w-3 h-3 text-[#ff7700]" />
+            <RefreshCw className="w-3 h-3" />
             <span>Verify Status</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="divide-y divide-white/[0.06] border-b border-white/[0.06]">
           {tables.map((t) => (
-            <div 
+            <div
               key={t.name}
-              className={`p-3.5 rounded-xl border text-xs flex flex-col justify-between gap-2 ${
-                t.error 
-                  ? 'bg-amber-500/5 border-amber-500/30' 
-                  : 'bg-black/30 border-white/5'
-              }`}
+              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="font-bold text-white">{t.label}</div>
-                  <div className="text-[10px] text-slate-400">Pipeline Collection</div>
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-sm text-white">{t.label}</div>
+                <div className="font-mono text-[10px] tracking-[0.12em] text-slate-500">
+                  public.{t.name}
                 </div>
-                {t.error ? (
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                ) : (
-                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                )}
               </div>
 
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+              <div className="flex items-center gap-6 shrink-0">
                 {t.error ? (
-                  <span className="text-amber-400 text-[10px] truncate" title={t.error}>
+                  <span
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber-300"
+                    title={t.error}
+                  >
                     Verification required
                   </span>
                 ) : (
-                  <span className="text-slate-400">
-                    <strong className="text-white font-mono">{t.count ?? 0}</strong> records
+                  <span className="font-mono text-xs text-slate-400 tabular-nums">
+                    <span className="text-white">{t.count ?? 0}</span> records
                   </span>
                 )}
-                <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase ${t.error ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/10 text-emerald-400'}`}>
+                <span
+                  className={`font-mono text-[10px] uppercase tracking-[0.22em] w-20 text-right ${
+                    t.error ? 'text-amber-300' : 'text-emerald-400'
+                  }`}
+                >
                   {t.error ? 'Attention' : 'Healthy'}
                 </span>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Admin Authorization Security Guide */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 p-6 space-y-4">
-        <div className="flex items-center gap-2.5 pb-4 border-b border-white/5">
-          <UserCheck className="w-5 h-5 text-amber-400" />
-          <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+      <section className="space-y-4">
+        <div className="flex items-baseline gap-3 pb-3 border-b border-white/[0.08]">
+          <span className="font-mono text-[10px] tracking-[0.22em] text-[#ff6a00] tabular-nums">
+            03
+          </span>
+          <h3 className="text-sm font-medium text-white tracking-[-0.01em]">
             Executive Access Control &amp; Policies
           </h3>
         </div>
 
-        <div className="text-xs text-slate-300 space-y-3 leading-relaxed">
-          <p>
-            The Wal Group Operations Portal uses cryptographic JWT token verification with automated session validation and access controls.
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-6 border-b border-white/[0.08]">
+          <p className="text-sm text-slate-300 leading-relaxed">
+            The Wal Group Operations Portal uses cryptographic JWT token verification with
+            automated session validation and strict server-side access controls.
           </p>
-          
-          <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2">
-            <h4 className="font-bold text-white text-xs flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Role-Based Access Control (RBAC)</span>
-            </h4>
-            <p className="text-slate-400 text-[11px]">
-              Access to customer bookings, sales leads, job candidate applications, and internal support tickets is restricted to authorized Wal Group administrative staff.
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+              Role-Based Access Control (RBAC)
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Access to customer bookings, sales leads, job candidate applications, website
+              project requests, and internal support tickets is restricted to authorized Wal Group
+              administrative staff.
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Website Project Requests Table Setup Card */}
-      <div className="rounded-2xl bg-[#09101d] border border-[#ff7700]/30 p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/5">
-          <div>
-            <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#ff7700]" />
-              <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+      {/* Website Project Requests Table Setup */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-white/[0.08]">
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-3">
+              <span className="font-mono text-[10px] tracking-[0.22em] text-[#ff6a00] tabular-nums">
+                04
+              </span>
+              <h3 className="text-sm font-medium text-white tracking-[-0.01em]">
                 Website Project Requests Table (Supabase SQL)
               </h3>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Execute this script in your Supabase SQL Editor to create the dedicated <code className="text-amber-300 bg-white/5 px-1 py-0.5 rounded font-mono">website_project_requests</code> table with Row Level Security and anonymous insert permissions.
+            <p className="text-xs text-slate-400 max-w-2xl">
+              Execute this script in your Supabase SQL Editor to create the dedicated{' '}
+              <code className="font-mono text-[#ff8533]">website_project_requests</code> table with
+              Row Level Security and anonymous insert permissions.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-5 shrink-0">
             <a
               href="https://supabase.com/dashboard/project/yzkjivknyalgfnpklxgr/sql/new"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-300 hover:text-white py-1"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
-              <span>Open Supabase SQL Editor</span>
+              <ExternalLink className="w-3 h-3" />
+              <span>Open SQL Editor</span>
             </a>
             <button
+              type="button"
               onClick={handleCopyWebsiteSchema}
-              className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white py-1 cursor-pointer"
             >
-              {copiedWebsiteSchema ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedWebsiteSchema ? 'SQL Copied!' : 'Copy Table SQL'}</span>
+              {copiedWebsiteSchema ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              <span>{copiedWebsiteSchema ? 'SQL Copied' : 'Copy Table SQL'}</span>
             </button>
           </div>
         </div>
 
-        <div className="relative">
-          <pre className="p-4 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-60 custom-scrollbar">
-            {WEBSITE_PROJECTS_SQL}
-          </pre>
-        </div>
-      </div>
+        <pre className="p-5 bg-[#050505] border border-white/[0.08] text-[11px] font-mono text-slate-300 overflow-x-auto max-h-60 custom-scrollbar leading-relaxed">
+          {WEBSITE_PROJECTS_SQL}
+        </pre>
+      </section>
 
       {/* Complete SQL Schema & Copy Box */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/5">
-          <div>
-            <div className="flex items-center gap-2">
-              <FileCode className="w-4 h-4 text-[#ff7700]" />
-              <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-white/[0.08]">
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-3">
+              <span className="font-mono text-[10px] tracking-[0.22em] text-[#ff6a00] tabular-nums">
+                05
+              </span>
+              <h3 className="text-sm font-medium text-white tracking-[-0.01em]">
                 Database Schema &amp; Migration Script
               </h3>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Reference SQL definition and security policies for database maintenance and disaster recovery.
+            <p className="text-xs text-slate-400">
+              Reference SQL definition and security policies for database maintenance and disaster
+              recovery.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={handleCopySchema}
-            className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-300 hover:text-[#ff6a00] py-1 cursor-pointer shrink-0"
           >
-            {copiedSchema ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedSchema ? 'SQL Copied!' : 'Copy SQL Script'}</span>
+            {copiedSchema ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            <span>{copiedSchema ? 'SQL Copied' : 'Copy SQL Script'}</span>
           </button>
         </div>
 
-        <div className="relative">
-          <pre className="p-4 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-72 custom-scrollbar">
-            {FULL_SQL_SCHEMA_AND_RLS}
-          </pre>
-        </div>
-      </div>
+        <pre className="p-5 bg-[#050505] border border-white/[0.08] text-[11px] font-mono text-slate-300 overflow-x-auto max-h-72 custom-scrollbar leading-relaxed">
+          {FULL_SQL_SCHEMA_AND_RLS}
+        </pre>
+      </section>
     </div>
   );
 };

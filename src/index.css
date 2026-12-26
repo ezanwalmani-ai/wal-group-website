@@ -882,6 +882,54 @@ html.light .scroll-sheet {
   border-top-color: #e2e8f0 !important;
 }
 
+/* ==========================================================================
+   WAL GROUPS ADMIN CONSOLE (Obsidian Editorial System)
+   ========================================================================== */
+.admin-shell,
+html.light .admin-shell,
+html.light .admin-shell main {
+  background-color: #000000 !important;
+  color: #f1f5f9 !important;
+  color-scheme: dark;
+}
+
+.admin-underline-btn {
+  position: relative;
+  transition: color 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.admin-underline-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background-color: currentColor;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-underline-btn:hover::after {
+  width: 100%;
+}
+
+.admin-kpi-cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: #ff6a00;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-kpi-cell:hover::before {
+  transform: scaleX(1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -890,3 +938,4 @@ html.light .scroll-sheet {
     scroll-behavior: auto !important;
   }
 }
+

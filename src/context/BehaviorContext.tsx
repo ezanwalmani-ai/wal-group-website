@@ -173,6 +173,7 @@ export const BehaviorProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const trackPageView = useCallback((path: string) => {
+
     setBehavior((prev) => {
       const isAlreadyVisited = prev.pagesVisited.includes(path);
       const isSameLastPage = prev.lastPageVisited === path;
@@ -320,7 +321,6 @@ export const BehaviorProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         details: eventDetails
       };
 
-      // Persist to localStorage for cross-session insight
       try {
         localStorage.setItem('wal_preferred_contact_method', preferredMethod);
         localStorage.setItem('wal_contact_stats', JSON.stringify({

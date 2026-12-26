@@ -53,7 +53,7 @@ const PRIVACY_SECTIONS = [
   {
     num: '09',
     title: 'Cookies and Tracking',
-    body: 'Our site uses essential cookies to manage routing, form sessions, and security verification.',
+    body: 'We use essential browser storage needed for core site routing, theme preferences, and security.',
   },
   {
     num: '10',

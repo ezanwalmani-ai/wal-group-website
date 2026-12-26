@@ -1,23 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  Mail, 
-  Search, 
-  Trash2, 
-  Building2, 
-  Phone, 
-  User, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  ExternalLink,
-  Download,
-  Filter,
-  Eye,
-  X
-} from 'lucide-react';
+import { Eye, Mail } from 'lucide-react';
 import { updateContactInSupabase, deleteContactFromSupabase } from '../../lib/supabase';
 import { adminFetch } from '../../lib/adminApi';
 import { InlineDeleteButton } from './InlineDeleteButton';
+import {
+  AdminToolbar,
+  AdminFilterSelect,
+  AdminSkeletonRows,
+  AdminEmptyState,
+  AdminDrawer,
+  AdminMetaGrid,
+  AdminMetaField,
+  AdminSectionHeading,
+  StatusSelect,
+} from './AdminPrimitives';
 
 export interface ContactRecord {
   id?: string;
@@ -39,10 +35,12 @@ interface ContactsViewProps {
   onRefresh: () => void;
 }
 
+const CONTACT_STATUSES = ['New', 'In Progress', 'Resolved', 'Closed'] as const;
+
 export const AdminContactsView: React.FC<ContactsViewProps> = ({
   contacts,
   loading,
-  onRefresh
+  onRefresh,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -50,12 +48,12 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
   const [actionLoading, setActionLoading] = useState(false);
 
   const filtered = contacts.filter((c) => {
-    const matchesSearch = 
-      (c.full_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (c.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (c.company_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (c.subject || '').toLowerCase().includes(searchTerm.toLowerCase());
-
+    const q = searchTerm.toLowerCase();
+    const matchesSearch =
+      (c.full_name || '').toLowerCase().includes(q) ||
+      (c.email || '').toLowerCase().includes(q) ||
+      (c.company_name || '').toLowerCase().includes(q) ||
+      (c.subject || '').toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'All' || (c.status || 'New') === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -67,8 +65,8 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
       adminFetch(`/api/contacts/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus })
-      })
+        body: JSON.stringify({ status: newStatus }),
+      }),
     ]);
     setActionLoading(false);
     onRefresh();
@@ -81,7 +79,7 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       deleteContactFromSupabase(id),
-      adminFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     ]);
     setActionLoading(false);
     if (selectedContact?.id === id) setSelectedContact(null);
@@ -91,7 +89,7 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
   const exportCSV = () => {
     if (contacts.length === 0) return;
     const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Company', 'Subject', 'Message', 'Status', 'Date'];
-    const rows = contacts.map(c => [
+    const rows = contacts.map((c) => [
       c.id || '',
       `"${(c.full_name || '').replace(/"/g, '""')}"`,
       c.email,
@@ -100,13 +98,13 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
       `"${(c.subject || '').replace(/"/g, '""')}"`,
       `"${(c.message || '').replace(/"/g, '""')}"`,
       c.status || 'New',
-      c.created_at
+      c.created_at,
     ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', encodeURI(csvContent));
     link.setAttribute('download', `wal_group_contacts_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
@@ -115,205 +113,209 @@ export const AdminContactsView: React.FC<ContactsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Controls Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search contacts by name, email, company, subject..."
-            className="w-full pl-10 pr-4 py-2 bg-[#09101d] border border-white/10 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#ff7700]"
+      <AdminToolbar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search by name, email, company, or subject..."
+        resultCount={filtered.length}
+        totalCount={contacts.length}
+        onExportCsv={exportCSV}
+        exportDisabled={contacts.length === 0}
+        filters={
+          <AdminFilterSelect
+            label="Status"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: 'All', label: 'All' },
+              ...CONTACT_STATUSES.map((s) => ({ value: s, label: s })),
+            ]}
           />
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#09101d] border border-white/10 text-xs text-slate-300">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs cursor-pointer"
-            >
-              <option value="All" className="bg-[#09101d]">All Statuses</option>
-              <option value="New" className="bg-[#09101d]">New</option>
-              <option value="In Progress" className="bg-[#09101d]">In Progress</option>
-              <option value="Resolved" className="bg-[#09101d]">Resolved</option>
-              <option value="Closed" className="bg-[#09101d]">Closed</option>
-            </select>
-          </div>
-
-          <button
-            onClick={exportCSV}
-            disabled={contacts.length === 0}
-            className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 hover:text-white flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Table Container */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 overflow-hidden">
-        {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3">
-            <div className="w-7 h-7 border-2 border-[#ff7700] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-slate-400 font-medium">Loading contact submissions from Supabase...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-slate-500 text-xs">
-            <Mail className="w-8 h-8 text-slate-600 mx-auto mb-2 opacity-50" />
-            <p className="font-semibold text-slate-400">No contact submissions found.</p>
-            <p className="text-[11px] text-slate-500 mt-1">
-              {searchTerm ? 'Try adjusting your search criteria.' : 'Inquiries submitted via the Contact page will appear here.'}
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-black/40 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3.5 px-4">Contact</th>
-                  <th className="py-3.5 px-4">Company & Phone</th>
-                  <th className="py-3.5 px-4">Subject & Message</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Date</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+      {loading ? (
+        <AdminSkeletonRows rows={6} cols={5} />
+      ) : filtered.length === 0 ? (
+        <AdminEmptyState
+          title="No contact submissions found"
+          description={
+            searchTerm || statusFilter !== 'All'
+              ? 'Try clearing your search or switching the status filter.'
+              : 'Inquiries submitted via the public Contact page will appear here.'
+          }
+          actionLabel={searchTerm || statusFilter !== 'All' ? 'Clear Filters' : undefined}
+          onAction={() => {
+            setSearchTerm('');
+            setStatusFilter('All');
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                <th className="py-3 pr-4 font-normal">Contact</th>
+                <th className="py-3 px-4 font-normal">Company</th>
+                <th className="py-3 px-4 font-normal">Subject</th>
+                <th className="py-3 px-4 font-normal">Status</th>
+                <th className="py-3 px-4 font-normal text-right">Date</th>
+                <th className="py-3 pl-4 font-normal text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] text-sm">
+              {filtered.map((item) => (
+                <tr
+                  key={item.id || item.email + item.created_at}
+                  onClick={() => setSelectedContact(item)}
+                  className="hover:bg-white/[0.025] transition-colors cursor-pointer group"
+                >
+                  <td className="py-4 pr-4">
+                    <div className="text-white font-medium">{item.full_name}</div>
+                    <a
+                      href={`mailto:${item.email}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs text-slate-500 hover:text-[#ff6a00] transition-colors"
+                    >
+                      {item.email}
+                    </a>
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="text-slate-300">{item.company_name || '—'}</div>
+                    {item.phone && (
+                      <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                        {item.phone}
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-4 px-4 max-w-xs">
+                    <div className="text-slate-200 truncate">{item.subject}</div>
+                    <div className="text-xs text-slate-500 truncate">{item.message}</div>
+                  </td>
+                  <td className="py-4 px-4 whitespace-nowrap">
+                    <StatusSelect
+                      value={item.status || 'New'}
+                      options={CONTACT_STATUSES}
+                      disabled={actionLoading}
+                      onChange={(next) => item.id && handleUpdateStatus(item.id, next)}
+                    />
+                  </td>
+                  <td className="py-4 px-4 text-right font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
+                    {item.created_at ? new Date(item.created_at).toLocaleDateString() : '—'}
+                  </td>
+                  <td
+                    className="py-4 pl-4 text-right whitespace-nowrap"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedContact(item)}
+                        title="Open message"
+                        aria-label="Open message"
+                        className="p-1.5 text-slate-500 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      {item.id && (
+                        <InlineDeleteButton
+                          onConfirm={() => handleDelete(item.id!)}
+                          disabled={actionLoading}
+                          title="Delete submission"
+                        />
+                      )}
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 text-slate-300 font-medium">
-                {filtered.map((item) => {
-                  const statusColors: Record<string, string> = {
-                    New: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                    'In Progress': 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                    Resolved: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                    Closed: 'bg-slate-500/10 text-slate-400 border-slate-500/20',
-                  };
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-                  return (
-                    <tr key={item.id || item.email + item.created_at} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-white">{item.full_name}</div>
-                        <a href={`mailto:${item.email}`} className="text-slate-400 hover:text-[#ff7700] text-[11px]">
-                          {item.email}
-                        </a>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="text-slate-200">{item.company_name || 'N/A'}</div>
-                        <div className="text-slate-500 text-[11px]">{item.phone || 'N/A'}</div>
-                      </td>
-                      <td className="py-3.5 px-4 max-w-xs">
-                        <div className="font-bold text-slate-200 truncate">{item.subject}</div>
-                        <div className="text-slate-400 text-[11px] truncate">{item.message}</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <select
-                          value={item.status || 'New'}
-                          onChange={(e) => item.id && handleUpdateStatus(item.id, e.target.value)}
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border bg-black/40 focus:outline-none cursor-pointer ${statusColors[item.status || 'New'] || statusColors.New}`}
-                        >
-                          <option value="New" className="bg-[#09101d]">New</option>
-                          <option value="In Progress" className="bg-[#09101d]">In Progress</option>
-                          <option value="Resolved" className="bg-[#09101d]">Resolved</option>
-                          <option value="Closed" className="bg-[#09101d]">Closed</option>
-                        </select>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">
-                        {item.created_at ? new Date(item.created_at).toLocaleDateString() : 'N/A'}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => setSelectedContact(item)}
-                            title="View Full Message"
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                          {item.id && (
-                            <InlineDeleteButton
-                              onConfirm={() => handleDelete(item.id!)}
-                              disabled={actionLoading}
-                              title="Delete Submission"
-                            />
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Modal Detail View */}
-      {selectedContact && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-[#0b1220] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <div>
-                <h3 className="text-base font-bold text-white">{selectedContact.subject}</h3>
-                <span className="text-xs text-slate-400">From {selectedContact.full_name} ({selectedContact.company_name || 'Individual'})</span>
-              </div>
-              <button 
-                onClick={() => setSelectedContact(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs bg-black/40 p-3.5 rounded-xl border border-white/5">
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Email Address</span>
-                <a href={`mailto:${selectedContact.email}`} className="text-[#ff7700] hover:underline font-mono">
-                  {selectedContact.email}
-                </a>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Phone Number</span>
-                <span className="text-slate-200 font-mono">{selectedContact.phone || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Target Route</span>
-                <span className="text-slate-400">{selectedContact.target_email || 'thewalgroupinfo@gmail.com'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Timestamp</span>
-                <span className="text-slate-400 font-mono">{selectedContact.created_at ? new Date(selectedContact.created_at).toLocaleString() : 'N/A'}</span>
-              </div>
-            </div>
-
-            <div>
-              <span className="text-slate-400 block text-xs font-bold uppercase mb-2">Message Body</span>
-              <div className="p-4 rounded-xl bg-black/50 border border-white/10 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto">
-                {selectedContact.message}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-3 border-t border-white/10">
+      <AdminDrawer
+        isOpen={Boolean(selectedContact)}
+        onClose={() => setSelectedContact(null)}
+        eyebrow="Contact Inquiry"
+        title={selectedContact?.subject || 'Message'}
+        subtitle={
+          selectedContact
+            ? `${selectedContact.full_name}${selectedContact.company_name ? ` · ${selectedContact.company_name}` : ''}`
+            : undefined
+        }
+        headerRight={
+          selectedContact?.id ? (
+            <StatusSelect
+              value={selectedContact.status || 'New'}
+              options={CONTACT_STATUSES}
+              disabled={actionLoading}
+              onChange={(next) => handleUpdateStatus(selectedContact.id!, next)}
+            />
+          ) : undefined
+        }
+        footer={
+          selectedContact ? (
+            <>
+              {selectedContact.id ? (
+                <InlineDeleteButton
+                  size="full"
+                  label="Delete Inquiry"
+                  disabled={actionLoading}
+                  onConfirm={() => handleDelete(selectedContact.id!)}
+                />
+              ) : (
+                <div />
+              )}
               <a
                 href={`mailto:${selectedContact.email}?subject=Re: ${encodeURIComponent(selectedContact.subject)}`}
-                className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="admin-underline-btn inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white py-1"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Reply via Email</span>
               </a>
+            </>
+          ) : undefined
+        }
+      >
+        {selectedContact && (
+          <>
+            <AdminMetaGrid columns={2}>
+              <AdminMetaField label="Email">
+                <a
+                  href={`mailto:${selectedContact.email}`}
+                  className="font-mono text-xs text-[#ff6a00] hover:underline"
+                >
+                  {selectedContact.email}
+                </a>
+              </AdminMetaField>
+              <AdminMetaField label="Phone">
+                <span className="font-mono text-xs tabular-nums">
+                  {selectedContact.phone || 'Not provided'}
+                </span>
+              </AdminMetaField>
+              <AdminMetaField label="Target Inbox">
+                <span className="text-xs text-slate-400">
+                  {selectedContact.target_email || 'thewalgroupinfo@gmail.com'}
+                </span>
+              </AdminMetaField>
+              <AdminMetaField label="Received">
+                <span className="font-mono text-xs text-slate-400 tabular-nums">
+                  {selectedContact.created_at
+                    ? new Date(selectedContact.created_at).toLocaleString()
+                    : '—'}
+                </span>
+              </AdminMetaField>
+            </AdminMetaGrid>
 
-              <button
-                onClick={() => setSelectedContact(null)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
-              >
-                Close
-              </button>
+            <div className="space-y-4">
+              <AdminSectionHeading index="01" title="Message" />
+              <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                {selectedContact.message}
+              </p>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AdminDrawer>
     </div>
   );
 };

@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
 import { AdminSidebar, AdminTab } from '../../components/admin/AdminSidebar';
 import { AdminHeader } from '../../components/admin/AdminHeader';
+import { AdminCommandPalette } from '../../components/admin/AdminCommandPalette';
+import { ADMIN_EASE } from '../../components/admin/AdminPrimitives';
 import { AdminOverviewView } from '../../components/admin/AdminOverviewView';
+import { AdminAnalyticsView } from '../../components/admin/AdminAnalyticsView';
 import { AdminContactsView, ContactRecord } from '../../components/admin/AdminContactsView';
 import { AdminLeadsView, LeadRecord } from '../../components/admin/AdminLeadsView';
 import { AdminJobsView, JobAppRecord } from '../../components/admin/AdminJobsView';
@@ -29,10 +33,11 @@ interface Props {
 }
 
 export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) => {
-  const { user, session, loading: authLoading } = useAuth();
+  const { user, session, loading: authLoading, signOut } = useAuth();
   
   // Extract active tab from URL path
   const getTabFromPath = (path: string): AdminTab => {
+    if (path.includes('/admin/analytics')) return 'analytics';
     if (path.includes('/admin/contacts')) return 'contacts';
     if (path.includes('/admin/leads')) return 'leads';
     if (path.includes('/admin/website-projects')) return 'website-projects';
@@ -45,6 +50,19 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
 
   const [currentTab, setCurrentTab] = useState<AdminTab>(getTabFromPath(currentPath));
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+
+  // Global Cmd+K / Ctrl+K shortcut for instant command palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Sync tab state with URL path
   useEffect(() => {
@@ -388,13 +406,13 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
     return activities.sort((x, y) => y.rawDate - x.rawDate).slice(0, 10);
   };
 
-  // If auth is still checking, show loading screen
+  // If auth is still checking, show minimal obsidian loading screen
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#070b14] flex flex-col items-center justify-center gap-4 text-slate-200">
-        <div className="w-10 h-10 border-3 border-[#ff7700] border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Authenticating Supabase Session...
+      <div className="admin-shell min-h-screen bg-black flex flex-col items-center justify-center gap-4 text-slate-200">
+        <div className="w-6 h-6 border border-white/20 border-t-[#ff6a00] rounded-full animate-spin" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-slate-500">
+          Verifying Session
         </span>
       </div>
     );
@@ -415,7 +433,7 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col selection:bg-[#ff7700] selection:text-black font-sans">
+    <div className="admin-shell min-h-screen bg-black text-slate-100 flex flex-col selection:bg-[#ff6a00] selection:text-black font-sans">
       {/* Sidebar Component */}
       <AdminSidebar
         currentTab={currentTab}
@@ -434,78 +452,110 @@ export const AdminDashboardPage: React.FC<Props> = ({ currentPath, navigate }) =
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onRefreshData={() => loadAllData(true)}
           isRefreshing={isRefreshing}
+          onOpenCommandPalette={() => setCommandOpen(true)}
           navigate={navigate}
         />
 
-        {/* Dynamic View Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {currentTab === 'dashboard' && (
-            <AdminOverviewView
-              metrics={metrics}
-              loading={loadingMetrics}
-              onSelectTab={(tab) => setCurrentTab(tab)}
-              navigate={navigate}
-              recentActivities={generateRecentActivities()}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+        {/* Smooth View Cross-Fade Canvas */}
+        <main className="flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 max-w-[1400px] w-full mx-auto">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={currentTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: ADMIN_EASE }}
+            >
+              {currentTab === 'dashboard' && (
+                <AdminOverviewView
+                  metrics={metrics}
+                  loading={loadingMetrics}
+                  onSelectTab={(tab) => setCurrentTab(tab)}
+                  navigate={navigate}
+                  recentActivities={generateRecentActivities()}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
 
-          {currentTab === 'contacts' && (
-            <AdminContactsView
-              contacts={contacts}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'analytics' && (
+                <AdminAnalyticsView accessToken={session?.access_token} />
+              )}
 
-          {currentTab === 'leads' && (
-            <AdminLeadsView
-              leads={leads}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'contacts' && (
+                <AdminContactsView
+                  contacts={contacts}
+                  loading={loadingData}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
 
-          {currentTab === 'website-projects' && (
-            <AdminWebsiteProjectsView
-              requests={websiteProjects}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'leads' && (
+                <AdminLeadsView
+                  leads={leads}
+                  loading={loadingData}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
 
-          {currentTab === 'jobs' && (
-            <AdminJobsView
-              jobs={jobs}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'website-projects' && (
+                <AdminWebsiteProjectsView
+                  requests={websiteProjects}
+                  loading={loadingData}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
 
-          {currentTab === 'bookings' && (
-            <AdminBookingsView
-              bookings={bookings}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'jobs' && (
+                <AdminJobsView
+                  jobs={jobs}
+                  loading={loadingData}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
 
-          {currentTab === 'tickets' && (
-            <AdminTicketsView
-              tickets={tickets}
-              loading={loadingData}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'bookings' && (
+                <AdminBookingsView
+                  bookings={bookings}
+                  loading={loadingData}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
 
-          {currentTab === 'settings' && (
-            <AdminSettingsView
-              metrics={metrics}
-              onRefresh={() => loadAllData(true)}
-            />
-          )}
+              {currentTab === 'tickets' && (
+                <AdminTicketsView
+                  tickets={tickets}
+                  loading={loadingData}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
+
+              {currentTab === 'settings' && (
+                <AdminSettingsView
+                  metrics={metrics}
+                  onRefresh={() => loadAllData(true)}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
+
+      {/* Quick Navigation Command Palette (Cmd/Ctrl+K) */}
+      <AdminCommandPalette
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onSelectTab={(tab, path) => {
+          setCurrentTab(tab);
+          navigate(path);
+        }}
+        onRefresh={() => loadAllData(true)}
+        onNavigatePublic={() => navigate('/')}
+        onSignOut={async () => {
+          await signOut();
+          navigate('/admin');
+        }}
+        counts={counts}
+      />
     </div>
   );
 };

@@ -5,6 +5,7 @@ import crypto from 'crypto';
 import zlib from 'zlib';
 import { createServer as createViteServer } from 'vite';
 import { handleImageOptimization } from './src/server/imageService';
+import { fetchGa4AnalyticsReport } from './src/server/ga4Service';
 import { saveBookingToSupabase, saveLeadToSupabase, saveContactSubmissionToSupabase, saveJobApplicationToSupabase, saveTicketToSupabase, saveWebsiteProjectRequestToSupabase, supabase } from './src/lib/supabase';
 
 const app = express();
@@ -1714,6 +1715,23 @@ app.get('/api/leads/export-json', requireAdminAuth, (_req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Content-Disposition', 'attachment; filename="wal-group-leads.json"');
   return res.send(JSON.stringify(leads, null, 2));
+});
+
+// GET Google Analytics 4 Report (Admin only — server-side service account proxy)
+app.get('/api/admin/analytics', requireAdminAuth, async (req, res) => {
+  try {
+    const range = typeof req.query.range === 'string' ? req.query.range : '30d';
+    const bypassCache = req.query.refresh === '1';
+    const report = await fetchGa4AnalyticsReport(range, { bypassCache });
+    return res.json(report);
+  } catch (err: any) {
+    console.error('[GA4 Analytics API Error]', err?.message || err);
+    return res.status(502).json({
+      success: false,
+      message:
+        'Unable to fetch data from Google Analytics 4. Verify your GA4 Property ID, service account permissions, and that the Google Analytics Data API is enabled.',
+    });
+  }
 });
 
 // Dedicated Brochure PDF Delivery Route (Chrome, Firefox, Safari, Edge compatible)

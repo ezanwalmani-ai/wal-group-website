@@ -1,25 +1,27 @@
 import React, { useState } from 'react';
-import { 
-  LayoutDashboard, 
-  Mail, 
-  UserCheck, 
-  Briefcase, 
-  Calendar, 
-  LifeBuoy, 
-  Settings, 
-  LogOut, 
-  ExternalLink,
-  ChevronRight,
-  Shield,
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  LayoutDashboard,
+  BarChart3,
+  Mail,
+  UserCheck,
+  Briefcase,
+  Calendar,
+  LifeBuoy,
+  Settings,
+  LogOut,
+  ArrowUpRight,
   Loader2,
   X,
-  Globe
+  Globe,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../Logo';
+import { ADMIN_EASE, ADMIN_SPRING } from './AdminPrimitives';
 
-export type AdminTab = 
+export type AdminTab =
   | 'dashboard'
+  | 'analytics'
   | 'contacts'
   | 'leads'
   | 'website-projects'
@@ -44,31 +46,62 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
+interface NavGroup {
+  label: string;
+  items: Array<{
+    id: AdminTab;
+    label: string;
+    path: string;
+    icon: React.ComponentType<{ className?: string }>;
+    count?: number;
+  }>;
+}
+
 export const AdminSidebar: React.FC<SidebarProps> = ({
   currentTab,
   onSelectTab,
   navigate,
   counts,
   isOpenMobile = false,
-  onCloseMobile
+  onCloseMobile,
 }) => {
   const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
 
-  const navItems = [
-    { id: 'dashboard' as AdminTab, label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-    { id: 'contacts' as AdminTab, label: 'Contacts', path: '/admin/contacts', icon: Mail, count: counts?.contacts },
-    { id: 'leads' as AdminTab, label: 'Leads', path: '/admin/leads', icon: UserCheck, count: counts?.leads },
-    { id: 'website-projects' as AdminTab, label: 'Website Projects', path: '/admin/website-projects', icon: Globe, count: counts?.websiteProjects },
-    { id: 'jobs' as AdminTab, label: 'Job Applications', path: '/admin/jobs', icon: Briefcase, count: counts?.jobs },
-    { id: 'bookings' as AdminTab, label: 'Bookings', path: '/admin/bookings', icon: Calendar, count: counts?.bookings },
-    { id: 'tickets' as AdminTab, label: 'Tickets', path: '/admin/tickets', icon: LifeBuoy, count: counts?.tickets },
-    { id: 'settings' as AdminTab, label: 'Settings', path: '/admin/settings', icon: Settings },
+  const navGroups: NavGroup[] = [
+    {
+      label: 'Overview',
+      items: [
+        { id: 'dashboard', label: 'Executive Hub', path: '/admin/dashboard', icon: LayoutDashboard },
+        { id: 'analytics', label: 'Website Analytics', path: '/admin/analytics', icon: BarChart3 },
+      ],
+    },
+    {
+      label: 'Operations',
+      items: [
+        { id: 'contacts', label: 'Contacts', path: '/admin/contacts', icon: Mail, count: counts?.contacts },
+        { id: 'leads', label: 'Leads', path: '/admin/leads', icon: UserCheck, count: counts?.leads },
+        {
+          id: 'website-projects',
+          label: 'Website Projects',
+          path: '/admin/website-projects',
+          icon: Globe,
+          count: counts?.websiteProjects,
+        },
+        { id: 'jobs', label: 'Job Applications', path: '/admin/jobs', icon: Briefcase, count: counts?.jobs },
+        { id: 'bookings', label: 'Bookings', path: '/admin/bookings', icon: Calendar, count: counts?.bookings },
+        { id: 'tickets', label: 'Tickets', path: '/admin/tickets', icon: LifeBuoy, count: counts?.tickets },
+      ],
+    },
+    {
+      label: 'System',
+      items: [{ id: 'settings', label: 'Settings', path: '/admin/settings', icon: Settings }],
+    },
   ];
 
-  const handleItemClick = (item: typeof navItems[0]) => {
-    onSelectTab(item.id);
-    navigate(item.path);
+  const handleItemClick = (id: AdminTab, path: string) => {
+    onSelectTab(id);
+    navigate(path);
     if (onCloseMobile) onCloseMobile();
   };
 
@@ -87,132 +120,152 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Mobile Backdrop */}
-      {isOpenMobile && (
-        <div 
-          onClick={onCloseMobile}
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
-        />
-      )}
+      <AnimatePresence>
+        {isOpenMobile && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onCloseMobile}
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
 
-      {/* Sidebar Container */}
+      {/* Architectural Obsidian Sidebar Rail */}
       <aside
         className={`
-          fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#080d19] border-r border-white/10 flex flex-col transition-transform duration-300 ease-in-out
-          lg:translate-x-0
+          fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#050505] border-r border-white/[0.08] flex flex-col
+          transition-transform duration-300 ease-out lg:translate-x-0
           ${isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        {/* Brand Header */}
-        <div className="p-5 border-b border-white/5 flex items-center justify-between">
-          <div 
-            onClick={() => { onSelectTab('dashboard'); navigate('/admin/dashboard'); }}
-            className="flex flex-col gap-1.5 cursor-pointer group"
+        {/* Brand Zone */}
+        <div className="h-[72px] px-6 border-b border-white/[0.08] flex items-center justify-between shrink-0">
+          <button
+            type="button"
+            onClick={() => handleItemClick('dashboard', '/admin/dashboard')}
+            className="flex items-center cursor-pointer focus:outline-none"
           >
             <Logo size="sm" />
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 pl-0.5">
-              <Shield className="w-2.5 h-2.5 text-[#FF6A00]" />
-              <span>Admin Panel</span>
-            </div>
-          </div>
+          </button>
 
-          {/* Close button for mobile */}
           {onCloseMobile && (
             <button
+              type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+              aria-label="Close navigation"
+              className="lg:hidden p-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* User Info Bar */}
-        <div className="px-5 py-3.5 bg-black/30 border-b border-white/5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#ff7700]/30 to-amber-500/20 border border-[#ff7700]/40 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0">
-              {user?.email?.charAt(0).toUpperCase() || 'A'}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
-                Administrator
+        {/* Navigation Groups */}
+        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-7 custom-scrollbar">
+          {navGroups.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <div className="px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.28em] text-slate-500">
+                {group.label}
               </div>
-              <div className="text-xs font-semibold text-slate-200 truncate" title={user?.email || 'Admin User'}>
-                {user?.email || 'admin@walgroup.com'}
-              </div>
+
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentTab === item.id;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleItemClick(item.id, item.path)}
+                    className={`
+                      relative w-full flex items-center justify-between gap-3 px-3 py-2.5 text-[13px] transition-colors cursor-pointer group
+                      ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-slate-100 font-normal'}
+                    `}
+                  >
+                    {/* Smooth shared-element active highlight & orange hairline */}
+                    {isActive && (
+                      <motion.span
+                        layoutId="admin-active-nav-bg"
+                        transition={ADMIN_SPRING}
+                        className="absolute inset-0 bg-white/[0.045]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {isActive && (
+                      <motion.span
+                        layoutId="admin-active-nav-bar"
+                        transition={ADMIN_SPRING}
+                        className="absolute left-0 top-1.5 bottom-1.5 w-[2px] bg-[#ff6a00]"
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    <span className="relative z-10 flex items-center gap-3 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 transition-colors ${
+                          isActive ? 'text-[#ff6a00]' : 'text-slate-500 group-hover:text-slate-300'
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+
+                    {typeof item.count === 'number' && (
+                      <span
+                        className={`relative z-10 font-mono text-[10px] tabular-nums shrink-0 ${
+                          isActive ? 'text-[#ff6a00]' : 'text-slate-500 group-hover:text-slate-300'
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          </div>
-        </div>
-
-        {/* Nav Items List */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 custom-scrollbar">
-          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Core Management
-          </div>
-
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentTab === item.id;
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleItemClick(item)}
-                className={`
-                  w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all group cursor-pointer
-                  ${isActive 
-                    ? 'bg-gradient-to-r from-[#ff7700] to-amber-500 text-black shadow-lg shadow-orange-500/20 font-bold' 
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
-                  }
-                `}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-black' : 'text-slate-400 group-hover:text-[#ff7700]'}`} />
-                  <span className="truncate">{item.label}</span>
-                </div>
-
-                {item.count !== undefined && (
-                  <span className={`
-                    text-[10px] px-2 py-0.5 rounded-full font-bold
-                    ${isActive 
-                      ? 'bg-black/30 text-black' 
-                      : 'bg-white/10 text-slate-300 group-hover:bg-white/20'
-                    }
-                  `}>
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+          ))}
         </nav>
 
-        {/* Footer Section */}
-        <div className="p-3 border-t border-white/5 space-y-1">
-          {/* Link to public website */}
-          <button
-            onClick={() => navigate('/')}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.03] transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-2">
-              <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-              <span>Public Website</span>
-            </span>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-          </button>
+        {/* Quiet Footer Account Zone */}
+        <div className="p-5 border-t border-white/[0.08] space-y-4 shrink-0">
+          <div className="space-y-0.5 min-w-0">
+            <div className="font-mono text-[9px] uppercase tracking-[0.26em] text-slate-500">
+              Administrator
+            </div>
+            <div
+              className="text-xs text-slate-300 truncate"
+              title={user?.email || 'admin@walgroup.com'}
+            >
+              {user?.email || 'admin@walgroup.com'}
+            </div>
+          </div>
 
-          {/* Logout Button */}
-          <button
-            onClick={handleLogout}
-            disabled={signingOut}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all cursor-pointer disabled:opacity-50"
-          >
-            {signingOut ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <LogOut className="w-4 h-4" />
-            )}
-            <span>{signingOut ? 'Signing out...' : 'Sign Out Session'}</span>
-          </button>
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="admin-underline-btn inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-white cursor-pointer whitespace-nowrap"
+            >
+              <span>Public Site</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={signingOut}
+              className="admin-underline-btn inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-red-400 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            >
+              {signingOut ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <LogOut className="w-3 h-3" />
+              )}
+              <span>{signingOut ? 'Exiting' : 'Sign Out'}</span>
+            </button>
+          </div>
         </div>
       </aside>
     </>

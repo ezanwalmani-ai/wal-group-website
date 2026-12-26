@@ -1,29 +1,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { 
-  Mail, 
-  UserCheck, 
-  Briefcase, 
-  Calendar, 
-  LifeBuoy, 
-  AlertTriangle, 
-  CheckCircle2, 
-  ArrowUpRight, 
-  Clock, 
-  TrendingUp,
-  Database,
-  RefreshCw,
-  Sparkles,
-  Shield,
-  Layers,
-  MessageCircle,
-  Activity,
-  RotateCcw,
-  Globe
-} from 'lucide-react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { AdminTab } from './AdminSidebar';
 import { DashboardMetricsResult } from '../../lib/supabase';
 import { useBehavior } from '../../context/BehaviorContext';
+import { ADMIN_EASE, AnimatedCounter, AdminSectionHeading } from './AdminPrimitives';
 
 interface OverviewProps {
   metrics: DashboardMetricsResult | null;
@@ -36,11 +17,34 @@ interface OverviewProps {
     title: string;
     subtitle: string;
     timestamp: string;
-    badge?: string;
-    badgeColor?: string;
   }>;
   onRefresh: () => void;
 }
+
+const TYPE_LABEL: Record<string, string> = {
+  booking: 'Booking',
+  lead: 'Lead',
+  job: 'Candidate',
+  contact: 'Contact',
+  ticket: 'Ticket',
+};
+
+const TYPE_TONE: Record<string, string> = {
+  booking: 'text-emerald-400',
+  lead: 'text-[#ff6a00]',
+  job: 'text-amber-300',
+  contact: 'text-slate-300',
+  ticket: 'text-[#ff8533]',
+};
+
+const BAR_COLORS: Record<string, string> = {
+  contacts: 'bg-slate-200',
+  leads: 'bg-[#ff6a00]',
+  'website-projects': 'bg-amber-400',
+  jobs: 'bg-slate-500',
+  bookings: 'bg-emerald-400',
+  tickets: 'bg-white/40',
+};
 
 export const AdminOverviewView: React.FC<OverviewProps> = ({
   metrics,
@@ -48,7 +52,7 @@ export const AdminOverviewView: React.FC<OverviewProps> = ({
   onSelectTab,
   navigate,
   recentActivities,
-  onRefresh
+  onRefresh,
 }) => {
   const { behavior, resetContactPreferences } = useBehavior();
   const contactPrefs = behavior.contactPreferences || {
@@ -59,429 +63,366 @@ export const AdminOverviewView: React.FC<OverviewProps> = ({
     instagramClicks: 0,
     totalContactClicks: 0,
     preferredMethod: 'none',
-    detailsHistory: []
+    detailsHistory: [],
   };
 
-  const totalPreferenceClicks = contactPrefs.whatsappClicks + contactPrefs.emailClicks;
-  const whatsappPct = totalPreferenceClicks > 0 
-    ? Math.round((contactPrefs.whatsappClicks / totalPreferenceClicks) * 100) 
-    : 50;
-  const emailPct = totalPreferenceClicks > 0 
-    ? Math.round((contactPrefs.emailClicks / totalPreferenceClicks) * 100) 
-    : 50;
-
-  const cards = [
+  const kpis = [
     {
       id: 'contacts' as AdminTab,
-      label: 'Total Contacts',
+      index: '01',
+      label: 'Contacts',
       count: metrics?.contacts?.count ?? 0,
       error: metrics?.contacts?.error,
-      table: 'contact_submissions',
-      icon: Mail,
-      gradient: 'from-blue-500/20 via-blue-500/5 to-transparent',
-      borderColor: 'border-blue-500/30',
-      iconColor: 'text-blue-400',
-      description: 'Public contact inquiries'
+      detail: 'Public inquiry submissions',
     },
     {
       id: 'leads' as AdminTab,
-      label: 'Total Leads',
+      index: '02',
+      label: 'Leads',
       count: metrics?.leads?.count ?? 0,
       error: metrics?.leads?.error,
-      table: 'leads',
-      icon: UserCheck,
-      gradient: 'from-[#ff7700]/20 via-[#ff7700]/5 to-transparent',
-      borderColor: 'border-[#ff7700]/30',
-      iconColor: 'text-[#ff7700]',
-      description: 'AI & Inbound qualified leads'
+      detail: 'Inbound consultation pipeline',
     },
     {
       id: 'website-projects' as AdminTab,
+      index: '03',
       label: 'Website Projects',
       count: metrics?.websiteProjects?.count ?? 0,
       error: metrics?.websiteProjects?.error,
-      table: 'website_project_requests',
-      icon: Globe,
-      gradient: 'from-orange-500/20 via-orange-500/5 to-transparent',
-      borderColor: 'border-orange-500/30',
-      iconColor: 'text-[#ff6600]',
-      description: 'Client website project requests'
+      detail: 'Custom web build requests',
     },
     {
       id: 'jobs' as AdminTab,
+      index: '04',
       label: 'Job Applications',
       count: metrics?.jobs?.count ?? 0,
       error: metrics?.jobs?.error,
-      table: 'job_applications',
-      icon: Briefcase,
-      gradient: 'from-purple-500/20 via-purple-500/5 to-transparent',
-      borderColor: 'border-purple-500/30',
-      iconColor: 'text-purple-400',
-      description: 'Candidate applications & resumes'
+      detail: 'Candidate profiles & resumes',
     },
     {
       id: 'bookings' as AdminTab,
-      label: 'Total Bookings',
+      index: '05',
+      label: 'Bookings',
       count: metrics?.bookings?.count ?? 0,
       error: metrics?.bookings?.error,
-      table: 'bookings',
-      icon: Calendar,
-      gradient: 'from-emerald-500/20 via-emerald-500/5 to-transparent',
-      borderColor: 'border-emerald-500/30',
-      iconColor: 'text-emerald-400',
-      description: 'Client discovery consultations'
+      detail: 'Scheduled discovery calls',
     },
     {
       id: 'tickets' as AdminTab,
-      label: 'Total Tickets',
+      index: '06',
+      label: 'Support Tickets',
       count: metrics?.tickets?.count ?? 0,
       error: metrics?.tickets?.error,
-      table: 'tickets',
-      icon: LifeBuoy,
-      gradient: 'from-amber-500/20 via-amber-500/5 to-transparent',
-      borderColor: 'border-amber-500/30',
-      iconColor: 'text-amber-400',
-      description: 'Client support tickets'
+      detail: 'Active client service threads',
     },
   ];
 
+  const totalRecords = kpis.reduce((sum, item) => sum + item.count, 0);
+  const totalChannelClicks = contactPrefs.whatsappClicks + contactPrefs.emailClicks;
+  const whatsappPct =
+    totalChannelClicks > 0
+      ? Math.round((contactPrefs.whatsappClicks / totalChannelClicks) * 100)
+      : 0;
+  const emailPct = totalChannelClicks > 0 ? 100 - whatsappPct : 0;
+
+  const goToTab = (tab: AdminTab) => {
+    onSelectTab(tab);
+    navigate(`/admin/${tab}`);
+  };
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0d1627] via-[#09101d] to-[#0d1627] border border-white/10 p-6 sm:p-8">
-        <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-[#ff7700]/10 to-transparent pointer-events-none" />
-        
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#ff7700]/15 border border-[#ff7700]/30 text-[#ff7700] text-[10px] font-extrabold uppercase tracking-wider">
-                Executive Control Hub
-              </span>
-              <span className="text-xs text-slate-400">&bull;</span>
-              <span className="text-xs text-slate-400">Live Data Stream Active</span>
+    <div className="space-y-14">
+      {/* Editorial Summary Header */}
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-10 border-b border-white/[0.08]">
+        <div className="space-y-3 max-w-2xl">
+          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#ff6a00]">
+            Operations Console
+          </p>
+          <h2 className="text-3xl sm:text-5xl font-light tracking-[-0.035em] text-white leading-[1.04]">
+            Everything across WAL GROUPS in one view.
+          </h2>
+          <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+            Manage inbound inquiries, client bookings, recruitment candidates, web design
+            requests, and support threads without leaving the desk.
+          </p>
+        </div>
+
+        <div className="flex items-end gap-10 shrink-0">
+          <div className="space-y-1">
+            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+              Total Records
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              Operational Intelligence &amp; Inbound Pipeline
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-              Unified operational view for business leads, client discovery bookings, job applicant profiles, and client support tickets.
-            </p>
+            <div className="text-4xl sm:text-5xl font-light tracking-[-0.04em] text-white leading-none">
+              {loading ? (
+                <span className="text-slate-600">—</span>
+              ) : (
+                <AnimatedCounter value={totalRecords} />
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => goToTab('analytics')}
+            className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white cursor-pointer whitespace-nowrap pb-1.5"
+          >
+            <span>Analytics</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </section>
+
+      {/* 2x3 Architectural Hairline KPI Matrix */}
+      <section className="space-y-5">
+        <AdminSectionHeading
+          index="01"
+          title="Pipelines"
+          right={
             <button
+              type="button"
               onClick={onRefresh}
-              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 hover:text-white flex items-center gap-2 transition-all cursor-pointer"
+              className="admin-underline-btn font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 hover:text-white cursor-pointer py-0.5"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#ff7700]' : ''}`} />
-              <span>Sync Now</span>
+              Sync Counts
             </button>
-          </div>
-        </div>
-      </div>
+          }
+        />
 
-      {/* Metric Cards Grid (6 Summary Cards) */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-extrabold text-slate-200 tracking-wider uppercase flex items-center gap-2">
-            <Database className="w-4 h-4 text-[#ff7700]" />
-            <span>Operations &amp; Pipeline Overview</span>
-          </h3>
-          <span className="text-xs text-slate-500 font-medium">
-            Real-Time Synchronization
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {cards.map((card, idx) => {
-            const Icon = card.icon;
-
-            return (
-              <motion.div
-                key={card.id}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
-                onClick={() => {
-                  onSelectTab(card.id);
-                  navigate(`/admin/${card.id}`);
-                }}
-                className={`
-                  group relative overflow-hidden rounded-2xl bg-[#09101d] border ${card.borderColor} p-5
-                  hover:border-white/30 hover:bg-[#0b1424] transition-all cursor-pointer shadow-lg shadow-black/40
-                `}
-              >
-                {/* Subtle top glow */}
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient}`} />
-
-                <div className="flex items-start justify-between mb-3">
-                  <div className={`w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center ${card.iconColor} group-hover:scale-110 transition-transform`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-400 group-hover:text-white transition-colors">
-                    <span>View Section</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform text-slate-500 group-hover:text-[#ff7700]" />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    {card.label}
-                  </div>
-
-                  {loading ? (
-                    <div className="h-8 flex items-center">
-                      <div className="w-5 h-5 border-2 border-slate-600 border-t-[#ff7700] rounded-full animate-spin" />
-                    </div>
-                  ) : card.error ? (
-                    <div className="py-1">
-                      <div className="flex items-center gap-1.5 text-xs text-amber-400 font-semibold">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Data connection notice</span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 line-clamp-1" title={card.error}>
-                        {card.error}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-black text-white tracking-tight">
-                        {card.count}
-                      </span>
-                      <span className="text-[11px] font-mono text-slate-500">
-                        records
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="text-[11px] text-slate-500 pt-1 flex items-center justify-between">
-                    <span>{card.description}</span>
-                    <span className="font-semibold text-[10px] text-slate-500 uppercase">Live Record</span>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Visitor Contact Preference Monitoring (BehaviorProvider Engine) */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 p-5 sm:p-6 relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/5 gap-3 mb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#ff7700]/15 border border-[#ff7700]/30 flex items-center justify-center text-[#ff7700]">
-              <Activity className="w-4 h-4 animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
-                  Visitor Contact Channel Preferences
-                </h3>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-white/10 text-slate-300">
-                  BehaviorProvider Active
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-white/[0.08]">
+          {kpis.map((item, idx) => (
+            <motion.button
+              key={item.id}
+              type="button"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36, delay: idx * 0.04, ease: ADMIN_EASE }}
+              onClick={() => goToTab(item.id)}
+              className="admin-kpi-cell relative group text-left p-6 sm:p-8 border-r border-b border-white/[0.08] bg-transparent hover:bg-white/[0.025] transition-colors cursor-pointer flex flex-col justify-between min-h-[168px]"
+            >
+              <div className="flex items-center justify-between w-full">
+                <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500 tabular-nums">
+                  {item.index} · {item.label}
                 </span>
+                <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-[#ff6a00] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
-              <p className="text-[11px] text-slate-400">
-                Real-time tracking of visitor link clicks across Footer &amp; direct channels (WhatsApp vs. Email)
+
+              <div className="space-y-2 pt-8">
+                {loading ? (
+                  <div className="h-10 w-20 bg-white/[0.06] animate-pulse" />
+                ) : item.error ? (
+                  <div className="font-mono text-[11px] text-amber-300 uppercase tracking-[0.14em]">
+                    Check connection
+                  </div>
+                ) : (
+                  <div className="text-4xl sm:text-5xl font-light tracking-[-0.04em] text-white leading-none">
+                    <AnimatedCounter value={item.count} />
+                  </div>
+                )}
+                <p className="text-xs text-slate-500 group-hover:text-slate-400 transition-colors">
+                  {item.detail}
+                </p>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Real Record Distribution Bar */}
+        {totalRecords > 0 && (
+          <div className="pt-4 space-y-3">
+            <div className="h-[3px] w-full bg-white/[0.06] flex overflow-hidden">
+              {kpis.map((item) => {
+                const pct = (item.count / totalRecords) * 100;
+                if (pct <= 0) return null;
+                return (
+                  <div
+                    key={item.id}
+                    className={`h-full transition-all duration-500 ${BAR_COLORS[item.id]}`}
+                    style={{ width: `${pct}%` }}
+                    title={`${item.label}: ${item.count} (${Math.round(pct)}%)`}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {kpis
+                .filter((item) => item.count > 0)
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"
+                  >
+                    <span className={`w-2 h-[2px] ${BAR_COLORS[item.id]}`} aria-hidden="true" />
+                    <span>{item.label}</span>
+                    <span className="text-slate-500 tabular-nums">
+                      {Math.round((item.count / totalRecords) * 100)}%
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Split Lower Band: Recent Activity + Channel Preference */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10">
+        {/* Recent Activity Feed */}
+        <div className="lg:col-span-8 space-y-4">
+          <AdminSectionHeading
+            index="02"
+            title="Recent Activity"
+            right={
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500 tabular-nums">
+                {recentActivities.length} latest
+              </span>
+            }
+          />
+
+          {loading ? (
+            <div className="divide-y divide-white/[0.06]">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="py-4 flex justify-between gap-4 animate-pulse">
+                  <div className="space-y-2 flex-1">
+                    <div className="h-3 w-48 bg-white/[0.06]" />
+                    <div className="h-2.5 w-72 max-w-full bg-white/[0.04]" />
+                  </div>
+                  <div className="h-3 w-16 bg-white/[0.05]" />
+                </div>
+              ))}
+            </div>
+          ) : recentActivities.length === 0 ? (
+            <div className="py-12 border-b border-white/[0.06] space-y-1.5">
+              <p className="text-sm text-slate-300">No submissions recorded yet.</p>
+              <p className="text-xs text-slate-500">
+                New contacts, leads, bookings, applications, and tickets will appear here as they
+                arrive.
               </p>
             </div>
-          </div>
+          ) : (
+            <div className="divide-y divide-white/[0.06] border-b border-white/[0.06]">
+              {recentActivities.map((act) => {
+                const tabMap: Record<string, AdminTab> = {
+                  booking: 'bookings',
+                  lead: 'leads',
+                  job: 'jobs',
+                  contact: 'contacts',
+                  ticket: 'tickets',
+                };
+                const targetTab = tabMap[act.type] || 'dashboard';
 
-          <div className="flex items-center gap-2 shrink-0">
-            {contactPrefs.totalContactClicks > 0 && (
-              <button
-                onClick={resetContactPreferences}
-                className="px-2.5 py-1 text-[11px] rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/10 transition-colors flex items-center gap-1.5"
-                title="Reset local contact preference metrics"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset Telemetry</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-          {/* WhatsApp Card */}
-          <div className="p-4 rounded-xl bg-[#25D366]/5 border border-[#25D366]/20 relative overflow-hidden">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[#25D366] flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-                WhatsApp Direct Desk
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">+91 9481078663</span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-white">{contactPrefs.whatsappClicks}</span>
-              <span className="text-xs text-slate-400">clicks tracked</span>
-            </div>
-            <div className="mt-2 text-[11px] text-slate-400">
-              {contactPrefs.whatsappClicks > contactPrefs.emailClicks ? (
-                <span className="text-[#25D366] font-semibold">★ Current Leading Channel</span>
-              ) : (
-                <span>Instant dispatch chat routing</span>
-              )}
-            </div>
-          </div>
-
-          {/* Email Card */}
-          <div className="p-4 rounded-xl bg-[#ff7700]/5 border border-[#ff7700]/20 relative overflow-hidden">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[#ff7700] flex items-center gap-1.5">
-                <Mail className="w-3 h-3" />
-                Email Desk Inbound
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">thewalgroupinfo@gmail.com</span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-white">{contactPrefs.emailClicks}</span>
-              <span className="text-xs text-slate-400">clicks tracked</span>
-            </div>
-            <div className="mt-2 text-[11px] text-slate-400">
-              {contactPrefs.emailClicks > contactPrefs.whatsappClicks ? (
-                <span className="text-[#ff7700] font-semibold">★ Current Leading Channel</span>
-              ) : (
-                <span>Formal business enquiries</span>
-              )}
-            </div>
-          </div>
-
-          {/* Overall Preference State */}
-          <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
-            <div>
-              <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
-                User Preference Status
-              </div>
-              <div className="text-lg font-bold text-white flex items-center gap-2">
-                {contactPrefs.preferredMethod === 'whatsapp' ? (
-                  <span className="text-[#25D366] flex items-center gap-1.5">
-                    <span>🟢 WhatsApp Preferred</span>
-                  </span>
-                ) : contactPrefs.preferredMethod === 'email' ? (
-                  <span className="text-[#ff7700] flex items-center gap-1.5">
-                    <span>🟠 Email Preferred</span>
-                  </span>
-                ) : contactPrefs.totalContactClicks > 0 ? (
-                  <span className="text-cyan-400 capitalize">{contactPrefs.preferredMethod} Preferred</span>
-                ) : (
-                  <span className="text-slate-400 font-normal text-sm">Awaiting First Interaction</span>
-                )}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between">
-              <span>Total Channel Events:</span>
-              <span className="font-bold text-white font-mono">{contactPrefs.totalContactClicks}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Ratio bar if there are clicks */}
-        {totalPreferenceClicks > 0 && (
-          <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
-            <div className="flex justify-between text-xs font-semibold">
-              <span className="text-[#25D366]">WhatsApp ({whatsappPct}%)</span>
-              <span className="text-slate-400 text-[11px]">Channel Ratio</span>
-              <span className="text-[#ff7700]">Email ({emailPct}%)</span>
-            </div>
-            <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden flex">
-              <div 
-                className="h-full bg-[#25D366] transition-all duration-500" 
-                style={{ width: `${whatsappPct}%` }} 
-                title={`WhatsApp: ${whatsappPct}%`}
-              />
-              <div 
-                className="h-full bg-[#ff7700] transition-all duration-500" 
-                style={{ width: `${emailPct}%` }} 
-                title={`Email: ${emailPct}%`}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Recent Activity Section */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 p-5 sm:p-6">
-        <div className="flex items-center justify-between pb-4 border-b border-white/5 mb-5">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#ff7700]" />
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
-              Recent Activity Feed
-            </h3>
-          </div>
-          <span className="text-xs text-slate-400 font-medium">
-            Chronological Activity Stream
-          </span>
-        </div>
-
-        {loading ? (
-          <div className="py-12 flex flex-col items-center justify-center gap-3">
-            <div className="w-6 h-6 border-2 border-[#ff7700] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-slate-400 font-medium">Loading recent records...</span>
-          </div>
-        ) : recentActivities.length === 0 ? (
-          <div className="py-12 text-center text-slate-500 text-xs">
-            <Database className="w-8 h-8 text-slate-600 mx-auto mb-2 opacity-50" />
-            <p className="font-semibold text-slate-400">No records found in database tables yet.</p>
-            <p className="text-[11px] text-slate-500 mt-1">Submit test forms on the public site or check your Supabase schema.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-white/5">
-            {recentActivities.map((act) => {
-              const badgeColors: Record<string, string> = {
-                booking: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                lead: 'bg-[#ff7700]/10 text-[#ff7700] border-[#ff7700]/20',
-                job: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-                contact: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                ticket: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-              };
-
-              const tabMap: Record<string, AdminTab> = {
-                booking: 'bookings',
-                lead: 'leads',
-                job: 'jobs',
-                contact: 'contacts',
-                ticket: 'tickets',
-              };
-
-              const targetTab = tabMap[act.type] || 'dashboard';
-
-              return (
-                <div
-                  key={act.id}
-                  onClick={() => {
-                    onSelectTab(targetTab);
-                    navigate(`/admin/${targetTab}`);
-                  }}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-white/[0.02] px-2 rounded-xl transition-colors cursor-pointer group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${badgeColors[act.type] || 'bg-slate-800 text-slate-300 border-slate-700'}`}>
-                      {act.type.toUpperCase()}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-200 group-hover:text-white truncate">
-                        {act.title}
+                return (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() => goToTab(targetTab)}
+                    className="w-full py-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-white/[0.025] px-2 -mx-2 transition-colors cursor-pointer group"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`font-mono text-[10px] uppercase tracking-[0.2em] shrink-0 ${
+                            TYPE_TONE[act.type] || 'text-slate-400'
+                          }`}
+                        >
+                          {TYPE_LABEL[act.type] || act.type}
+                        </span>
+                        <span className="text-sm text-slate-100 group-hover:text-white truncate">
+                          {act.title}
+                        </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 truncate">
-                        {act.subtitle}
-                      </div>
+                      <p className="text-xs text-slate-500 truncate">{act.subtitle}</p>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-                    <span className="text-[11px] font-mono text-slate-500">
-                      {act.timestamp}
-                    </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-[#ff7700] transition-colors" />
-                  </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                        {act.timestamp}
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-[#ff6a00] transition-colors" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Contact Channel Preferences (Browser Session) */}
+        <div className="lg:col-span-4 space-y-5">
+          <AdminSectionHeading
+            index="03"
+            title="Contact Channels"
+            right={
+              contactPrefs.totalContactClicks > 0 ? (
+                <button
+                  type="button"
+                  onClick={resetContactPreferences}
+                  className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 hover:text-[#ff6a00] cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
+                </button>
+              ) : undefined
+            }
+          />
+
+          <div className="space-y-6">
+            <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-4">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                  WhatsApp Desk
                 </div>
-              );
-            })}
+                <div className="text-xs text-slate-400 mt-0.5">+91 9481078663</div>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-light text-white tabular-nums">
+                  <AnimatedCounter value={contactPrefs.whatsappClicks} />
+                </div>
+                <div className="font-mono text-[10px] text-slate-500 tabular-nums">
+                  {totalChannelClicks > 0 ? `${whatsappPct}%` : 'clicks'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-4">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                  Email Desk
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5 truncate max-w-[180px]">
+                  thewalgroupinfo@gmail.com
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-light text-white tabular-nums">
+                  <AnimatedCounter value={contactPrefs.emailClicks} />
+                </div>
+                <div className="font-mono text-[10px] text-slate-500 tabular-nums">
+                  {totalChannelClicks > 0 ? `${emailPct}%` : 'clicks'}
+                </div>
+              </div>
+            </div>
+
+            {totalChannelClicks > 0 && (
+              <div className="h-[3px] w-full bg-white/[0.08] flex overflow-hidden">
+                <div
+                  className="h-full bg-emerald-400 transition-all duration-500"
+                  style={{ width: `${whatsappPct}%` }}
+                />
+                <div
+                  className="h-full bg-[#ff6a00] transition-all duration-500"
+                  style={{ width: `${emailPct}%` }}
+                />
+              </div>
+            )}
+
+            <p className="text-xs text-slate-500 leading-relaxed">
+              {contactPrefs.totalContactClicks > 0
+                ? `${contactPrefs.totalContactClicks} total channel clicks recorded in this browser session. Leading channel: ${contactPrefs.preferredMethod}.`
+                : 'Counts update as visitors click WhatsApp or email links in this browser session.'}
+            </p>
           </div>
-        )}
-      </div>
+        </div>
+      </section>
     </div>
   );
 };

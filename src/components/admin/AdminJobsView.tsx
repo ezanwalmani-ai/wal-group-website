@@ -1,25 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  Briefcase, 
-  Search, 
-  Trash2, 
-  Building2, 
-  Phone, 
-  Mail, 
-  Download, 
-  Filter, 
-  Eye, 
-  X,
-  FileText,
-  ExternalLink,
-  MapPin,
-  Linkedin,
-  DollarSign,
-  Clock
-} from 'lucide-react';
+import { Eye, Mail, FileText, Download, ExternalLink } from 'lucide-react';
 import { updateJobAppInSupabase, deleteJobAppFromSupabase } from '../../lib/supabase';
 import { adminFetch } from '../../lib/adminApi';
 import { InlineDeleteButton } from './InlineDeleteButton';
+import {
+  AdminToolbar,
+  AdminFilterSelect,
+  AdminSkeletonRows,
+  AdminEmptyState,
+  AdminDrawer,
+  AdminMetaGrid,
+  AdminMetaField,
+  AdminSectionHeading,
+  StatusSelect,
+} from './AdminPrimitives';
 
 export interface JobAppRecord {
   id: string;
@@ -47,27 +41,25 @@ interface JobsViewProps {
   onRefresh: () => void;
 }
 
-export const AdminJobsView: React.FC<JobsViewProps> = ({
-  jobs,
-  loading,
-  onRefresh
-}) => {
+const JOB_STATUSES = ['New', 'Reviewed', 'Interviewing', 'Hired', 'Rejected'] as const;
+
+export const AdminJobsView: React.FC<JobsViewProps> = ({ jobs, loading, onRefresh }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [positionFilter, setPositionFilter] = useState('All');
   const [selectedJob, setSelectedJob] = useState<JobAppRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
 
-  const positions = Array.from(new Set(jobs.map(j => j.position).filter(Boolean)));
+  const positions = Array.from(new Set(jobs.map((j) => j.position).filter(Boolean)));
 
   const filtered = jobs.filter((j) => {
-    const matchesSearch = 
-      (j.full_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (j.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (j.position || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (j.location || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (j.current_company || '').toLowerCase().includes(searchTerm.toLowerCase());
-
+    const q = searchTerm.toLowerCase();
+    const matchesSearch =
+      (j.full_name || '').toLowerCase().includes(q) ||
+      (j.email || '').toLowerCase().includes(q) ||
+      (j.position || '').toLowerCase().includes(q) ||
+      (j.location || '').toLowerCase().includes(q) ||
+      (j.current_company || '').toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'All' || (j.status || 'New') === statusFilter;
     const matchesPosition = positionFilter === 'All' || j.position === positionFilter;
     return matchesSearch && matchesStatus && matchesPosition;
@@ -80,8 +72,8 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
       adminFetch(`/api/careers/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus })
-      })
+        body: JSON.stringify({ status: newStatus }),
+      }),
     ]);
     setActionLoading(false);
     onRefresh();
@@ -94,7 +86,7 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
     setActionLoading(true);
     await Promise.allSettled([
       deleteJobAppFromSupabase(id),
-      adminFetch(`/api/careers/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      adminFetch(`/api/careers/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     ]);
     setActionLoading(false);
     if (selectedJob?.id === id) setSelectedJob(null);
@@ -103,8 +95,22 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
 
   const exportCSV = () => {
     if (jobs.length === 0) return;
-    const headers = ['ID', 'Candidate Name', 'Position', 'Email', 'Phone', 'Location', 'Experience', 'Current Company', 'Notice Period', 'Expected Salary', 'Resume URL', 'Status', 'Date Applied'];
-    const rows = jobs.map(j => [
+    const headers = [
+      'ID',
+      'Candidate Name',
+      'Position',
+      'Email',
+      'Phone',
+      'Location',
+      'Experience',
+      'Current Company',
+      'Notice Period',
+      'Expected Salary',
+      'Resume URL',
+      'Status',
+      'Date Applied',
+    ];
+    const rows = jobs.map((j) => [
       j.id,
       `"${(j.full_name || '').replace(/"/g, '""')}"`,
       `"${(j.position || '').replace(/"/g, '""')}"`,
@@ -117,14 +123,17 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
       `"${(j.expected_salary || '').replace(/"/g, '""')}"`,
       `"${(j.resume_url || j.resume_file_name || '').replace(/"/g, '""')}"`,
       j.status || 'New',
-      j.applied_at
+      j.applied_at,
     ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `wal_group_job_applications_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute(
+      'download',
+      `wal_group_job_applications_${new Date().toISOString().slice(0, 10)}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -132,290 +141,280 @@ export const AdminJobsView: React.FC<JobsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Controls Bar */}
-      <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-        <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search candidates by name, position, email, company, or location..."
-            className="w-full pl-10 pr-4 py-2 bg-[#09101d] border border-white/10 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#ff7700]"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {positions.length > 0 && (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#09101d] border border-white/10 text-xs text-slate-300">
-              <Briefcase className="w-3.5 h-3.5 text-slate-400" />
-              <select
+      <AdminToolbar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search candidates by name, role, email, or location..."
+        resultCount={filtered.length}
+        totalCount={jobs.length}
+        onExportCsv={exportCSV}
+        exportDisabled={jobs.length === 0}
+        filters={
+          <>
+            {positions.length > 0 && (
+              <AdminFilterSelect
+                label="Role"
                 value={positionFilter}
-                onChange={(e) => setPositionFilter(e.target.value)}
-                className="bg-transparent text-white focus:outline-none text-xs cursor-pointer max-w-[140px]"
-              >
-                <option value="All" className="bg-[#09101d]">All Roles</option>
-                {positions.map(p => (
-                  <option key={p} value={p} className="bg-[#09101d]">{p}</option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#09101d] border border-white/10 text-xs text-slate-300">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <select
+                onChange={setPositionFilter}
+                options={[
+                  { value: 'All', label: 'All' },
+                  ...positions.map((p) => ({ value: p, label: p })),
+                ]}
+              />
+            )}
+            <AdminFilterSelect
+              label="Status"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs cursor-pointer"
-            >
-              <option value="All" className="bg-[#09101d]">All Statuses</option>
-              <option value="New" className="bg-[#09101d]">New</option>
-              <option value="Reviewed" className="bg-[#09101d]">Reviewed</option>
-              <option value="Interviewing" className="bg-[#09101d]">Interviewing</option>
-              <option value="Hired" className="bg-[#09101d]">Hired</option>
-              <option value="Rejected" className="bg-[#09101d]">Rejected</option>
-            </select>
-          </div>
+              onChange={setStatusFilter}
+              options={[
+                { value: 'All', label: 'All' },
+                ...JOB_STATUSES.map((s) => ({ value: s, label: s })),
+              ]}
+            />
+          </>
+        }
+      />
 
-          <button
-            onClick={exportCSV}
-            disabled={jobs.length === 0}
-            className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 hover:text-white flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Table Container */}
-      <div className="rounded-2xl bg-[#09101d] border border-white/10 overflow-hidden">
-        {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3">
-            <div className="w-7 h-7 border-2 border-[#ff7700] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-slate-400 font-medium">Loading candidate applications from Supabase...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-slate-500 text-xs">
-            <Briefcase className="w-8 h-8 text-slate-600 mx-auto mb-2 opacity-50" />
-            <p className="font-semibold text-slate-400">No job applications found.</p>
-            <p className="text-[11px] text-slate-500 mt-1">
-              {searchTerm ? 'Try adjusting your search criteria.' : 'Applications submitted via the Careers portal will appear here.'}
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-black/40 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3.5 px-4">Candidate</th>
-                  <th className="py-3.5 px-4">Role & Experience</th>
-                  <th className="py-3.5 px-4">Location & Company</th>
-                  <th className="py-3.5 px-4">Resume</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Applied</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+      {loading ? (
+        <AdminSkeletonRows rows={6} cols={6} />
+      ) : filtered.length === 0 ? (
+        <AdminEmptyState
+          title="No candidate applications found"
+          description={
+            searchTerm || statusFilter !== 'All' || positionFilter !== 'All'
+              ? 'Try clearing your search or adjusting the role/status filters.'
+              : 'Applications submitted via the Careers page will appear here.'
+          }
+          actionLabel={
+            searchTerm || statusFilter !== 'All' || positionFilter !== 'All'
+              ? 'Clear Filters'
+              : undefined
+          }
+          onAction={() => {
+            setSearchTerm('');
+            setStatusFilter('All');
+            setPositionFilter('All');
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                <th className="py-3 pr-4 font-normal">Candidate</th>
+                <th className="py-3 px-4 font-normal">Role</th>
+                <th className="py-3 px-4 font-normal">Location</th>
+                <th className="py-3 px-4 font-normal">Resume</th>
+                <th className="py-3 px-4 font-normal">Status</th>
+                <th className="py-3 px-4 font-normal text-right">Applied</th>
+                <th className="py-3 pl-4 font-normal text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] text-sm">
+              {filtered.map((item) => (
+                <tr
+                  key={item.id}
+                  onClick={() => setSelectedJob(item)}
+                  className="hover:bg-white/[0.025] transition-colors cursor-pointer group"
+                >
+                  <td className="py-4 pr-4">
+                    <div className="text-white font-medium">{item.full_name}</div>
+                    <div className="text-xs text-slate-500">
+                      <a
+                        href={`mailto:${item.email}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="hover:text-[#ff6a00] transition-colors"
+                      >
+                        {item.email}
+                      </a>
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="text-slate-200">{item.position}</div>
+                    <div className="text-xs text-slate-500 tabular-nums">
+                      {item.experience_years ? `${item.experience_years} yrs exp` : 'Entry / Mid'}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="text-slate-300 text-xs">{item.location || 'Remote'}</div>
+                    <div className="text-xs text-slate-500">
+                      {item.current_company || 'Independent'}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4 whitespace-nowrap">
+                    {item.resume_url ? (
+                      <a
+                        href={item.resume_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#ff6a00] hover:text-white"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>View</span>
+                      </a>
+                    ) : item.resume_file_name ? (
+                      <span className="text-xs text-slate-400 truncate max-w-[140px] block">
+                        {item.resume_file_name}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-600">—</span>
+                    )}
+                  </td>
+                  <td className="py-4 px-4 whitespace-nowrap">
+                    <StatusSelect
+                      value={item.status || 'New'}
+                      options={JOB_STATUSES}
+                      disabled={actionLoading}
+                      onChange={(next) => handleUpdateStatus(item.id, next)}
+                    />
+                  </td>
+                  <td className="py-4 px-4 text-right font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
+                    {item.applied_at ? new Date(item.applied_at).toLocaleDateString() : '—'}
+                  </td>
+                  <td
+                    className="py-4 pl-4 text-right whitespace-nowrap"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedJob(item)}
+                        title="Open profile"
+                        aria-label="Open profile"
+                        className="p-1.5 text-slate-500 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <InlineDeleteButton
+                        onConfirm={() => handleDelete(item.id)}
+                        disabled={actionLoading}
+                        title="Delete application"
+                      />
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 text-slate-300 font-medium">
-                {filtered.map((item) => {
-                  const statusColors: Record<string, string> = {
-                    New: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-                    Reviewed: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                    Interviewing: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                    Hired: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                    Rejected: 'bg-red-500/10 text-red-400 border-red-500/20',
-                  };
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-                  return (
-                    <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-white">{item.full_name}</div>
-                        <div className="flex items-center gap-2 text-[11px]">
-                          <a href={`mailto:${item.email}`} className="text-slate-400 hover:text-[#ff7700]">
-                            {item.email}
-                          </a>
-                          <span className="text-slate-500">&bull; {item.phone}</span>
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-slate-200">{item.position}</div>
-                        <div className="text-slate-400 text-[11px]">
-                          {item.experience_years ? `${item.experience_years} years exp` : 'Entry / Intermediate'}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="text-slate-200">{item.location || 'Remote'}</div>
-                        <div className="text-slate-500 text-[11px]">{item.current_company || 'Independent'}</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {item.resume_url ? (
-                          <a
-                            href={item.resume_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-amber-300 text-[11px] font-semibold transition-colors"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>View Resume</span>
-                          </a>
-                        ) : item.resume_file_name ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                            <FileText className="w-3.5 h-3.5" />
-                            <span className="truncate max-w-[120px]">{item.resume_file_name}</span>
-                          </span>
-                        ) : (
-                          <span className="text-slate-600 text-[11px]">No file attached</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <select
-                          value={item.status || 'New'}
-                          onChange={(e) => handleUpdateStatus(item.id, e.target.value)}
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border bg-black/40 focus:outline-none cursor-pointer ${statusColors[item.status || 'New'] || statusColors.New}`}
-                        >
-                          <option value="New" className="bg-[#09101d]">New</option>
-                          <option value="Reviewed" className="bg-[#09101d]">Reviewed</option>
-                          <option value="Interviewing" className="bg-[#09101d]">Interviewing</option>
-                          <option value="Hired" className="bg-[#09101d]">Hired</option>
-                          <option value="Rejected" className="bg-[#09101d]">Rejected</option>
-                        </select>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">
-                        {item.applied_at ? new Date(item.applied_at).toLocaleDateString() : 'N/A'}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => setSelectedJob(item)}
-                            title="View Full Profile"
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                          <InlineDeleteButton
-                            onConfirm={() => handleDelete(item.id)}
-                            disabled={actionLoading}
-                            title="Delete Application"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Modal Detail View */}
-      {selectedJob && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-[#0b1220] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <div>
-                <h3 className="text-base font-bold text-white">{selectedJob.full_name}</h3>
-                <span className="text-xs text-[#ff7700] font-semibold">{selectedJob.position}</span>
-              </div>
-              <button 
-                onClick={() => setSelectedJob(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+      <AdminDrawer
+        isOpen={Boolean(selectedJob)}
+        onClose={() => setSelectedJob(null)}
+        eyebrow={selectedJob?.position || 'Candidate Profile'}
+        title={selectedJob?.full_name || 'Candidate'}
+        subtitle={
+          selectedJob
+            ? `${selectedJob.location || 'Remote'} · ${selectedJob.current_company || 'Independent'}`
+            : undefined
+        }
+        headerRight={
+          selectedJob ? (
+            <StatusSelect
+              value={selectedJob.status || 'New'}
+              options={JOB_STATUSES}
+              disabled={actionLoading}
+              onChange={(next) => handleUpdateStatus(selectedJob.id, next)}
+            />
+          ) : undefined
+        }
+        footer={
+          selectedJob ? (
+            <>
+              <InlineDeleteButton
+                size="full"
+                label="Delete Application"
+                disabled={actionLoading}
+                onConfirm={() => handleDelete(selectedJob.id)}
+              />
+              <a
+                href={`mailto:${selectedJob.email}?subject=WAL GROUPS Application: ${encodeURIComponent(selectedJob.position)}`}
+                className="admin-underline-btn inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white py-1"
               >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs bg-black/40 p-3.5 rounded-xl border border-white/5">
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Email Address</span>
-                <a href={`mailto:${selectedJob.email}`} className="text-[#ff7700] hover:underline font-mono">
+                <Mail className="w-3.5 h-3.5" />
+                <span>Contact Candidate</span>
+              </a>
+            </>
+          ) : undefined
+        }
+      >
+        {selectedJob && (
+          <>
+            <AdminMetaGrid columns={2}>
+              <AdminMetaField label="Email">
+                <a
+                  href={`mailto:${selectedJob.email}`}
+                  className="font-mono text-xs text-[#ff6a00] hover:underline"
+                >
                   {selectedJob.email}
                 </a>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Phone Number</span>
-                <span className="text-slate-200 font-mono">{selectedJob.phone}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Location</span>
-                <span className="text-slate-300">{selectedJob.location || 'Remote'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Experience</span>
-                <span className="text-slate-300">{selectedJob.experience_years ? `${selectedJob.experience_years} Years` : 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Current Employer</span>
-                <span className="text-slate-300">{selectedJob.current_company || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Notice Period</span>
-                <span className="text-slate-300">{selectedJob.notice_period || 'Immediate'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Expected Compensation</span>
-                <span className="text-slate-300">{selectedJob.expected_salary || 'Negotiable'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">LinkedIn Profile</span>
+              </AdminMetaField>
+              <AdminMetaField label="Phone">
+                <span className="font-mono text-xs tabular-nums">{selectedJob.phone}</span>
+              </AdminMetaField>
+              <AdminMetaField label="Experience">
+                <span className="tabular-nums">
+                  {selectedJob.experience_years ? `${selectedJob.experience_years} Years` : '—'}
+                </span>
+              </AdminMetaField>
+              <AdminMetaField label="Notice Period">
+                <span>{selectedJob.notice_period || 'Immediate'}</span>
+              </AdminMetaField>
+              <AdminMetaField label="Expected Compensation">
+                <span>{selectedJob.expected_salary || 'Negotiable'}</span>
+              </AdminMetaField>
+              <AdminMetaField label="LinkedIn">
                 {selectedJob.linkedin_url ? (
-                  <a href={selectedJob.linkedin_url} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline inline-flex items-center gap-1">
-                    <span>Profile Link</span>
+                  <a
+                    href={selectedJob.linkedin_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[#ff6a00] hover:underline"
+                  >
+                    <span>Open Profile</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                ) : <span className="text-slate-500">Not provided</span>}
-              </div>
-            </div>
+                ) : (
+                  <span className="text-slate-500">Not provided</span>
+                )}
+              </AdminMetaField>
+            </AdminMetaGrid>
 
-            {/* Resume Button */}
             {selectedJob.resume_url && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-amber-400" />
-                  <span className="text-xs font-bold text-amber-300">Resume Stored in Supabase</span>
+              <div className="pb-6 border-b border-white/[0.08] flex items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                    Resume File
+                  </div>
+                  <div className="text-xs text-slate-200 truncate">
+                    {selectedJob.resume_file_name || 'Attached Resume'}
+                  </div>
                 </div>
                 <a
                   href={selectedJob.resume_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="admin-underline-btn inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6a00] hover:text-white shrink-0 py-1"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download / View</span>
+                  <span>Download</span>
                 </a>
               </div>
             )}
 
             {selectedJob.cover_letter && (
-              <div>
-                <span className="text-slate-400 block text-xs font-bold uppercase mb-2">Cover Letter / Note</span>
-                <div className="p-3.5 rounded-xl bg-black/50 border border-white/10 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
+              <div className="space-y-4">
+                <AdminSectionHeading index="01" title="Cover Letter" />
+                <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
                   {selectedJob.cover_letter}
-                </div>
+                </p>
               </div>
             )}
-
-            <div className="flex items-center justify-between pt-3 border-t border-white/10">
-              <a
-                href={`mailto:${selectedJob.email}?subject=Wal Group Job Application: ${encodeURIComponent(selectedJob.position)}`}
-                className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Contact Candidate</span>
-              </a>
-
-              <button
-                onClick={() => setSelectedJob(null)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AdminDrawer>
     </div>
   );
 };

@@ -110,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
                 <button onClick={() => handleNavClick('/terms-and-conditions')} className="text-slate-400 hover:text-slate-200 transition-colors">Terms &amp; Conditions</button>
               </li>
               <li>
-                <button onClick={() => handleNavClick('/privacy-policy')} className="text-slate-400 hover:text-slate-200 transition-colors">Privacy Policy</button>
+                <button onClick={() => handleNavClick('/privacy-policy')} className="text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">Privacy Policy</button>
               </li>
             </ul>
           </div>
