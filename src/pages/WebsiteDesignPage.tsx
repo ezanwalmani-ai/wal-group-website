@@ -1,14 +1,11 @@
 import React, { useState, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowRight,
   ArrowUpRight,
-  Calendar,
   ChevronDown,
   ChevronUp,
   Download,
   Mail,
-  MessageSquare,
   Phone,
 } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
@@ -280,28 +277,26 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.62, delay: 0.32, ease: MOTION_EASE }}
-              className="flex flex-wrap items-center gap-3 pt-1"
+              className="flex flex-wrap items-center gap-7 sm:gap-9 pt-2"
             >
               <motion.button
                 type="button"
                 onClick={() => openProjectForm()}
-                whileHover={{ y: -2, scale: 1.02 }}
+                whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                className="btn-glass cursor-pointer whitespace-nowrap"
               >
                 <span>Start a Project</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
               </motion.button>
               <motion.button
                 type="button"
                 onClick={openBookDemo}
-                whileHover={{ y: -2, scale: 1.02 }}
+                whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-white/20 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                className="btn-secondary cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-4 h-4 shrink-0" />
                 <span>Schedule a Meeting</span>
               </motion.button>
             </motion.div>
@@ -711,28 +706,26 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
           <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
             Share your requirements or schedule a quick call to confirm scope and timeline.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-7 sm:gap-10 pt-2">
             <motion.button
               type="button"
               onClick={() => openProjectForm()}
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="btn-glass cursor-pointer whitespace-nowrap"
             >
               <span>Start a Project</span>
-              <ArrowRight className="w-4 h-4" />
             </motion.button>
             <motion.a
               href="https://wa.me/919481078663?text=Hello%20Wal%20Group%20Team%2C%20I%20am%20interested%20in%20a%20website%20design%20and%20development%20package."
               target="_blank"
               rel="noopener noreferrer"
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-white/20 transition-colors inline-flex items-center gap-2"
+              className="btn-secondary whitespace-nowrap"
             >
-              <MessageSquare className="w-4 h-4" />
               <span>WhatsApp Us</span>
             </motion.a>
           </div>

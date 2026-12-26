@@ -13,10 +13,8 @@ import {
   Users,
   Truck,
   Globe,
-  Calendar,
   Sun,
   Moon,
-  ArrowRight,
   ClipboardList
 } from 'lucide-react';
 
@@ -198,14 +196,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                           })}
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick('/services')}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-transparent hover:bg-white/10 border border-white/20 hover:border-white/40 text-xs font-medium text-white transition-colors cursor-pointer"
-                        >
-                          <span>View All Services</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="border-t border-white/10 pt-2 mt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick('/services')}
+                            className="btn-glass inline-flex items-center text-white transition-colors cursor-pointer"
+                          >
+                            <span>View All Services</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </motion.div>
@@ -269,9 +268,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
             <button
               type="button"
               onClick={openBookDemo}
-              className="header-cta-btn bg-transparent hover:bg-white/10 text-white font-medium text-sm px-4 py-2 rounded-lg border border-white/25 hover:border-white/45 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
+              className="header-cta-btn cursor-pointer flex items-center whitespace-nowrap shrink-0"
             >
-              <Calendar className="w-4 h-4 shrink-0" />
               <span>Book a Demo</span>
             </button>
           </div>
@@ -381,9 +379,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                     setMobileMenuOpen(false);
                     openBookDemo();
                   }}
-                  className="header-cta-btn flex-1 bg-transparent hover:bg-white/10 text-white font-medium text-sm py-2.5 px-4 rounded-lg border border-white/25 hover:border-white/45 transition-colors flex items-center justify-center gap-2"
+                  className="header-cta-btn flex items-center justify-center cursor-pointer whitespace-nowrap"
                 >
-                  <Calendar className="w-4 h-4" />
                   <span>Book a Demo</span>
                 </button>
               </div>

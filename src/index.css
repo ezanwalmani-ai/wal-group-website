@@ -197,22 +197,22 @@ html.light header nav .text-\[\#ff7700\] {
   color: #ffb300 !important;
 }
 
-/* Header Primary CTA button stays clean transparent glass */
+/* Header Primary CTA — borderless editorial uppercase link */
 html.light header nav .header-cta-btn,
 html.light header nav .header-cta-btn span,
 html.light header nav .header-cta-btn svg {
   background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #ffffff !important;
 }
 
-html.light header nav .header-cta-btn {
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-}
-
-html.light header nav .header-cta-btn:hover {
-  background-color: rgba(255, 255, 255, 0.14) !important;
-  border-color: rgba(255, 255, 255, 0.6) !important;
-  color: #ffffff !important;
+html.light header nav .header-cta-btn:hover,
+html.light header nav .header-cta-btn:hover span,
+html.light header nav .header-cta-btn:hover svg {
+  background-color: transparent !important;
+  border: none !important;
+  color: #ffb300 !important;
 }
 
 /* Header Dropdown & Mobile Drawer (translucent frosted navy glass) */
@@ -279,20 +279,22 @@ html.light .dark-surface-hero .bg-white\/5 {
 html.light .dark-surface-hero .hero-secondary-btn,
 html.light .dark-surface-hero .btn-glass {
   background-color: transparent !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-  color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.92) !important;
 }
 
 html.light .dark-surface-hero .hero-secondary-btn *,
 html.light .dark-surface-hero .btn-glass * {
   background-color: transparent !important;
-  color: #ffffff !important;
+  color: inherit !important;
 }
 
 html.light .dark-surface-hero .hero-secondary-btn:hover,
 html.light .dark-surface-hero .btn-glass:hover {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.6) !important;
+  background-color: transparent !important;
+  border: none !important;
+  color: #ffb300 !important;
 }
 
 /* 4. Footer (Deep Navy Surface) */
@@ -613,28 +615,29 @@ html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) 
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-slate-800,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-slate-800 {
   background-color: transparent !important;
-  border: 1px solid rgba(4, 30, 66, 0.35) !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #041e42 !important;
 }
 
 html.light .btn-secondary *,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass * {
-  color: #041e42 !important;
+  color: inherit !important;
 }
 
 html.light .btn-secondary:hover,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass:hover,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20:hover,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/20:hover {
-  background-color: rgba(4, 30, 66, 0.08) !important;
-  border-color: #041e42 !important;
-  color: #041e42 !important;
+  background-color: transparent !important;
+  border: none !important;
+  color: #ff6a00 !important;
 }
 
 html.light .btn-secondary:hover *,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass:hover *,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20:hover * {
-  color: #041e42 !important;
+  color: #ff6a00 !important;
 }
 
 /* 9. Keep orange headings exact on light surfaces (ensure body accent contrast on cards/links) */
@@ -724,6 +727,78 @@ html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) 
 
 .gold-bg {
   background-color: #ff7700;
+}
+
+/* ==========================================================================
+   BORDERLESS EDITORIAL CTA LINKS (Site-Wide Premium Text Controls)
+   Matches reference style: no box, no border, no fill, calm uppercase mono
+   with a subtle hairline underline sweep on hover.
+   ========================================================================== */
+.btn-glass,
+.btn-secondary,
+.header-cta-btn,
+.hero-secondary-btn {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+  font-size: 0.6875rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.92);
+  transition: color 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+}
+
+.btn-glass::after,
+.btn-secondary::after,
+.header-cta-btn::after,
+.hero-secondary-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0.15rem;
+  width: 0;
+  height: 1px;
+  background-color: currentColor;
+  transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-glass:hover,
+.btn-secondary:hover,
+.header-cta-btn:hover,
+.hero-secondary-btn:hover {
+  background: transparent !important;
+  color: #ff6a00;
+}
+
+.btn-glass:hover::after,
+.btn-secondary:hover::after,
+.header-cta-btn:hover::after,
+.hero-secondary-btn:hover::after {
+  width: 100%;
+}
+
+.btn-glass:focus-visible,
+.btn-secondary:focus-visible,
+.header-cta-btn:focus-visible,
+.hero-secondary-btn:focus-visible {
+  outline: 1px solid #ff6a00;
+  outline-offset: 6px;
+}
+
+/* Full-width form submit CTAs keep centered underline neat */
+.btn-glass.w-full {
+  width: auto !important;
+  display: inline-flex !important;
 }
 
 .border-subtle {

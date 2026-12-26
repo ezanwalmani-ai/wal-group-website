@@ -7,7 +7,6 @@ import {
   Check, 
   CheckCircle2, 
   AlertCircle, 
-  ArrowRight, 
   MessageSquare, 
   Globe, 
   Building2, 
@@ -1236,22 +1235,19 @@ export const WebsiteProjectModal: React.FC<WebsiteProjectModalProps> = ({
                   <span className="text-[11px] text-red-500 block">{errors.confirmedAccuracy}</span>
                 )}
 
-                <div className="pt-2">
+                <div className="pt-2 flex justify-center">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-6 rounded-xl bg-transparent hover:bg-[#041e42]/8 active:scale-[0.99] text-[#041e42] border border-[#041e42]/35 hover:border-[#041e42] font-semibold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="group relative py-2 px-1 bg-transparent border-0 text-[#041e42] hover:text-[#ff6a00] font-mono text-xs font-medium uppercase tracking-[0.22em] transition-colors cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed after:content-[''] after:absolute after:left-0 after:bottom-0.5 after:h-px after:w-0 after:bg-current after:transition-all after:duration-200 hover:after:w-full"
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin text-[#041e42]" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                         <span>Submitting...</span>
                       </>
                     ) : (
-                      <>
-                        <span>Submit Project Request</span>
-                        <ArrowRight className="w-4 h-4 text-[#041e42]" />
-                      </>
+                      <span>Submit Project Request</span>
                     )}
                   </button>
                 </div>

@@ -18,7 +18,6 @@ import {
   Calculator,
   Users,
   Truck,
-  Calendar,
   ClipboardList,
   Link2
 } from 'lucide-react';
@@ -154,35 +153,33 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               From daily operations to business growth, we bring the people, expertise and solutions to move your business forward.
             </motion.p>
 
-            {/* Primary CTA focused on Discovery Call Booking */}
+            {/* Primary CTA — pure borderless editorial typography */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.46, ease: MOTION_EASE }}
-              className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3.5 sm:gap-4"
+              className="pt-3 flex flex-col sm:flex-row items-start sm:items-center justify-start gap-5 sm:gap-9"
             >
               <motion.button
                 type="button"
-                whileHover={{ y: -2, scale: 1.02 }}
+                whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 onClick={openBookDemo}
-                className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 backdrop-blur-xs transition-colors flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+                className="btn-glass cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-4 h-4 shrink-0" />
                 <span>Schedule a Meeting</span>
               </motion.button>
 
               <motion.button
                 type="button"
-                whileHover={{ y: -2, scale: 1.02 }}
+                whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 onClick={() => navigate('/services')}
-                className="btn-glass hero-secondary-btn bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 backdrop-blur-xs transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                className="btn-glass hero-secondary-btn cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Solutions</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
               </motion.button>
             </motion.div>
           </div>
@@ -299,7 +296,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
         <div ref={ctaRef} className="max-w-3xl mx-auto space-y-5">
           <motion.div
             style={{ scale: ctaIconScale, rotate: ctaIconRotate, y: ctaIconY }}
-            className="mx-auto w-14 h-14 rounded-2xl bg-transparent border border-white/25 text-[#ff7700] flex items-center justify-center will-change-transform"
+            className="mx-auto w-14 h-14 text-[#ff6a00] flex items-center justify-center will-change-transform"
             aria-hidden="true"
           >
             <Link2 className="w-7 h-7 stroke-[2.4]" />
@@ -320,25 +317,24 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             Schedule a 30-minute meeting to see how WAL GROUPS can support your daily operations and long-term growth.
           </p>
 
-          <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-3">
+          <div className="pt-3 flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-10">
             <motion.button
               type="button"
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={openBookDemo}
-              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="btn-glass cursor-pointer whitespace-nowrap"
             >
-              <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>
             </motion.button>
             <motion.button
               type="button"
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={() => navigate('/contact')}
-              className="btn-glass btn-secondary bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors cursor-pointer"
+              className="btn-glass btn-secondary cursor-pointer whitespace-nowrap"
             >
               Contact Team
             </motion.button>

@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  Calendar,
   Quote,
   X,
 } from 'lucide-react';
@@ -502,25 +501,24 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
             Every business has operational challenges. Let&apos;s find a smarter way to manage
             yours.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 pt-2">
             <motion.button
               type="button"
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               onClick={openBookDemo}
-              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="btn-glass cursor-pointer whitespace-nowrap"
             >
-              <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>
             </motion.button>
             <motion.button
               type="button"
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               onClick={() => navigate('/contact')}
-              className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
+              className="btn-secondary cursor-pointer whitespace-nowrap"
             >
               Contact Our Team
             </motion.button>
@@ -724,9 +722,8 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
                       setSelectedStudy(null);
                       openBookDemo();
                     }}
-                    className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-6 py-3 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="btn-glass cursor-pointer whitespace-nowrap"
                   >
-                    <Calendar className="w-4 h-4 shrink-0" />
                     <span>Schedule a Meeting</span>
                   </button>
                 </div>

@@ -197,28 +197,30 @@ export const TicketSystem: React.FC = () => {
           <h2 className="text-2xl font-extrabold tracking-tight text-white">Support Ticket Portal</h2>
         </div>
 
-        <div className="flex items-center gap-2 bg-white/5 p-1.5 rounded-xl border border-white/10">
+        <div className="flex items-center gap-6">
           <button
+            type="button"
             onClick={() => { setActiveTab('open'); setSubmittedTicket(null); }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'open' 
-                ? 'btn-glass bg-white/10 text-white border border-white/35 font-medium' 
-                : 'text-slate-400 hover:text-white'
+            className={`flex items-center gap-2 pb-2 font-mono text-[11px] uppercase tracking-[0.18em] border-b transition-colors cursor-pointer ${
+              activeTab === 'open'
+                ? 'text-[#ff6a00] border-[#ff6a00] font-medium'
+                : 'text-slate-400 hover:text-white border-transparent'
             }`}
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-3.5 h-3.5" />
             <span>Open New Ticket</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('check')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'check' 
-                ? 'btn-glass bg-white/10 text-white border border-white/35 font-medium' 
-                : 'text-slate-400 hover:text-white'
+            className={`flex items-center gap-2 pb-2 font-mono text-[11px] uppercase tracking-[0.18em] border-b transition-colors cursor-pointer ${
+              activeTab === 'check'
+                ? 'text-[#ff6a00] border-[#ff6a00] font-medium'
+                : 'text-slate-400 hover:text-white border-transparent'
             }`}
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5" />
             <span>Check Ticket Status</span>
           </button>
         </div>

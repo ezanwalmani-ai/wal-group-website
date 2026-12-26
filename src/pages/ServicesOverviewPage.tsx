@@ -13,7 +13,6 @@ import {
   Truck,
   Globe,
   ArrowRight,
-  Calendar,
   ClipboardList
 } from 'lucide-react';
 
@@ -231,12 +230,11 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
             <motion.button
               type="button"
               onClick={openBookDemo}
-              whileHover={{ y: -2, scale: 1.02 }}
+              whileHover={{ x: 2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="btn-glass cursor-pointer whitespace-nowrap"
             >
-              <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>
             </motion.button>
           </div>
