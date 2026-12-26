@@ -253,7 +253,10 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
             </div>
 
             {/* Results */}
-            <div className="max-h-[360px] overflow-y-auto py-2 custom-scrollbar">
+            <div
+              data-lenis-prevent
+              className="max-h-[360px] overflow-y-auto overscroll-contain py-2 custom-scrollbar"
+            >
               {filtered.length === 0 ? (
                 <p className="py-10 text-center text-xs text-slate-500">
                   No matching commands.

@@ -135,8 +135,9 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
 
       {/* Architectural Obsidian Sidebar Rail */}
       <aside
+        data-lenis-prevent
         className={`
-          fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#050505] border-r border-white/[0.08] flex flex-col
+          fixed top-0 bottom-0 left-0 z-50 w-64 h-[100dvh] bg-[#050505] border-r border-white/[0.08] flex flex-col
           transition-transform duration-300 ease-out lg:translate-x-0
           ${isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -164,10 +165,13 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-7 custom-scrollbar">
+        <nav
+          data-lenis-prevent
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-5 px-3 space-y-5 custom-scrollbar"
+        >
           {navGroups.map((group) => (
-            <div key={group.label} className="space-y-1">
-              <div className="px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.28em] text-slate-500">
+            <div key={group.label} className="space-y-0.5">
+              <div className="px-3 pb-1.5 font-mono text-[9px] uppercase tracking-[0.28em] text-slate-500">
                 {group.label}
               </div>
 
@@ -181,7 +185,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
                     type="button"
                     onClick={() => handleItemClick(item.id, item.path)}
                     className={`
-                      relative w-full flex items-center justify-between gap-3 px-3 py-2.5 text-[13px] transition-colors cursor-pointer group
+                      relative w-full flex items-center justify-between gap-3 px-3 py-2 text-[13px] transition-colors cursor-pointer group
                       ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-slate-100 font-normal'}
                     `}
                   >

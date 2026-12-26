@@ -566,7 +566,10 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({ accessTo
           {(data?.events ?? []).length === 0 ? (
             <p className="text-xs text-slate-500">No events recorded yet.</p>
           ) : (
-            <div className="divide-y divide-white/[0.06] max-h-64 overflow-y-auto pr-1 custom-scrollbar">
+            <div
+              data-lenis-prevent
+              className="divide-y divide-white/[0.06] max-h-64 overflow-y-auto overscroll-contain pr-1 custom-scrollbar"
+            >
               {(data?.events ?? []).map((evt) => (
                 <div
                   key={evt.name}

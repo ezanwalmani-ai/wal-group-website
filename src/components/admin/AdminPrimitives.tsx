@@ -381,7 +381,10 @@ export const AdminDrawer: React.FC<{
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-7 custom-scrollbar">
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 sm:px-8 py-6 space-y-7 custom-scrollbar"
+            >
               {children}
             </div>
 

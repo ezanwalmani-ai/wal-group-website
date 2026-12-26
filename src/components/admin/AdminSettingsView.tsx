@@ -539,7 +539,8 @@ export const AdminSettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        <pre className="p-5 bg-[#050505] border border-white/[0.08] text-[11px] font-mono text-slate-300 overflow-x-auto max-h-60 custom-scrollbar leading-relaxed">
+        <pre data-lenis-prevent
+          className="p-5 bg-[#050505] border border-white/[0.08] text-[11px] font-mono text-slate-300 overflow-x-auto overscroll-contain max-h-60 custom-scrollbar leading-relaxed">
           {WEBSITE_PROJECTS_SQL}
         </pre>
       </section>
@@ -572,7 +573,8 @@ export const AdminSettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <pre className="p-5 bg-[#050505] border border-white/[0.08] text-[11px] font-mono text-slate-300 overflow-x-auto max-h-72 custom-scrollbar leading-relaxed">
+        <pre data-lenis-prevent
+          className="p-5 bg-[#050505] border border-white/[0.08] text-[11px] font-mono text-slate-300 overflow-x-auto overscroll-contain max-h-72 custom-scrollbar leading-relaxed">
           {FULL_SQL_SCHEMA_AND_RLS}
         </pre>
       </section>
