@@ -288,7 +288,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -543,7 +543,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
                     transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                     className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                       pkg.featured
-                        ? 'bg-[#ff7700] hover:bg-[#ff881a] text-slate-950'
+                        ? 'btn-glass bg-transparent hover:bg-white/10 text-white border border-white/40 hover:border-white/60'
                         : 'bg-white/10 hover:bg-white/15 text-white'
                     }`}
                   >
@@ -718,7 +718,7 @@ export const WebsiteDesignPage: React.FC<Props> = ({ navigate }) => {
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>Start a Project</span>
               <ArrowRight className="w-4 h-4" />

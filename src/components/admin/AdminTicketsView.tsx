@@ -394,7 +394,7 @@ export const AdminTicketsView: React.FC<TicketsViewProps> = ({
                   type="button"
                   onClick={handleSendReply}
                   disabled={!replyText.trim() || actionLoading}
-                  className="px-4 py-2 rounded-xl bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Send Ticket Reply</span>

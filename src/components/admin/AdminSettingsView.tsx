@@ -524,7 +524,7 @@ export const AdminSettingsView: React.FC<SettingsViewProps> = ({
             </a>
             <button
               onClick={handleCopyWebsiteSchema}
-              className="px-4 py-2 rounded-xl bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {copiedWebsiteSchema ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedWebsiteSchema ? 'SQL Copied!' : 'Copy Table SQL'}</span>
@@ -556,7 +556,7 @@ export const AdminSettingsView: React.FC<SettingsViewProps> = ({
 
           <button
             onClick={handleCopySchema}
-            className="px-4 py-2 rounded-xl bg-[#ff7700] hover:bg-[#ff8811] text-black font-extrabold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="px-4 py-2 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             {copiedSchema ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedSchema ? 'SQL Copied!' : 'Copy SQL Script'}</span>

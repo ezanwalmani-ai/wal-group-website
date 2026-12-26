@@ -674,7 +674,7 @@ export const ContactPage: React.FC<Props> = () => {
                         disabled={isSubmitting}
                         whileHover={isSubmitting ? undefined : { y: -1 }}
                         whileTap={isSubmitting ? undefined : { scale: 0.99 }}
-                        className="py-3.5 px-8 rounded-xl bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-medium text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="btn-glass py-3.5 px-8 rounded-xl bg-transparent hover:bg-white/10 text-white font-medium text-sm border border-white/25 hover:border-white/45 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         {isSubmitting ? (
                           <>

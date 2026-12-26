@@ -202,7 +202,7 @@ export const TicketSystem: React.FC = () => {
             onClick={() => { setActiveTab('open'); setSubmittedTicket(null); }}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'open' 
-                ? 'btn-primary bg-[#ff7700] text-black font-extrabold' 
+                ? 'btn-glass bg-white/10 text-white border border-white/35 font-medium' 
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -214,7 +214,7 @@ export const TicketSystem: React.FC = () => {
             onClick={() => setActiveTab('check')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'check' 
-                ? 'btn-primary bg-[#ff7700] text-black font-extrabold' 
+                ? 'btn-glass bg-white/10 text-white border border-white/35 font-medium' 
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -269,7 +269,7 @@ export const TicketSystem: React.FC = () => {
                       setFoundTicket(submittedTicket);
                       setActiveTab('check');
                     }}
-                    className="bg-[#ff7700] hover:bg-[#ff8800] text-black text-xs font-extrabold py-3 px-6 rounded-xl transition-all cursor-pointer shadow-lg"
+                    className="btn-glass bg-transparent hover:bg-white/10 text-white text-xs font-medium py-3 px-6 rounded-xl border border-white/25 hover:border-white/45 transition-all cursor-pointer"
                   >
                     View / Track Ticket Status
                   </button>
@@ -450,7 +450,7 @@ export const TicketSystem: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="btn-primary w-full py-4 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff8800] text-black font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                    className="btn-glass w-full py-4 px-6 rounded-xl bg-transparent hover:bg-white/10 text-white font-medium text-sm border border-white/25 hover:border-white/45 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
@@ -513,7 +513,7 @@ export const TicketSystem: React.FC = () => {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="bg-[#ff7700] hover:bg-[#ff8800] text-black font-extrabold text-xs py-2.5 px-6 rounded-xl flex items-center gap-2 transition-all cursor-pointer shadow-md"
+                  className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-xs py-2.5 px-6 rounded-xl border border-white/25 hover:border-white/45 flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <Search className="w-4 h-4" />
                   <span>Search Ticket</span>
@@ -581,7 +581,7 @@ export const TicketSystem: React.FC = () => {
                   />
                   <button
                     type="submit"
-                    className="bg-[#ff7700] hover:bg-[#ff8800] text-black font-extrabold text-xs py-2.5 px-6 rounded-xl flex items-center gap-2 transition-all cursor-pointer shadow-md"
+                    className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-xs py-2.5 px-6 rounded-xl border border-white/25 hover:border-white/45 flex items-center gap-2 transition-all cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                     <span>Post Reply</span>

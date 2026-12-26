@@ -386,7 +386,7 @@ export const DigitalMarketingPage: React.FC<Props> = ({ navigate }) => {
               <button
                 type="button"
                 onClick={openBookDemo}
-                className="group bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-medium text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
+                className="btn-glass group bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
               >
                 <span>Discuss Your Digital Marketing Needs</span>
                 <ArrowRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
@@ -825,7 +825,7 @@ export const DigitalMarketingPage: React.FC<Props> = ({ navigate }) => {
               whileTap={{ scale: 0.985 }}
               transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={openBookDemo}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-medium text-sm px-8 py-3.5 rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <span>Let&apos;s Discuss Your Marketing Goals</span>
               <ArrowRight className="w-4 h-4 shrink-0" />

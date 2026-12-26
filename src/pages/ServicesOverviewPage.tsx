@@ -234,7 +234,7 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({ navi
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>

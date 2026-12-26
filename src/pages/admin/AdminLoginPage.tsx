@@ -568,7 +568,7 @@ export const AdminLoginPage: React.FC<Props> = ({ navigate }) => {
                     <button
                       type="submit"
                       disabled={resetSubmitting}
-                      className="px-5 py-2.5 rounded-xl bg-[#ff7700] hover:bg-[#ff8800] text-white font-bold text-xs transition-all shadow-md shadow-orange-500/20 disabled:opacity-50 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 font-medium text-xs transition-all disabled:opacity-50 cursor-pointer"
                     >
                       {resetSubmitting ? 'Sending...' : 'Send Recovery Link'}
                     </button>

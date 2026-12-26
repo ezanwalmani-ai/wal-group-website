@@ -1240,17 +1240,17 @@ export const WebsiteProjectModal: React.FC<WebsiteProjectModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-6 rounded-xl bg-[#ff6600] hover:bg-[#e65c00] active:scale-[0.99] text-black font-extrabold text-sm sm:text-base transition-all shadow-[0_4px_20px_rgba(255,102,0,0.35)] hover:shadow-[0_6px_25px_rgba(255,102,0,0.45)] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full py-3.5 px-6 rounded-xl bg-transparent hover:bg-[#041e42]/8 active:scale-[0.99] text-[#041e42] border border-[#041e42]/35 hover:border-[#041e42] font-semibold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin text-black" />
+                        <Loader2 className="w-5 h-5 animate-spin text-[#041e42]" />
                         <span>Submitting...</span>
                       </>
                     ) : (
                       <>
                         <span>Submit Project Request</span>
-                        <ArrowRight className="w-4 h-4 text-black" />
+                        <ArrowRight className="w-4 h-4 text-[#041e42]" />
                       </>
                     )}
                   </button>

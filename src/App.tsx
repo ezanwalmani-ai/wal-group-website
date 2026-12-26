@@ -67,7 +67,7 @@ class RouteErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-medium text-sm px-6 py-3 rounded-xl transition-colors cursor-pointer"
+              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-6 py-3 rounded-xl border border-white/25 hover:border-white/45 transition-colors cursor-pointer"
             >
               Reload Page
             </button>

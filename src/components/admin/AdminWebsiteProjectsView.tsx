@@ -251,9 +251,9 @@ export const AdminWebsiteProjectsView: React.FC<WebsiteProjectsViewProps> = ({
           <button
             onClick={exportCSV}
             disabled={requests.length === 0}
-            className="px-3.5 py-2 bg-[#ff6600] hover:bg-[#e65c00] text-black rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3.5 py-2 bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/45 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="w-3.5 h-3.5 text-black" />
+            <Download className="w-3.5 h-3.5 text-white" />
             <span>Export CSV</span>
           </button>
         </div>

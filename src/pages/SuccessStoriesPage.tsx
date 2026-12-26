@@ -509,7 +509,7 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               onClick={openBookDemo}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>
@@ -724,7 +724,7 @@ export const SuccessStoriesPage: React.FC<Props> = ({ navigate }) => {
                       setSelectedStudy(null);
                       openBookDemo();
                     }}
-                    className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-6 py-3 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Calendar className="w-4 h-4 shrink-0" />
                     <span>Schedule a Meeting</span>

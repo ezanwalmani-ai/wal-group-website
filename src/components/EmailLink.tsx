@@ -153,8 +153,8 @@ export const EmailLink: React.FC<EmailLinkProps> = ({
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out pointer-events-none" />
 
         <div className="flex items-center gap-3 truncate">
-          <div className="w-8 h-8 rounded-lg bg-[#ff7700]/10 border border-[#ff7700]/30 flex items-center justify-center shrink-0 group-hover:bg-[#ff7700] transition-colors duration-250 shadow-sm">
-            <Mail className="w-4 h-4 text-[#ff7700] group-hover:text-black transition-colors transform group-hover:rotate-12 duration-300" />
+          <div className="w-8 h-8 rounded-lg bg-transparent border border-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/10 group-hover:border-white/40 transition-colors duration-250">
+            <Mail className="w-4 h-4 text-[#ff7700] group-hover:text-white transition-colors transform group-hover:rotate-12 duration-300" />
           </div>
           <div className="truncate">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{displayLabel}</div>
@@ -198,8 +198,8 @@ export const EmailLink: React.FC<EmailLinkProps> = ({
       </div>
 
       <div className="flex items-center gap-3 pt-1">
-        <div className="w-10 h-10 rounded-xl bg-[#ff7700]/10 border border-[#ff7700]/30 flex items-center justify-center shrink-0 group-hover:bg-[#ff7700] group-hover:border-[#ff7700] transition-all duration-250 shadow-md">
-          <Mail className="w-5 h-5 text-[#ff7700] group-hover:text-black transition-colors duration-250 transform group-hover:rotate-12" />
+        <div className="w-10 h-10 rounded-xl bg-transparent border border-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/10 group-hover:border-white/40 transition-all duration-250">
+          <Mail className="w-5 h-5 text-[#ff7700] group-hover:text-white transition-colors duration-250 transform group-hover:rotate-12" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm sm:text-base font-extrabold text-white group-hover:text-[#ff7700] transition-colors truncate">

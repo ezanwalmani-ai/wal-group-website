@@ -100,7 +100,7 @@ export const SocialConnectButtons: React.FC<SocialConnectButtonsProps> = ({
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
         href={`mailto:${OFFICIAL_EMAIL}`}
         onClick={() => handleLinkClick('email', OFFICIAL_EMAIL, 'Email Direct')}
-        className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-black hover:bg-[#ff7700] hover:border-[#ff7700] transition-all shadow-sm relative group overflow-hidden"
+        className="w-10 h-10 rounded-lg bg-transparent border border-white/20 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/45 transition-all shadow-sm relative group overflow-hidden"
         title={`Send email to ${OFFICIAL_EMAIL}`}
         aria-label={`Email ${OFFICIAL_EMAIL}`}
       >

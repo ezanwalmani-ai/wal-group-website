@@ -167,7 +167,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 onClick={openBookDemo}
-                className="bg-[#ff6a00] hover:bg-[#ff7d1f] text-slate-950 font-medium text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+                className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 backdrop-blur-xs transition-colors flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
               >
                 <Calendar className="w-4 h-4 shrink-0" />
                 <span>Schedule a Meeting</span>
@@ -179,7 +179,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 onClick={() => navigate('/services')}
-                className="hero-secondary-btn bg-black/50 backdrop-blur-xs hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                className="btn-glass hero-secondary-btn bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 backdrop-blur-xs transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Solutions</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -299,7 +299,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
         <div ref={ctaRef} className="max-w-3xl mx-auto space-y-5">
           <motion.div
             style={{ scale: ctaIconScale, rotate: ctaIconRotate, y: ctaIconY }}
-            className="mx-auto w-14 h-14 rounded-2xl bg-[#ff7700] text-slate-950 flex items-center justify-center shadow-[0_14px_34px_rgba(255,119,0,0.3)] will-change-transform"
+            className="mx-auto w-14 h-14 rounded-2xl bg-transparent border border-white/25 text-[#ff7700] flex items-center justify-center will-change-transform"
             aria-hidden="true"
           >
             <Link2 className="w-7 h-7 stroke-[2.4]" />
@@ -327,7 +327,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={openBookDemo}
-              className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-8 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-8 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Schedule a Meeting</span>
@@ -338,7 +338,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={() => navigate('/contact')}
-              className="btn-secondary bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-7 py-3.5 rounded-xl border border-white/20 transition-colors cursor-pointer"
+              className="btn-glass btn-secondary bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors cursor-pointer"
             >
               Contact Team
             </motion.button>

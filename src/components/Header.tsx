@@ -138,7 +138,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                     transition={{ duration: 0.15, ease: 'easeOut' }}
                     className="absolute top-full left-1/2 -translate-x-1/2 w-[620px] pt-2 z-50"
                   >
-                    <div className="bg-[#10131a] border border-white/15 rounded-xl shadow-2xl p-5 grid grid-cols-2 gap-6">
+                    <div className="header-dropdown-glass bg-black/55 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl p-5 grid grid-cols-2 gap-6">
                       {/* Logistics Group */}
                       <div className="space-y-1">
                         <div className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#ff7700] border-b border-white/10">
@@ -155,13 +155,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                               className={`w-full flex items-start gap-2.5 p-2 rounded-lg text-left transition-colors cursor-pointer ${
                                 isActive
                                   ? 'bg-white/10 text-[#ff7700]'
-                                  : 'hover:bg-white/5 text-slate-200'
+                                  : 'hover:bg-white/10 text-slate-200'
                               }`}
                             >
                               <Icon className="w-4 h-4 text-[#ff7700] shrink-0 mt-0.5" />
                               <div>
                                 <div className="font-semibold text-xs leading-tight text-white">{item.title}</div>
-                                <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
+                                <div className="text-[11px] text-slate-300 mt-0.5">{item.desc}</div>
                               </div>
                             </button>
                           );
@@ -185,13 +185,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                                 className={`w-full flex items-start gap-2.5 p-2 rounded-lg text-left transition-colors cursor-pointer ${
                                   isActive
                                     ? 'bg-white/10 text-[#ff7700]'
-                                    : 'hover:bg-white/5 text-slate-200'
+                                    : 'hover:bg-white/10 text-slate-200'
                                 }`}
                               >
                                 <Icon className="w-4 h-4 text-[#ff7700] shrink-0 mt-0.5" />
                                 <div>
                                   <div className="font-semibold text-xs leading-tight text-white">{item.title}</div>
-                                  <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
+                                  <div className="text-[11px] text-slate-300 mt-0.5">{item.desc}</div>
                                 </div>
                               </button>
                             );
@@ -201,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                         <button
                           type="button"
                           onClick={() => handleNavClick('/services')}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#ff7700] transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-transparent hover:bg-white/10 border border-white/20 hover:border-white/40 text-xs font-medium text-white transition-colors cursor-pointer"
                         >
                           <span>View All Services</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -269,7 +269,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
             <button
               type="button"
               onClick={openBookDemo}
-              className="header-cta-btn bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
+              className="header-cta-btn bg-transparent hover:bg-white/10 text-white font-medium text-sm px-4 py-2 rounded-lg border border-white/25 hover:border-white/45 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span>Book a Demo</span>
@@ -295,7 +295,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="lg:hidden bg-[#0a0c10] border-t border-white/10 px-4 pt-3 pb-6 space-y-2 overflow-hidden"
+              className="lg:hidden bg-black/75 backdrop-blur-xl border-t border-white/10 px-4 pt-3 pb-6 space-y-2 overflow-hidden"
             >
               <div className="space-y-1">
                 <button
@@ -381,7 +381,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, navigate }) => {
                     setMobileMenuOpen(false);
                     openBookDemo();
                   }}
-                  className="header-cta-btn flex-1 bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm py-2.5 px-4 rounded-lg flex items-center justify-center gap-2"
+                  className="header-cta-btn flex-1 bg-transparent hover:bg-white/10 text-white font-medium text-sm py-2.5 px-4 rounded-lg border border-white/25 hover:border-white/45 transition-colors flex items-center justify-center gap-2"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Book a Demo</span>

@@ -256,7 +256,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                 onClick={() =>
                   formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
-                className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                className="btn-glass bg-transparent hover:bg-white/10 text-white font-medium text-sm px-7 py-3.5 rounded-xl border border-white/25 hover:border-white/45 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Apply Now</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -676,7 +676,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                   <button
                     type="submit"
                     disabled={uploading}
-                    className="w-full py-3.5 px-6 rounded-xl bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className="btn-glass w-full py-3.5 px-6 rounded-xl bg-transparent hover:bg-white/10 text-white font-medium text-sm border border-white/25 hover:border-white/45 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {uploading ? (
                       <>
@@ -723,7 +723,7 @@ export const CareersPage: React.FC<Props> = ({ navigate }) => {
                   <button
                     type="button"
                     onClick={() => navigate('/')}
-                    className="bg-[#ff7700] hover:bg-[#ff881a] text-slate-950 text-sm font-bold py-3 px-7 rounded-xl transition-colors cursor-pointer"
+                    className="btn-glass bg-transparent hover:bg-white/10 text-white text-sm font-medium py-3 px-7 rounded-xl border border-white/25 hover:border-white/45 transition-colors cursor-pointer"
                   >
                     Back to Home
                   </button>

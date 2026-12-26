@@ -197,39 +197,50 @@ html.light header nav .text-\[\#ff7700\] {
   color: #ffb300 !important;
 }
 
-/* Header Primary CTA button stays high-contrast */
+/* Header Primary CTA button stays clean transparent glass */
 html.light header nav .header-cta-btn,
 html.light header nav .header-cta-btn span,
 html.light header nav .header-cta-btn svg {
-  background-color: #0073a8 !important;
+  background-color: transparent !important;
   color: #ffffff !important;
+}
+
+html.light header nav .header-cta-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
 
 html.light header nav .header-cta-btn:hover {
-  background-color: #0088c6 !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
   color: #ffffff !important;
 }
 
-/* Header Dropdown & Mobile Drawer */
+/* Header Dropdown & Mobile Drawer (translucent frosted navy glass) */
+html.light header nav .header-dropdown-glass,
 html.light header nav .bg-\[\#10131a\],
 html.light header nav .bg-\[\#0a0c10\],
 html.light header nav .bg-\[\#121212\]\/98,
 html.light header nav .bg-\[\#0a0a0a\],
 html.light header nav .bg-slate-900 {
-  background-color: #041e42 !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  background-color: rgba(4, 30, 66, 0.82) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
   box-shadow: 0 18px 40px rgba(4, 30, 66, 0.3) !important;
 }
 
+html.light header nav .header-dropdown-glass .text-slate-300,
+html.light header nav .header-dropdown-glass .text-slate-400,
 html.light header nav .bg-\[\#10131a\] .text-slate-400,
 html.light header nav .bg-\[\#10131a\] .text-slate-300,
 html.light header nav .bg-\[\#0a0c10\] .text-slate-300 {
-  color: #cbd5e1 !important;
+  color: #e2e8f0 !important;
 }
 
+html.light header nav .header-dropdown-glass button:hover,
 html.light header nav .bg-\[\#10131a\] button:hover,
 html.light header nav .bg-\[\#0a0c10\] button:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 /* 3. Dark-Surface Hero (Homepage full-bleed photo hero only) */
@@ -266,14 +277,22 @@ html.light .dark-surface-hero .bg-white\/5 {
 }
 
 html.light .dark-surface-hero .hero-secondary-btn,
-html.light .dark-surface-hero .hero-secondary-btn * {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
+html.light .dark-surface-hero .btn-glass {
+  background-color: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
   color: #ffffff !important;
 }
 
-html.light .dark-surface-hero .hero-secondary-btn:hover {
-  background-color: rgba(255, 255, 255, 0.18) !important;
+html.light .dark-surface-hero .hero-secondary-btn *,
+html.light .dark-surface-hero .btn-glass * {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.light .dark-surface-hero .hero-secondary-btn:hover,
+html.light .dark-surface-hero .btn-glass:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
 }
 
 /* 4. Footer (Deep Navy Surface) */
@@ -586,27 +605,36 @@ html.light .btn-primary:hover {
 }
 
 html.light .btn-secondary,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/20,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/10,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/10,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-slate-800,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-slate-800 {
-  background-color: #ffffff !important;
-  border: 1.5px solid #041e42 !important;
+  background-color: transparent !important;
+  border: 1px solid rgba(4, 30, 66, 0.35) !important;
+  color: #041e42 !important;
+}
+
+html.light .btn-secondary *,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass * {
   color: #041e42 !important;
 }
 
 html.light .btn-secondary:hover,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass:hover,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20:hover,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) a.border.border-white\/20:hover {
-  background-color: #041e42 !important;
-  color: #ffffff !important;
+  background-color: rgba(4, 30, 66, 0.08) !important;
+  border-color: #041e42 !important;
+  color: #041e42 !important;
 }
 
 html.light .btn-secondary:hover *,
+html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) .btn-glass:hover *,
 html.light main section:not(.dark-surface-hero):not(.ecosystem-fluency-section) button.border.border-white\/20:hover * {
-  color: #ffffff !important;
+  color: #041e42 !important;
 }
 
 /* 9. Keep orange headings exact on light surfaces (ensure body accent contrast on cards/links) */
